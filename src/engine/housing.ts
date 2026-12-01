@@ -14,7 +14,10 @@ export const ROOM_DEPOSIT = 150;
 export const MOTEL_PRICE = 40;
 
 export function tooAwakeToSleep(s: GameState): string | null {
-  return s.needs.energy > 85 ? "You're not tired enough to sleep." : null;
+  // At night (21:00–4:00) you can always go to bed unless fully rested,
+  // so a lazy Sunday doesn't make you miss Monday's shift.
+  const night = s.hour >= 21 || s.hour < 4;
+  return s.needs.energy > (night ? 97 : 85) ? "You're not tired enough to sleep." : null;
 }
 
 const hasRoom = (s: GameState) => s.tags.includes('has_address');

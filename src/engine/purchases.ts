@@ -8,7 +8,7 @@
 // Moving up ends your old lease (deposit back). Missing mortgage payments
 // means foreclosure.
 
-import { ROOM_TAGS } from './housing';
+import { ROOM_TAGS, tooAwakeToSleep } from './housing';
 import type { ActionDef } from './actions';
 import type { Bill, GameState } from './types';
 
@@ -199,7 +199,7 @@ const sleepCar: ActionDef = {
   label: 'Sleep in your car',
   hint: '8 hours · free · locked doors, cramped legs',
   hidden: (s) => !s.tags.includes('has_car'),
-  unavailableReason: (s) => (s.needs.energy > 85 ? "You're not tired enough to sleep." : null),
+  unavailableReason: tooAwakeToSleep,
   resolve: () => ({
     hours: 8,
     mode: 'sleeping',

@@ -10,6 +10,8 @@
 // shops or takes risks. Skipping is fast, but you miss opportunities.
 
 import { getAction } from './actions';
+import { isWorkday } from './calendar';
+import { getCareer } from './content';
 import { isJailed } from './crime';
 import { MOTEL_PRICE } from './housing';
 import { NEED_WARNINGS, tick } from './tick';
@@ -20,7 +22,10 @@ export type SkipLength = 'day' | 'week' | 'month';
 const SKIP_DAYS: Record<SkipLength, number> = { day: 1, week: 7, month: 30 };
 const WAKE_HOUR = 6;
 
-const can = (s: GameState, id: string) => getAction(id)?.unavailableReason(s) === null;
+const can = (s: GameState, id: string) => {
+  const a = getAction(id);
+  return !!a && !a.hidden?.(s) && a.unavailableReason(s) === null;
+};
 
 /** Money to keep aside for bills due in the next week. */
 function billsReserve(s: GameState): number {
@@ -36,14 +41,32 @@ function bestSleep(s: GameState): string | null {
   return options.find((id) => can(s, id)) ?? null;
 }
 
+/** Hours until your next shift should start (null = no job / not soon). */
+function hoursUntilShift(s: GameState): number | null {
+  if (!s.job) return null;
+  const career = getCareer(s.job.careerId);
+  if (!career) return null;
+  for (let ahead = 0; ahead <= 1; ahead++) {
+    const day = s.day + ahead;
+    if (!isWorkday(day) || s.job.lastShiftDay === day) continue;
+    const hours = ahead * 24 + career.shift.onTimeBy - s.hour;
+    if (hours > 0) return hours;
+  }
+  return null;
+}
+
 /** The routine: what you'd sensibly do this hour on autopilot. */
 export function routineAction(s: GameState): string {
   const n = s.needs;
-  const bedtime = s.hour >= 22 || s.hour < 5;
+  const bedtime = s.hour >= 22 || s.hour < 4;
   const shelterTime = !s.tags.includes('has_address') && !(s.counters.couch_nights > 0) && s.hour >= 18;
 
   if (isJailed(s)) return 'serve_time';
-  if (n.food < 45) {
+  // Don't miss a shift for breakfast: work first unless you're starving.
+  if (n.food >= 15 && can(s, 'work_shift')) return 'work_shift';
+  // Shift coming up? Eat beforehand so you don't work hungry.
+  const preShift = s.job && s.hour >= 4 && s.hour < 9;
+  if (n.food < 45 || (preShift && n.food < 70)) {
     if (can(s, 'cook_home')) return 'cook_home';
     if (s.money < 40 && can(s, 'soup_kitchen')) return 'soup_kitchen';
     if (can(s, 'eat_cheap')) return 'eat_cheap';
@@ -57,7 +80,11 @@ export function routineAction(s: GameState): string {
   // Enrolled? The routine goes to class — it's part of your schedule.
   const lesson = ['class_ged', 'class_coding', 'class_culinary', 'class_degree'].find((id) => can(s, id));
   if (lesson && n.energy > 25) return lesson;
-  if (n.energy < 25 || bedtime) {
+  // Don't start an 8-hour sleep that runs past your next shift's start,
+  // unless you're truly running on empty.
+  const untilShift = hoursUntilShift(s);
+  const sleepWouldMissShift = untilShift !== null && untilShift < 8 && n.energy > 15;
+  if ((n.energy < 25 || bedtime) && !sleepWouldMissShift) {
     const sleep = bestSleep(s);
     if (sleep) return sleep;
   }
@@ -71,7 +98,7 @@ export function routineAction(s: GameState): string {
   return 'wait';
 }
 
-function pauseReason(entries: LogEntry[], s: GameState): string | null {
+export function pauseReason(entries: LogEntry[], s: GameState): string | null {
   if (!s.alive) return 'You died.';
   if (s.pendingChoice) return 'Something needs your decision.';
   // Hungry/tired/smelly/sad warnings are the routine's job to handle; anything

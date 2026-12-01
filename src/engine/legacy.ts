@@ -107,11 +107,11 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   for (const t of traits) state = applyStart(state, t.start);
 
   const parentAge = ageOn(parent, parent.day);
+  // Newest line shows first in the compact log, so the inheritance goes last.
   const lines = [
-    `${parent.name} died at ${parentAge}. ${yearsLater ? `Relatives raised you until you turned 18.` : ''}`,
-    `You inherit $${inherit.money.toLocaleString()}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ` and their things` : ''}.`,
-    `You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
     `Your traits: ${traits.map((t) => t.name).join(' and ')}.`,
+    `${parent.name} died at ${parentAge}.${yearsLater ? ' Relatives raised you until you turned 18.' : ''} You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
+    `You inherit $${inherit.money.toLocaleString()}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];
   return { ...state, log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };
 }

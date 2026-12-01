@@ -156,7 +156,8 @@ export function tick(state: GameState, actionId: string): GameState {
   const action = getAction(actionId);
   if (!action) return state;
   // Re-check here, not only in the UI: the engine is the source of truth.
-  if (action.unavailableReason(state) !== null) return state;
+  // Hidden actions (no lead, not enrolled, no pet...) can't be done either.
+  if (action.hidden?.(state) || action.unavailableReason(state) !== null) return state;
   // In jail, the only thing you can do is serve your time.
   if (isJailed(state) && actionId !== 'serve_time') return state;
 

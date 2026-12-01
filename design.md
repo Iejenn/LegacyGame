@@ -152,6 +152,14 @@ After v0.2 the engine should barely change — most work becomes content.
 - **Age, birthdays, dates.** (Built 2026-12-01.) Start aged 18–26 with a random birthday; the game starts Monday 1 March, year 1; dates shown as "Mon 3 Mar". Birthdays are a small log moment (friends/coworkers make it better). Next: age matters (health in old age, death).
 - **Food variety.** (Built 2026-12-01.) Bins (free, food poisoning risk), soup kitchen (free, meal times), fast food ($6, health −1), groceries ($25 = 7 meals, cook at home, needs the room's kitchen; builds cooking), healthy bowl ($12), restaurant ($35, big mood), energy drink ($3, health −3). Routine cooks if it can, uses the soup kitchen when broke.
 
+- **Education.** (Built 2026-12-01.) Study tab: night-school diploma ($300), coding bootcamp ($4k, needs laptop → IT career), culinary diploma ($3k), college degree ($16k, needs diploma). Pay up front or take a student loan (needs an address and no bad credit). Weekday evening classes; graduating grants the tag that opens jobs and top career levels. Loans are bills with an end; missing them adds late fees and `bad_credit`.
+- **IT career.** BrightByte Solutions: helpdesk → CTO; needs the bootcamp certificate.
+- **Homes and a car.** (Built 2026-12-01.) Room → apartment ($1,100/month, needs a job) → house ($55k cash, or 20% down + mortgage; foreclosure if you miss payments; property tax). Better homes rest better. Car ($3,500, needs a license): counts as a vehicle, weekly insurance (lapse = impounded), you can sleep in it.
+- **Pets.** (Built 2026-12-01.) Dog (guards you sleeping rough, +30% begging, walks; shelters ban dogs), cat and guinea pig (need a home; mood). Weekly food bills; animal services take neglected pets; pets age and die.
+- **Relationships.** (Built 2026-12-01.) People with closeness, age and role. Meet them at bars, on a dating app (phone), through coworkers or events (Jamie, Lena, Dennis). Hang out, ask out, commit, move in (needs an apartment/house; partner shares income), propose, try for a baby, break up/divorce (half your money). Neglect makes friends drift and partners leave. Babies come with an 18-year childcare bill; kids move out at 18.
+- **Ageing, death, Legacy.** (Built 2026-12-01.) Health ceiling drops from 45. Old-age death ~2%/yr at 70, ~6% at 80, ~18% at 90. With children you continue as an heir: 70% of the money, the house, the car and belongings, 20% of the skills, new traits; siblings and the other parent stay as friends; young heirs take over at 18.
+- **Routine (autopilot) rules** learned from simulation: work before breakfast, eat before the shift, never start a sleep that runs past the next shift, always allowed to go to bed at night. A settled worker auto-played to 60 misses zero shifts.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

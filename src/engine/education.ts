@@ -96,6 +96,7 @@ function courseActions(c: CourseDef): ActionDef[] {
       hint: 'Weekdays 18:00 · 3 hours',
       hidden: (s) => !isEnrolled(s, c),
       unavailableReason: (s) => {
+        if (!isEnrolled(s, c)) return "You're not enrolled.";
         if (!isWorkday(s.day)) return 'No classes at the weekend.';
         if (s.hour < 17 || s.hour > 18) return 'Class starts at 18:00 (doors open 17:00).';
         if ((s.counters[`class_day_${c.id}`] ?? 0) === s.day) return 'Already in class today.';

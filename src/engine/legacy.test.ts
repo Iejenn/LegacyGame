@@ -41,7 +41,7 @@ describe('legacy', () => {
     let s = base({ day: 9000, money: 10000, alive: false, causeOfDeath: 'old age', tags: ['owns_house', 'has_address', 'has_space'] });
     s = addPerson(s, { name: 'Lily', role: 'child', closeness: 80, metAt: 'birth', age: 25 });
     s = addPerson(s, { name: 'Finn', role: 'child', closeness: 80, metAt: 'birth', age: 6 });
-    s = { ...s, skills: { cooking: 1000 }, bills: [{ id: 'property_tax', label: 'Property tax', amount: 250, everyDays: 30, nextDueDay: 9010, missed: 0, graceDays: 10, onDefaultRemoveTags: [] }] };
+    s = { ...s, skills: { cooking: 1000 }, bills: [{ id: 'property_tax', label: 'Property tax', amount: 250, everyDays: 30, nextDueDay: 9010, missed: 0, graceDays: 10, onDefaultRemoveTags: [], onDefaultText: '' }] };
     return s;
   };
 
