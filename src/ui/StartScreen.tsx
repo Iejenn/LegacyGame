@@ -8,6 +8,7 @@ import { getCareer, getTrait } from '../engine/content';
 import { netWorth } from '../engine/money';
 import type { GameState } from '../engine/types';
 import type { Slots } from '../saves';
+import { Skyline } from './Skyline';
 
 interface Props {
   slots: Slots;
@@ -95,29 +96,48 @@ function LifeCard({ s, onContinue, onDelete }: { s: GameState; onContinue: () =>
 }
 
 export function StartScreen({ slots, onContinue, onNew, onDelete }: Props) {
+  const lives = slots.filter(Boolean).length;
+  // Only the first empty slot gets the big invitation; the rest stay quiet.
   const firstEmpty = slots.findIndex((s) => s === null);
   return (
     <main className="start">
-      <header className="start-title">
-        <h1>Legacy</h1>
-        <p>Start with $25. Leave something behind.</p>
+      <header className="start-hero">
+        <Skyline />
+        <div className="start-title">
+          <h1>Legacy</h1>
+          <p>Start with $25. Leave something behind.</p>
+        </div>
       </header>
 
       <section className="lives" aria-label="Your lives">
+        <div className="lives-head">
+          <span>Your lives</span>
+          <small>
+            {lives}/{slots.length} slots
+          </small>
+        </div>
         {slots.map((s, i) =>
           s ? (
             <LifeCard key={i} s={s} onContinue={() => onContinue(i)} onDelete={() => onDelete(i)} />
-          ) : null,
+          ) : i !== firstEmpty ? (
+            <button key={i} className="slot-free" onClick={() => onNew(i)}>
+              Empty slot · start a life here
+            </button>
+          ) : (
+            <button key={i} className="life life-empty" onClick={() => onNew(i)}>
+              <span className="life-empty-plus" aria-hidden>
+                +
+              </span>
+              <span>
+                <strong>Start a new life</strong>
+                <small>Kicked out, $25 in your pocket, nowhere to go.</small>
+              </span>
+            </button>
+          ),
         )}
       </section>
 
-      {firstEmpty !== -1 ? (
-        <button className="primary start-new" onClick={() => onNew(firstEmpty)}>
-          Start a new life →
-        </button>
-      ) : (
-        <p className="start-full">All three slots are in use. Delete a life to start a new one.</p>
-      )}
+      <p className="start-foot">Lives are saved in this browser.</p>
     </main>
   );
 }
