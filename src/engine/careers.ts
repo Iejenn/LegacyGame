@@ -43,6 +43,8 @@ export const TAG_NAMES: Record<string, string> = {
   has_phone: 'a phone',
 };
 
+const FORBID_NAMES: Record<string, string> = { has_record: 'a clean criminal record' };
+
 /** Everything still standing between you and the next promotion.
  *  Empty list = you qualify and are waiting for an opening. */
 export function promotionBlockers(state: GameState): string[] | null {
@@ -65,6 +67,9 @@ export function promotionBlockers(state: GameState): string[] | null {
   }
   for (const tag of next.requiresTags ?? []) {
     if (!state.tags.includes(tag)) blockers.push(TAG_NAMES[tag] ?? tag);
+  }
+  for (const tag of next.forbidTags ?? []) {
+    if (state.tags.includes(tag)) blockers.push(FORBID_NAMES[tag] ?? `no ${tag}`);
   }
   return blockers;
 }
@@ -116,6 +121,9 @@ export function processJobAtMidnight(state: GameState): GameState {
 function hireBlocker(state: GameState, career: CareerDef): string | null {
   for (const tag of career.hire.tags ?? []) {
     if (!state.tags.includes(tag)) return `they need ${TAG_NAMES[tag] ?? tag}`;
+  }
+  if (career.hire.forbidTags?.some((t) => state.tags.includes(t))) {
+    return 'they run background checks, and you have a record';
   }
   if (career.hire.minHygiene && state.needs.hygiene < career.hire.minHygiene) {
     return `you look too rough for an interview (hygiene ${career.hire.minHygiene}+)`;

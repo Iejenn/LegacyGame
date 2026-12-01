@@ -4,6 +4,7 @@
 
 import { processBills } from './bills';
 import { processJobAtMidnight } from './careers';
+import { processCrimeAtMidnight } from './crime';
 import type { ActivityMode, GameState, NeedKey, Needs } from './types';
 
 /** Change per hour for each activity. Negative = drains. */
@@ -11,6 +12,8 @@ const HOURLY_DRAIN: Record<ActivityMode, Partial<Needs>> = {
   awake: { food: -3, energy: -4, hygiene: -1 },
   working: { food: -5, energy: -7, hygiene: -3 },
   sleeping: { food: -2, energy: 10, hygiene: -1 },
+  // Jail feeds you and you sleep; the cost is time, freedom and mood.
+  jailed: { energy: 2 },
 };
 
 export function clampNeed(value: number): number {
@@ -64,7 +67,7 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
 
     s = { ...s, needs, day, hour };
     // Midnight: payday/no-shows first (so wages can cover rent), then bills.
-    if (newDay) s = processBills(processJobAtMidnight(s));
+    if (newDay) s = processCrimeAtMidnight(processBills(processJobAtMidnight(s)));
 
     if (needs.health === 0) {
       s = killPlayer(s, deathCause(needs));

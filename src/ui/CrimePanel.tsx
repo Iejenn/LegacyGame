@@ -1,0 +1,39 @@
+// Top of the Crime tab: how hot you are, your street rep and record.
+
+import { isJailed } from '../engine/crime';
+import type { GameState } from '../engine/types';
+
+export function CrimePanel({ state }: { state: GameState }) {
+  const heat = Math.min(100, state.counters.heat ?? 0);
+  const rep = state.counters.rep_petty ?? 0;
+  const jailed = isJailed(state);
+
+  return (
+    <div className="job">
+      {jailed ? (
+        <>
+          <div className="job-title">County jail</div>
+          <div className="job-line">
+            Release on day <strong>{state.counters.jail_until}</strong>. Rent keeps running while you're inside.
+          </div>
+        </>
+      ) : (
+        <div className="job-line">
+          Crime pays fast and costs slowly. Getting caught means a fine or jail, losing your job, and a record that
+          closes doors.
+        </div>
+      )}
+      <div className="job-perf">
+        <span>Police heat</span>
+        <div className="bar">
+          <div className={`bar-fill ${heat >= 40 ? 'danger' : ''}`} style={{ width: `${heat}%` }} />
+        </div>
+        <strong>{heat}</strong>
+      </div>
+      <div className="job-line">
+        Street rep: <strong>{rep}</strong> · Record:{' '}
+        <strong>{state.tags.includes('has_record') ? `yes (${state.counters.priors ?? 0} priors)` : 'clean'}</strong>
+      </div>
+    </div>
+  );
+}

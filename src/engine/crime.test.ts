@@ -1,0 +1,64 @@
+// Petty crime: rep unlocks rungs, heat, fines, jail and records.
+
+import { describe, expect, it } from 'vitest';
+import { skip } from './autopilot';
+import { promotionBlockers } from './careers';
+import { processCrimeAtMidnight } from './crime';
+import { newGame } from './newGame';
+import { tick } from './tick';
+import type { GameState } from './types';
+
+const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], ...over });
+
+describe('crime', () => {
+  it('higher rungs need street rep', () => {
+    const s = base({ hour: 23 });
+    expect(tick(s, 'crime_burglary')).toBe(s);
+    expect(tick(s, 'crime_pickpocket')).not.toBe(s);
+  });
+
+  it('doing crime builds rep and heat', () => {
+    let s = base({ hour: 12 });
+    for (let i = 0; i < 5 && !s.counters.priors; i++) s = tick(s, 'crime_pickpocket');
+    expect(s.counters.heat).toBeGreaterThan(0);
+  });
+
+  it('heat cools down over time', () => {
+    const s = processCrimeAtMidnight(base({ counters: { heat: 10 } }));
+    expect(s.counters.heat).toBe(7);
+  });
+
+  it('jail blocks everything except serving time, then releases you', () => {
+    let s = base({ day: 3, counters: { jail_until: 5 } });
+    expect(tick(s, 'beg')).toBe(s);
+    s = skip(s, 'week');
+    expect(s.counters.jail_until).toBe(0);
+    expect(s.log.some((e) => e.text.startsWith('Released'))).toBe(true);
+  });
+
+  it('getting caught enough eventually lands you in jail with a record', () => {
+    let s = base({ hour: 12, money: 0 });
+    for (let i = 0; i < 400 && !(s.counters.jail_until > s.day); i++) {
+      s = tick({ ...s, hour: 12, needs: { ...s.needs, energy: 90, food: 90, health: 90 } }, 'crime_pickpocket');
+    }
+    expect(s.counters.jail_until).toBeGreaterThan(s.day);
+    expect(s.tags).toContain('has_record');
+  });
+
+  it('a record blocks security work and retail management', () => {
+    const s = base({
+      tags: ['has_record', 'has_address', 'has_security_license'],
+      leads: [{ careerId: 'security', expiresDay: 9 }],
+      day: 2,
+      hour: 10,
+    });
+    expect(tick(s, 'apply_security')).toBe(s);
+    const retail = base({
+      day: 5000,
+      tags: ['has_record'],
+      skills: { leadership: 9999 },
+      job: { careerId: 'retail', level: 2, performance: 99, startedLevelDay: 1, lastShiftDay: 1, missedShifts: 0, unpaidWages: 0 },
+    });
+    expect(promotionBlockers(retail)).toContain('a clean criminal record');
+  });
+});

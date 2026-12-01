@@ -3,10 +3,11 @@
 
 import backgroundsJson from '../data/backgrounds.json';
 import careersJson from '../data/careers.json';
+import crimesJson from '../data/crimes.json';
 import itemsJson from '../data/items.json';
 import storyletsJson from '../data/storylets.json';
 import traitsJson from '../data/traits.json';
-import type { BackgroundDef, CareerDef, ItemDef, StoryletDef, TraitDef } from './types';
+import type { BackgroundDef, CareerDef, CrimeDef, ItemDef, StoryletDef, TraitDef } from './types';
 
 export const ITEMS: ItemDef[] = itemsJson as unknown as ItemDef[];
 export const STORYLETS: StoryletDef[] = storyletsJson as unknown as StoryletDef[];
@@ -27,3 +28,4 @@ export const TRAITS: TraitDef[] = traitsJson as unknown as TraitDef[];
 export const getStorylet = (id: string) => STORYLETS.find((s) => s.id === id);
 export const getBackground = (id: string) => BACKGROUNDS.find((b) => b.id === id);
 export const getTrait = (id: string) => TRAITS.find((t) => t.id === id);
+export const CRIMES: CrimeDef[] = crimesJson as unknown as CrimeDef[];

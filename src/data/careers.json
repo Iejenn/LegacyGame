@@ -253,7 +253,10 @@
         "requiresTags": [
           "has_address"
         ],
-        "openingChance": 0.06
+        "openingChance": 0.06,
+        "forbidTags": [
+          "has_record"
+        ]
       },
       {
         "title": "City manager",
@@ -329,7 +332,10 @@
         "requiresSkills": {
           "leadership": 2
         },
-        "openingChance": 0.07
+        "openingChance": 0.07,
+        "forbidTags": [
+          "has_record"
+        ]
       },
       {
         "title": "Store manager",
@@ -340,7 +346,10 @@
           "leadership": 4,
           "people": 6
         },
-        "openingChance": 0.035
+        "openingChance": 0.035,
+        "forbidTags": [
+          "has_record"
+        ]
       },
       {
         "title": "District manager",
@@ -353,7 +362,10 @@
         "requiresTags": [
           "has_degree"
         ],
-        "openingChance": 0.015
+        "openingChance": 0.015,
+        "forbidTags": [
+          "has_record"
+        ]
       }
     ]
   },
@@ -366,7 +378,10 @@
         "has_address",
         "has_security_license"
       ],
-      "minHygiene": 45
+      "minHygiene": 45,
+      "forbidTags": [
+        "has_record"
+      ]
     },
     "shift": {
       "earliestStart": 13,

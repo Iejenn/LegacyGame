@@ -1,30 +1,33 @@
-// Side rail of categories + the action cards for the selected one.
+// The left menu (categories) and the cards for the selected category.
 // Locked actions stay visible with the reason, so players learn the rules
 // (design pillar 3: readable cause and effect).
 
-import { useState } from 'react';
 import { ACTIONS, type ActionCategory } from '../engine/actions';
 import type { GameState } from '../engine/types';
+import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
 import { ProfilePanel } from './ProfilePanel';
 
+// "You" first: your profile is the anchor of every life.
 const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
+  { id: 'me', icon: '👤', label: 'You' },
   { id: 'street', icon: '🏙️', label: 'Street' },
   { id: 'home', icon: '🏠', label: 'Home' },
   { id: 'work', icon: '💼', label: 'Work' },
+  { id: 'crime', icon: '🕶️', label: 'Crime' },
   { id: 'care', icon: '🍽️', label: 'Care' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
-  { id: 'me', icon: '👤', label: 'You' },
 ];
 
-interface Props {
+interface RailProps {
+  active: ActionCategory;
+  onSelect: (c: ActionCategory) => void;
   state: GameState;
-  onAction: (actionId: string) => void;
 }
 
-export function CategoryRail({ active, onSelect, state }: { active: ActionCategory; onSelect: (c: ActionCategory) => void; state: GameState }) {
+export function CategoryRail({ active, onSelect, state }: RailProps) {
   return (
-    <nav className="rail" aria-label="Action categories">
+    <nav className="rail" aria-label="Categories">
       {CATEGORIES.map((cat) => {
         // Small dot when something in this tab is doable right now.
         const hasAvailable = ACTIONS.some(
@@ -49,53 +52,56 @@ export function CategoryRail({ active, onSelect, state }: { active: ActionCatego
   );
 }
 
-export function ActionList({ state, onAction }: Props) {
-  const [category, setCategory] = useState<ActionCategory>('street');
+interface PanelProps {
+  category: ActionCategory;
+  state: GameState;
+  onAction: (actionId: string) => void;
+}
+
+export function ActionPanel({ category, state, onAction }: PanelProps) {
   const actions = ACTIONS.filter((a) => a.category === category && !a.hidden?.(state));
 
   return (
-    <div className="play">
-      <CategoryRail active={category} onSelect={setCategory} state={state} />
-      <div className="cards">
-        {category === 'work' && <JobPanel state={state} />}
-        {category === 'me' && <ProfilePanel state={state} />}
-        {category === 'home' && state.bills.length > 0 && (
-          <div className="owned">
-            {state.bills.map((bill) => (
-              <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
-                {bill.label} ${bill.amount} · due day {bill.nextDueDay}
-              </span>
-            ))}
-          </div>
-        )}
-        {category === 'shop' && state.inventory.length > 0 && (
-          <div className="owned">
-            You own:{' '}
-            {state.inventory.map((id) => (
-              <span key={id} className="chip">
-                {id.replaceAll('_', ' ')}
-              </span>
-            ))}
-          </div>
-        )}
-        {actions.map((action) => {
-          const reason = action.unavailableReason(state);
-          return (
-            <button
-              key={action.id}
-              className={`card ${reason ? 'locked' : ''}`}
-              disabled={reason !== null}
-              onClick={() => onAction(action.id)}
-            >
-              <span className="card-icon" aria-hidden>
-                {action.icon}
-              </span>
-              <span className="card-label">{action.label}</span>
-              <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
-            </button>
-          );
-        })}
-      </div>
+    <div className="cards">
+      {category === 'me' && <ProfilePanel state={state} />}
+      {category === 'work' && <JobPanel state={state} />}
+      {category === 'crime' && <CrimePanel state={state} />}
+      {category === 'home' && state.bills.length > 0 && (
+        <div className="owned">
+          {state.bills.map((bill) => (
+            <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
+              {bill.label} ${bill.amount} · due day {bill.nextDueDay}
+            </span>
+          ))}
+        </div>
+      )}
+      {category === 'shop' && state.inventory.length > 0 && (
+        <div className="owned">
+          You own:{' '}
+          {state.inventory.map((id) => (
+            <span key={id} className="chip">
+              {id.replaceAll('_', ' ')}
+            </span>
+          ))}
+        </div>
+      )}
+      {actions.map((action) => {
+        const reason = action.unavailableReason(state);
+        return (
+          <button
+            key={action.id}
+            className={`card ${reason ? 'locked' : ''}`}
+            disabled={reason !== null}
+            onClick={() => onAction(action.id)}
+          >
+            <span className="card-icon" aria-hidden>
+              {action.icon}
+            </span>
+            <span className="card-label">{action.label}</span>
+            <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

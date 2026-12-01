@@ -6,7 +6,9 @@ import { newGame } from './engine/newGame';
 import { skip, type SkipLength } from './engine/autopilot';
 import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
-import { ActionList } from './ui/ActionList';
+import type { ActionCategory } from './engine/actions';
+import { isJailed } from './engine/crime';
+import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { SkipBar } from './ui/SkipBar';
 import { LifeLog } from './ui/LifeLog';
@@ -28,6 +30,9 @@ function loadSave(): GameState | null {
 
 export default function App() {
   const [state, setState] = useState<GameState>(() => loadSave() ?? newGame());
+  const [category, setCategory] = useState<ActionCategory>('street');
+  // In jail the only actions live in the Crime tab, so show that.
+  const shownCategory = isJailed(state) ? 'crime' : category;
 
   // Autosave after every change.
   useEffect(() => {
@@ -43,29 +48,41 @@ export default function App() {
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   const startNewLife = () => setState(newGame());
 
+  // Layout: header across the top; menu column on the left; story, then
+  // the selected tab's content on the right.
   return (
     <main className="game">
       <StatusBar state={state} />
 
-      {!state.alive && (
-        <section className="death">
-          <div className="death-kicker">The end</div>
-          <h2>{state.name}</h2>
-          <p>{state.causeOfDeath}</p>
-          <p className="death-stats">
-            Survived {state.day} {state.day === 1 ? 'day' : 'days'} · died with ${state.money}
-          </p>
-          <button className="primary" onClick={startNewLife}>
-            Start a new life →
-          </button>
-        </section>
-      )}
+      <div className="layout">
+        <CategoryRail active={shownCategory} onSelect={setCategory} state={state} />
 
-      <LifeLog entries={state.log} />
+        <div className="main-col">
+          <LifeLog entries={state.log} />
 
-      {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
-      {state.alive && !state.pendingChoice && <SkipBar onSkip={handleSkip} />}
-      {state.alive && !state.pendingChoice && <ActionList state={state} onAction={handleAction} />}
+          {!state.alive && (
+            <section className="death">
+              <div className="death-kicker">The end</div>
+              <h2>{state.name}</h2>
+              <p>{state.causeOfDeath}</p>
+              <p className="death-stats">
+                Survived {state.day} {state.day === 1 ? 'day' : 'days'} · died with ${state.money}
+              </p>
+              <button className="primary" onClick={startNewLife}>
+                Start a new life →
+              </button>
+            </section>
+          )}
+
+          {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
+          {state.alive && !state.pendingChoice && (
+            <>
+              <SkipBar onSkip={handleSkip} />
+              <ActionPanel category={shownCategory} state={state} onAction={handleAction} />
+            </>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

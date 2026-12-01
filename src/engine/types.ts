@@ -114,7 +114,7 @@ export interface Effects {
 }
 
 /** How hours spent on an action affect needs (per hour, before effects). */
-export type ActivityMode = 'awake' | 'sleeping' | 'working';
+export type ActivityMode = 'awake' | 'sleeping' | 'working' | 'jailed';
 
 // ---------- Content (JSON) ----------
 
@@ -207,6 +207,8 @@ export interface CareerLevel {
   minPerformance?: number;
   requiresSkills?: Record<string, number>;
   requiresTags?: string[];
+  /** Tags that block this promotion, e.g. has_record. */
+  forbidTags?: string[];
   /** Weekly chance an opening appears once you qualify. Rarer higher up. */
   openingChance?: number;
 }
@@ -215,8 +217,8 @@ export interface CareerDef {
   id: string;
   employer: string;
   icon: string;
-  /** Requirements to get hired at all. */
-  hire: { tags?: string[]; minHygiene?: number };
+  /** Requirements to get hired at all. forbidTags: e.g. a criminal record. */
+  hire: { tags?: string[]; forbidTags?: string[]; minHygiene?: number };
   shift: { earliestStart: number; onTimeBy: number; latestStart: number; hours: number };
   skillsPerShift: Record<string, number>;
   /** Extra skills gained from this level index upward, e.g. leadership. */
@@ -226,4 +228,25 @@ export interface CareerDef {
   /** Physical work: the Strong back trait helps here. */
   physical?: boolean;
   levels: CareerLevel[];
+}
+
+export interface CrimeDef {
+  id: string;
+  path: string; // 'petty' now; 'drugs', 'cyber' later
+  icon: string;
+  label: string;
+  hint: string;
+  /** Street reputation in this path needed to know how. */
+  minRep: number;
+  hours: number;
+  nightOnly?: boolean;
+  payout: [number, number];
+  catchChance: number;
+  heat: number;
+  rep: number;
+  jailDays: [number, number];
+  /** First offence with low heat → fine instead of jail (0 = always jail). */
+  fine: number;
+  /** Health lost when it goes wrong (dogs, broken glass, a fight). */
+  injuryOnFail?: number;
 }

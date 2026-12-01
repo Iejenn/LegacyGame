@@ -14,12 +14,14 @@ export function SkipBar({ onSkip }: { onSkip: (length: SkipLength) => void }) {
     <div className="skip">
       <div className="skip-buttons">
         {OPTIONS.map((o) => (
-          <button key={o.length} className="skip-btn" onClick={() => onSkip(o.length)}>
-            Next {o.label.toLowerCase()} <span aria-hidden>→</span>
+          <button key={o.length} className="skip-btn" onClick={() => onSkip(o.length)} aria-label={`Skip a ${o.length}`}>
+            {o.label} <span aria-hidden>→</span>
           </button>
         ))}
       </div>
-      <p className="skip-hint">Your routine works, eats and sleeps. It won't look for jobs, shop or take chances.</p>
+      <p className="skip-hint">
+        Skip ahead. Your routine works, eats and sleeps, but won't look for jobs, shop or take chances.
+      </p>
     </div>
   );
 }

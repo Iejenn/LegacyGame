@@ -133,6 +133,7 @@ After v0.2 the engine should barely change — most work becomes content.
   - The sim **pauses and asks for input** when something important happens: a choice event, a need dropping to critical, money running out, a job offer, a relationship moment.
   - Trade-off is the player's: playing day by day = full control; skipping = faster but you may miss opportunities and react later to problems.
   - Within a day, hour-based actions (beg, wash, buy) still exist for the survival phase.
+- **Layout** (2026-12-01): header across the top; a full-height menu column on the left (You first, then Street, Home, Work, Crime, Care, Shop); right column = story feed, then skip buttons, then the selected tab.
 - **UI: compact sticky header** (name, clock, cash, one row of needs) so the screen stays free for story and actions as the game grows. Inventory lives in its own tab, not the header.
 
 - **Finding work: leads, not open applications.** (Decided 2026-12-01.) You can only apply where you have a lead. Supermarket notice board = 1 offer (free), newspaper = 2 ($2), job sites on a phone = 3. Each method once a day; leads last 3 days; one interview per lead.
@@ -140,7 +141,7 @@ After v0.2 the engine should barely change — most work becomes content.
 
 - **Random starts.** (Decided 2026-12-01.) Same intro, but every life rolls 1 background (laid off, ex-cook, former courier, dropout, gym rat, retail veteran) and 2 traits (strong back, smooth talker, quick learner, light sleeper, optimist/gloomy, bad lungs, frail, cousin in town, hidden stash, clumsy). Backgrounds give head starts toward specific careers; traits work through `trait_*` tags that systems check.
 - **Choice events.** (Decided 2026-12-01.) Storylets can have 2–3 options; the game pauses until you answer. Options can be locked (shown with reason) or risky (success/fail roll). Choices hand out tags (`knows_dealer`, `thief`, `snitch`, `good_samaritan`, `friend_jamie`) that later open or close paths. These are also the natural pause points for the day/week/month skip.
-- **Crime: several ladders, each with its own character.** (Planned, after the skip system.) Same ladder engine as legal careers, but risk/heat instead of fixed pay, and getting caught → fines, a record, jail. Planned paths:
+- **Crime: several ladders, each with its own character.** (Petty crime built 2026-12-01; drugs and cyber next.) Rep per path unlocks rungs; heat (0–100) raises catch chance and cools 3/day; first offence with low heat can be a fine, otherwise jail (job lost, rent keeps running, record). Records block security hiring and retail/courier management. Same ladder engine as legal careers, but risk/heat instead of fixed pay, and getting caught → fines, a record, jail. Planned paths:
   - *Petty crime* — pickpocketing → shoplifting rings → burglary. Low skill to start, high catch rate.
   - *Drug trade* — runner → street dealer → supplier. Entry via the `knows_dealer` contact. Big money, violence and debt risk.
   - *Cybercrime* — scams → card fraud → hacking crew. Needs a phone/laptop and skill; low violence, long sentences when caught.

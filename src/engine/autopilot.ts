@@ -10,6 +10,7 @@
 // shops or takes risks. Skipping is fast, but you miss opportunities.
 
 import { getAction } from './actions';
+import { isJailed } from './crime';
 import { MOTEL_PRICE, ROOM_RENT } from './housing';
 import { NEED_WARNINGS, tick } from './tick';
 import type { GameState, LogEntry } from './types';
@@ -36,6 +37,7 @@ export function routineAction(s: GameState): string {
   const bedtime = s.hour >= 22 || s.hour < 5;
   const shelterTime = !s.tags.includes('has_address') && !(s.counters.couch_nights > 0) && s.hour >= 18;
 
+  if (isJailed(s)) return 'serve_time';
   if (n.food < 45 && can(s, 'eat_cheap')) return 'eat_cheap';
   if (can(s, 'work_shift')) return 'work_shift';
   if (n.energy < 25 || bedtime) {
