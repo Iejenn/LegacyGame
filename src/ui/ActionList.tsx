@@ -12,7 +12,7 @@ import { sortForTab } from './order';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
-import { JobGuide, OfferList } from './JobOffers';
+import { JobGuide, OfferRows } from './JobOffers';
 import type { InteractionKind } from '../engine/people';
 import { PeoplePanel } from './PeoplePanel';
 import { ProfilePanel } from './ProfilePanel';
@@ -101,7 +101,7 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'work' && state.leads.length > 0 && (
         <div className="offers-inline">
           <div className="profile-label">Today's job offers</div>
-          <OfferList state={state} onApply={onAction} />
+          <OfferRows state={state} leads={state.leads} onApply={onAction} />
         </div>
       )}
       {category === 'crime' && <CrimePanel state={state} />}
