@@ -36,6 +36,10 @@ export interface GameState {
   /** Skill name → experience points. Level = floor(sqrt(xp / 50)). */
   skills: Record<string, number>;
   job: Job | null;
+  /** Job offers you found. Each allows one application before it expires. */
+  leads: Lead[];
+  /** Search method id → last day used (board/newspaper/phone once a day). */
+  lastJobSearch: Record<string, number>;
   log: LogEntry[];
   alive: boolean;
   causeOfDeath: string | null;
@@ -52,6 +56,11 @@ export interface Job {
   lastShiftDay: number;
   missedShifts: number; // in a row; resets when you show up
   unpaidWages: number; // paid out on Friday night
+}
+
+export interface Lead {
+  careerId: string;
+  expiresDay: number; // last day you can still apply
 }
 
 /** A recurring payment. Generic on purpose: rent now, later phone plans,
@@ -84,6 +93,13 @@ export interface Effects {
   addSkillXp?: Record<string, number>;
   /** Replace the job (null = unemployed). */
   setJob?: Job | null;
+  /** Change fields on the *current* job (merged at apply time, so it never
+   *  overwrites things that changed meanwhile, like a payday). */
+  jobChange?: Partial<Omit<Job, 'careerId' | 'unpaidWages'>> & { addWages?: number };
+  addLeads?: Lead[];
+  removeLeads?: string[]; // career ids
+  /** Records that a job search method was used today. */
+  markJobSearch?: string;
 }
 
 /** How hours spent on an action affect needs (per hour, before effects). */

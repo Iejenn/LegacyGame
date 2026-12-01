@@ -11,6 +11,9 @@ import type { Rng } from './rng';
 import type { ActivityMode, Effects, GameState } from './types';
 
 export interface ActionOutcome {
+  /** Applied *before* time passes (e.g. "you're at work now"), so things
+   *  that happen at midnight mid-action already see it. */
+  before?: Effects;
   hours: number;
   mode: ActivityMode;
   effects: Effects;
@@ -27,6 +30,8 @@ export interface ActionDef {
   label: string;
   /** Short hint shown under the button. */
   hint: string;
+  /** Hide the card entirely (e.g. no lead for this employer). */
+  hidden?: (state: GameState) => boolean;
   /** null = available. Otherwise a human-readable reason. */
   unavailableReason: (state: GameState) => string | null;
   resolve: (state: GameState, rng: Rng) => ActionOutcome;

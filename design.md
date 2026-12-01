@@ -135,6 +135,9 @@ After v0.2 the engine should barely change — most work becomes content.
   - Within a day, hour-based actions (beg, wash, buy) still exist for the survival phase.
 - **UI: compact sticky header** (name, clock, cash, one row of needs) so the screen stays free for story and actions as the game grows. Inventory lives in its own tab, not the header.
 
+- **Finding work: leads, not open applications.** (Decided 2026-12-01.) You can only apply where you have a lead. Supermarket notice board = 1 offer (free), newspaper = 2 ($2), job sites on a phone = 3. Each method once a day; leads last 3 days; one interview per lead.
+- **Careers are lifetime ladders, top not guaranteed.** Promotion = time at level + performance + skills + outside requirements (certificates, license, degree) + a weekly opening chance that shrinks higher up. Current careers: warehouse (7 levels), diner (6), courier (5, needs a bike), retail (6), security (5, needs a license).
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

@@ -99,5 +99,339 @@
         "openingChance": 0.012
       }
     ]
+  },
+  {
+    "id": "diner",
+    "employer": "Rosa's Diner",
+    "icon": "🍳",
+    "hire": {
+      "minHygiene": 25
+    },
+    "shift": {
+      "earliestStart": 15,
+      "onTimeBy": 16,
+      "latestStart": 17,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "cooking": 8,
+      "fitness": 3
+    },
+    "skillsFromLevel": {
+      "level": 3,
+      "skills": {
+        "leadership": 6
+      }
+    },
+    "jobTag": "job_diner",
+    "levels": [
+      {
+        "title": "Dishwasher",
+        "payPerShift": 55
+      },
+      {
+        "title": "Prep cook",
+        "payPerShift": 70,
+        "minDaysAtPrevious": 30,
+        "minPerformance": 60,
+        "requiresTags": [
+          "has_food_handler_cert"
+        ],
+        "openingChance": 0.3
+      },
+      {
+        "title": "Line cook",
+        "payPerShift": 90,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "cooking": 3
+        },
+        "openingChance": 0.15
+      },
+      {
+        "title": "Sous chef",
+        "payPerShift": 125,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 75,
+        "requiresSkills": {
+          "cooking": 6
+        },
+        "openingChance": 0.07
+      },
+      {
+        "title": "Head chef",
+        "payPerShift": 175,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 80,
+        "requiresSkills": {
+          "cooking": 9,
+          "leadership": 3
+        },
+        "openingChance": 0.035
+      },
+      {
+        "title": "Executive chef",
+        "payPerShift": 270,
+        "minDaysAtPrevious": 1460,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "cooking": 12,
+          "leadership": 5
+        },
+        "requiresTags": [
+          "has_culinary_diploma"
+        ],
+        "openingChance": 0.015
+      }
+    ]
+  },
+  {
+    "id": "courier",
+    "employer": "SwiftDrop Couriers",
+    "icon": "🚲",
+    "hire": {
+      "tags": [
+        "has_vehicle"
+      ],
+      "minHygiene": 30
+    },
+    "shift": {
+      "earliestStart": 7,
+      "onTimeBy": 8,
+      "latestStart": 10,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "navigation": 8,
+      "fitness": 8
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_courier",
+    "levels": [
+      {
+        "title": "Bike courier",
+        "payPerShift": 65
+      },
+      {
+        "title": "Senior courier",
+        "payPerShift": 80,
+        "minDaysAtPrevious": 45,
+        "minPerformance": 65,
+        "requiresSkills": {
+          "navigation": 2
+        },
+        "openingChance": 0.25
+      },
+      {
+        "title": "Dispatcher",
+        "payPerShift": 105,
+        "minDaysAtPrevious": 180,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "navigation": 4
+        },
+        "requiresTags": [
+          "has_phone"
+        ],
+        "openingChance": 0.1
+      },
+      {
+        "title": "Operations coordinator",
+        "payPerShift": 145,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 78,
+        "requiresSkills": {
+          "leadership": 2
+        },
+        "requiresTags": [
+          "has_address"
+        ],
+        "openingChance": 0.06
+      },
+      {
+        "title": "City manager",
+        "payPerShift": 220,
+        "minDaysAtPrevious": 1095,
+        "minPerformance": 85,
+        "requiresSkills": {
+          "leadership": 5,
+          "navigation": 8
+        },
+        "openingChance": 0.025
+      }
+    ]
+  },
+  {
+    "id": "retail",
+    "employer": "ValueMart",
+    "icon": "🛒",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 50
+    },
+    "shift": {
+      "earliestStart": 8,
+      "onTimeBy": 9,
+      "latestStart": 10,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "people": 8,
+      "discipline": 5
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 6
+      }
+    },
+    "jobTag": "job_retail",
+    "levels": [
+      {
+        "title": "Shelf stocker",
+        "payPerShift": 62
+      },
+      {
+        "title": "Cashier",
+        "payPerShift": 72,
+        "minDaysAtPrevious": 30,
+        "minPerformance": 60,
+        "requiresSkills": {
+          "people": 1
+        },
+        "openingChance": 0.3
+      },
+      {
+        "title": "Shift lead",
+        "payPerShift": 95,
+        "minDaysAtPrevious": 150,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "people": 3
+        },
+        "openingChance": 0.15
+      },
+      {
+        "title": "Assistant manager",
+        "payPerShift": 130,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 76,
+        "requiresSkills": {
+          "leadership": 2
+        },
+        "openingChance": 0.07
+      },
+      {
+        "title": "Store manager",
+        "payPerShift": 190,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "leadership": 4,
+          "people": 6
+        },
+        "openingChance": 0.035
+      },
+      {
+        "title": "District manager",
+        "payPerShift": 300,
+        "minDaysAtPrevious": 1460,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "leadership": 7
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.015
+      }
+    ]
+  },
+  {
+    "id": "security",
+    "employer": "Ironclad Security",
+    "icon": "🛡️",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_security_license"
+      ],
+      "minHygiene": 45
+    },
+    "shift": {
+      "earliestStart": 13,
+      "onTimeBy": 14,
+      "latestStart": 15,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "vigilance": 8,
+      "fitness": 4
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 6
+      }
+    },
+    "jobTag": "job_security",
+    "levels": [
+      {
+        "title": "Security guard",
+        "payPerShift": 85
+      },
+      {
+        "title": "Senior guard",
+        "payPerShift": 100,
+        "minDaysAtPrevious": 60,
+        "minPerformance": 65,
+        "requiresSkills": {
+          "vigilance": 2
+        },
+        "openingChance": 0.2
+      },
+      {
+        "title": "Patrol supervisor",
+        "payPerShift": 130,
+        "minDaysAtPrevious": 240,
+        "minPerformance": 72,
+        "requiresSkills": {
+          "vigilance": 4
+        },
+        "requiresTags": [
+          "has_driving_license"
+        ],
+        "openingChance": 0.09
+      },
+      {
+        "title": "Site manager",
+        "payPerShift": 175,
+        "minDaysAtPrevious": 540,
+        "minPerformance": 80,
+        "requiresSkills": {
+          "leadership": 3
+        },
+        "openingChance": 0.045
+      },
+      {
+        "title": "Operations manager",
+        "payPerShift": 260,
+        "minDaysAtPrevious": 1095,
+        "minPerformance": 87,
+        "requiresSkills": {
+          "leadership": 6,
+          "vigilance": 8
+        },
+        "openingChance": 0.02
+      }
+    ]
   }
 ]

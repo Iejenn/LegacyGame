@@ -6,14 +6,20 @@
 //   outside the job (a certificate, a degree) + an opening (weekly luck).
 // Higher levels need more of everything and openings get rarer, so the top
 // of a ladder is a lifetime goal that many lives never reach.
+//
+// Finding work: you can only apply where you have a *lead*. Leads come from
+// the supermarket notice board (1), a newspaper (2) or job sites on a
+// phone (3), last a few days, and give you one shot at an interview.
 
 import { isFriday, isSaturday, isWorkday } from './calendar';
 import { CAREERS, getCareer } from './content';
-import type { ActionDef } from './actions';
-import type { CareerDef, GameState, Job, LogEntry } from './types';
+import type { Rng } from './rng';
+import type { ActionDef, ActionOutcome } from './actions';
+import type { CareerDef, Effects, GameState, Job, Lead, LogEntry } from './types';
 
 const FIRE_AFTER_MISSED = 3;
 const FIRE_BELOW_PERFORMANCE = 15;
+const LEAD_DAYS = 3;
 
 /** Each level costs more than the last (level n needs 50·n² xp), so
  *  early levels come fast and mastery takes years. */
@@ -24,6 +30,18 @@ export function skillLevel(state: GameState, skill: string): number {
 export function currentLevel(job: Job) {
   return getCareer(job.careerId)!.levels[job.level];
 }
+
+export const TAG_NAMES: Record<string, string> = {
+  has_forklift_cert: 'a forklift certificate',
+  has_food_handler_cert: 'a food handler certificate',
+  has_culinary_diploma: 'a culinary diploma',
+  has_security_license: 'a security license',
+  has_driving_license: 'a driving license',
+  has_degree: 'a college degree',
+  has_address: 'a home address',
+  has_vehicle: 'a bike or vehicle',
+  has_phone: 'a phone',
+};
 
 /** Everything still standing between you and the next promotion.
  *  Empty list = you qualify and are waiting for an opening. */
@@ -51,12 +69,6 @@ export function promotionBlockers(state: GameState): string[] | null {
   return blockers;
 }
 
-const TAG_NAMES: Record<string, string> = {
-  has_forklift_cert: 'a forklift certificate',
-  has_degree: 'a college degree',
-  has_address: 'a home address',
-};
-
 function log(state: GameState, text: string, kind: LogEntry['kind']): GameState {
   return { ...state, log: [...state.log, { day: state.day, hour: state.hour, text, kind }] };
 }
@@ -76,9 +88,9 @@ function fire(state: GameState, reason: string): GameState {
   return s;
 }
 
-/** Runs at midnight: no-shows and payday. */
+/** Runs at midnight: expired leads, no-shows and payday. */
 export function processJobAtMidnight(state: GameState): GameState {
-  let s = state;
+  let s: GameState = { ...state, leads: state.leads.filter((l) => l.expiresDay >= state.day) };
   if (!s.job) return s;
   const yesterday = s.day - 1;
 
@@ -99,55 +111,167 @@ export function processJobAtMidnight(state: GameState): GameState {
   return s;
 }
 
-function hireReason(state: GameState, career: CareerDef): string | null {
-  if (state.job?.careerId === career.id) return 'You already work here.';
-  if (state.job) return 'You already have a job. Quit first.';
-  if (!isWorkday(state.day) || state.hour < 9 || state.hour >= 17) return 'HR is open Mon–Fri, 9:00–17:00.';
+// ---------- Finding work ----------
+
+function hireBlocker(state: GameState, career: CareerDef): string | null {
   for (const tag of career.hire.tags ?? []) {
-    if (!state.tags.includes(tag)) return `They need ${TAG_NAMES[tag] ?? tag} on the form.`;
+    if (!state.tags.includes(tag)) return `they need ${TAG_NAMES[tag] ?? tag}`;
   }
   if (career.hire.minHygiene && state.needs.hygiene < career.hire.minHygiene) {
-    return `You look too rough for an interview (hygiene ${career.hire.minHygiene}+).`;
+    return `you look too rough for an interview (hygiene ${career.hire.minHygiene}+)`;
   }
   return null;
 }
 
-function applyActions(): ActionDef[] {
-  return CAREERS.map((career) => ({
-    id: `apply_${career.id}`,
+/** Picks `count` random employers you don't already work for or have a lead at. */
+function drawLeads(state: GameState, rng: Rng, count: number): Lead[] {
+  const pool = CAREERS.filter(
+    (c) => c.id !== state.job?.careerId && !state.leads.some((l) => l.careerId === c.id),
+  );
+  const picked: Lead[] = [];
+  while (picked.length < count && pool.length > 0) {
+    const [career] = pool.splice(rng.int(0, pool.length - 1), 1);
+    picked.push({ careerId: career.id, expiresDay: state.day + LEAD_DAYS - 1 });
+  }
+  return picked;
+}
+
+function describeLeads(leads: Lead[]): string {
+  return leads
+    .map((l) => {
+      const c = getCareer(l.careerId)!;
+      const title = c.levels[0].title.toLowerCase();
+      const article = /^[aeiou]/.test(title) ? 'an' : 'a';
+      return `${c.employer} wants ${article} ${title} ($${c.levels[0].payPerShift}/shift)`;
+    })
+    .join('; ');
+}
+
+interface SearchMethod {
+  id: string;
+  icon: string;
+  label: string;
+  hint: string;
+  count: number;
+  cost: number;
+  blocker: (s: GameState) => string | null;
+  intro: string;
+}
+
+// Better ways to search show more offers: the phone is the reward for
+// getting your life a bit more together.
+const SEARCH_METHODS: SearchMethod[] = [
+  {
+    id: 'board',
+    icon: '📌',
+    label: 'Check the supermarket notice board',
+    hint: 'Free · 1 job offer · once a day',
+    count: 1,
+    cost: 0,
+    blocker: (s) => (s.hour < 8 || s.hour >= 22 ? 'ValueMart is open 8:00–22:00.' : null),
+    intro: 'Between lost cats and guitar lessons, one card catches your eye:',
+  },
+  {
+    id: 'newspaper',
+    icon: '📰',
+    label: 'Buy a newspaper ($2)',
+    hint: '2 job offers · once a day',
+    count: 2,
+    cost: 2,
+    blocker: (s) => {
+      if (s.hour < 6 || s.hour >= 20) return 'The kiosk is open 6:00–20:00.';
+      if (s.money < 2) return 'You need $2.';
+      return null;
+    },
+    intro: 'You circle two ads in the classifieds:',
+  },
+  {
+    id: 'phone',
+    icon: '📱',
+    label: 'Browse job sites',
+    hint: 'Free with a phone · 3 job offers · once a day',
+    count: 3,
+    cost: 0,
+    blocker: (s) => (s.tags.includes('has_phone') ? null : 'You need a phone.'),
+    intro: 'You scroll the job sites and save three listings:',
+  },
+];
+
+function searchActions(): ActionDef[] {
+  return SEARCH_METHODS.map((m) => ({
+    id: `search_${m.id}`,
     category: 'work' as const,
-    icon: career.icon,
-    label: `Apply at ${career.employer}`,
-    hint: `2 hours · starts as ${career.levels[0].title.toLowerCase()}, $${career.levels[0].payPerShift}/shift`,
-    unavailableReason: (s: GameState) => hireReason(s, career),
-    resolve: (state: GameState, rng) => {
-      const chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
-      if (!rng.chance(chance)) {
-        return {
-          hours: 2,
-          mode: 'awake' as const,
-          effects: { needs: { mood: -6 } },
-          text: `The interview at ${career.employer} goes nowhere. "We'll keep your CV on file."`,
-        };
-      }
-      const job: Job = {
-        careerId: career.id,
-        level: 0,
-        performance: 50,
-        startedLevelDay: state.day,
-        lastShiftDay: state.day, // hire day doesn't count as a no-show
-        missedShifts: 0,
-        unpaidWages: 0,
-      };
+    icon: m.icon,
+    label: m.label,
+    hint: m.hint,
+    unavailableReason: (s: GameState) => {
+      if (s.lastJobSearch[m.id] === s.day) return 'Nothing new until tomorrow.';
+      return m.blocker(s);
+    },
+    resolve: (state: GameState, rng: Rng): ActionOutcome => {
+      const leads = drawLeads(state, rng, m.count);
       return {
-        hours: 2,
-        mode: 'awake' as const,
-        effects: { setJob: job, addTags: [career.jobTag], needs: { mood: 20 } },
-        text: `${career.employer} hires you as ${career.levels[0].title.toLowerCase()}. Shifts start at ${career.shift.onTimeBy}:00, Monday to Friday. Pay is weekly.`,
+        hours: 1,
+        mode: 'awake',
+        effects: { money: -m.cost, addLeads: leads, markJobSearch: m.id },
+        text:
+          leads.length === 0
+            ? 'Nothing new today.'
+            : `${m.intro} ${describeLeads(leads)}. Apply within ${LEAD_DAYS} days.`,
       };
     },
   }));
 }
+
+function applyActions(): ActionDef[] {
+  return CAREERS.map((career) => {
+    const lead = (s: GameState) => s.leads.find((l) => l.careerId === career.id);
+    return {
+      id: `apply_${career.id}`,
+      category: 'work' as const,
+      icon: career.icon,
+      label: `Apply at ${career.employer}`,
+      hint: `2 hours · ${career.levels[0].title.toLowerCase()}, $${career.levels[0].payPerShift}/shift`,
+      hidden: (s: GameState) => !lead(s),
+      unavailableReason: (s: GameState) => {
+        const l = lead(s);
+        if (!l) return 'No job offer from them right now.';
+        if (s.job) return 'You already have a job. Quit first.';
+        if (!isWorkday(s.day) || s.hour < 9 || s.hour >= 17) return 'Interviews are Mon–Fri, 9:00–17:00.';
+        const blocker = hireBlocker(s, career);
+        return blocker ? `Can't apply yet: ${blocker}.` : null;
+      },
+      resolve: (state: GameState, rng: Rng): ActionOutcome => {
+        const chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
+        if (!rng.chance(chance)) {
+          return {
+            hours: 2,
+            mode: 'awake',
+            effects: { removeLeads: [career.id], needs: { mood: -6 } },
+            text: `The interview at ${career.employer} goes nowhere. "We'll keep your CV on file."`,
+          };
+        }
+        const job: Job = {
+          careerId: career.id,
+          level: 0,
+          performance: 50,
+          startedLevelDay: state.day,
+          lastShiftDay: state.day, // hire day doesn't count as a no-show
+          missedShifts: 0,
+          unpaidWages: 0,
+        };
+        return {
+          hours: 2,
+          mode: 'awake',
+          effects: { setJob: job, addTags: [career.jobTag], removeLeads: [career.id], needs: { mood: 20 } },
+          text: `${career.employer} hires you as ${career.levels[0].title.toLowerCase()}. Shifts start at ${career.shift.onTimeBy}:00, Monday to Friday. Pay is weekly.`,
+        };
+      },
+    };
+  });
+}
+
+// ---------- Working ----------
 
 const workShift: ActionDef = {
   id: 'work_shift',
@@ -155,12 +279,13 @@ const workShift: ActionDef = {
   icon: '⏱️',
   label: 'Work your shift',
   hint: 'Mon–Fri · be on time · paid Friday night',
+  hidden: (s) => !s.job,
   unavailableReason: (s) => {
     if (!s.job) return "You don't have a job.";
     const { shift } = getCareer(s.job.careerId)!;
     if (!isWorkday(s.day)) return 'No shift today. It is the weekend.';
     if (s.job.lastShiftDay === s.day) return "You've already worked today.";
-    if (s.hour < shift.earliestStart) return `The doors open at ${shift.earliestStart}:00.`;
+    if (s.hour < shift.earliestStart) return `Your shift starts at ${shift.onTimeBy}:00 (doors open ${shift.earliestStart}:00).`;
     if (s.hour > shift.latestStart) return 'Too late, your shift has started without you.';
     if (s.needs.energy < 20) return 'You are too exhausted to work (energy 20+).';
     return null;
@@ -190,52 +315,45 @@ const workShift: ActionDef = {
       for (const [k, v] of Object.entries(career.skillsFromLevel.skills)) skillXp[k] = (skillXp[k] ?? 0) + v;
     }
 
-    let newJob: Job | null = {
-      ...job,
-      performance,
-      lastShiftDay: state.day,
-      missedShifts: 0,
-      unpaidWages: job.unpaidWages + level.payPerShift,
-    };
-    const addTags: string[] = [];
-    const removeTags: string[] = [];
+    // You're at work from the moment you clock in, so a shift that runs
+    // past midnight (the diner) doesn't count as a no-show.
+    const before: Effects = { jobChange: { lastShiftDay: state.day, missedShifts: 0 } };
 
     if (performance < FIRE_BELOW_PERFORMANCE) {
-      // Paid out for what you worked, then let go.
-      notes.push(`Your manager calls you in. Your work hasn't been good enough. You're fired. Final pay: $${newJob.unpaidWages}.`);
-      removeTags.push(career.jobTag);
+      const finalPay = job.unpaidWages + level.payPerShift;
       return {
+        before,
         hours: career.shift.hours,
-        mode: 'working' as const,
-        effects: { money: newJob.unpaidWages, setJob: null, removeTags, addSkillXp: skillXp },
-        text: [`You work your shift as ${level.title.toLowerCase()}.`, ...notes].join(' '),
+        mode: 'working',
+        effects: { money: finalPay, setJob: null, removeTags: [career.jobTag], addSkillXp: skillXp },
+        text: `You work your shift as ${level.title.toLowerCase()}. Afterwards your manager calls you in: your work hasn't been good enough. You're fired. Final pay: $${finalPay}.`,
       };
     }
+
+    const change: NonNullable<Effects['jobChange']> = { performance, addWages: level.payPerShift };
 
     // Friday review: the only moment a promotion can happen.
     if (isFriday(state.day)) {
       const next = career.levels[job.level + 1];
-      const after: GameState = {
-        ...state,
-        job: newJob,
-        skills: Object.fromEntries(
-          Object.entries({ ...state.skills }).map(([k, v]) => [k, v + (skillXp[k] ?? 0)]),
-        ),
-      };
-      const blockers = promotionBlockers(after);
+      const skillsAfter = { ...state.skills };
+      for (const [k, v] of Object.entries(skillXp)) skillsAfter[k] = (skillsAfter[k] ?? 0) + v;
+      const blockers = promotionBlockers({ ...state, job: { ...job, performance }, skills: skillsAfter });
       if (next && blockers && blockers.length === 0 && rng.chance(next.openingChance ?? 0)) {
-        newJob = { ...newJob, level: job.level + 1, startedLevelDay: state.day + 1 };
         performance = Math.max(50, performance - 10); // new role, prove yourself again
-        newJob.performance = performance;
+        Object.assign(change, { level: job.level + 1, startedLevelDay: state.day + 1, performance });
         notes.push(`🎉 Promotion! You're the new ${next.title.toLowerCase()}: $${next.payPerShift}/shift.`);
       }
     }
 
     return {
+      before,
       hours: career.shift.hours,
-      mode: 'working' as const,
-      effects: { setJob: newJob, addSkillXp: skillXp, addTags, removeTags },
-      text: [`You work your shift as ${level.title.toLowerCase()}. $${level.payPerShift} added to this week's pay.`, ...notes].join(' '),
+      mode: 'working',
+      effects: { jobChange: change, addSkillXp: skillXp },
+      text: [
+        `You work your shift as ${level.title.toLowerCase()}. $${level.payPerShift} added to this week's pay.`,
+        ...notes,
+      ].join(' '),
     };
   },
 };
@@ -246,6 +364,7 @@ const quitJob: ActionDef = {
   icon: '🚪',
   label: 'Quit your job',
   hint: 'You get paid for the shifts you worked',
+  hidden: (s) => !s.job,
   unavailableReason: (s) => (s.job ? null : "You don't have a job."),
   resolve: (state) => {
     const career = getCareer(state.job!.careerId)!;
@@ -258,4 +377,4 @@ const quitJob: ActionDef = {
   },
 };
 
-export const CAREER_ACTIONS: ActionDef[] = [workShift, ...applyActions(), quitJob];
+export const CAREER_ACTIONS: ActionDef[] = [workShift, ...applyActions(), ...searchActions(), quitJob];

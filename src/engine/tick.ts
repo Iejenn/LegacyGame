@@ -59,8 +59,24 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     inventory,
     bills,
     skills,
-    job: effects.setJob !== undefined ? effects.setJob : state.job,
+    job: applyJobEffects(state, effects),
+    lastJobSearch: effects.markJobSearch
+      ? { ...state.lastJobSearch, [effects.markJobSearch]: state.day }
+      : state.lastJobSearch,
+    leads: [
+      ...state.leads.filter((l) => !(effects.removeLeads ?? []).includes(l.careerId)),
+      ...(effects.addLeads ?? []),
+    ],
   };
+}
+
+function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
+  let job = effects.setJob !== undefined ? effects.setJob : state.job;
+  if (job && effects.jobChange) {
+    const { addWages, ...fields } = effects.jobChange;
+    job = { ...job, ...fields, unpaidWages: job.unpaidWages + (addWages ?? 0) };
+  }
+  return job;
 }
 
 /** Fires at most one storylet per action, so events stay readable. */
@@ -92,6 +108,7 @@ export function tick(state: GameState, actionId: string): GameState {
   const outcome = action.resolve(state, rng);
 
   let s = addLog(state, outcome.text, 'action');
+  if (outcome.before) s = applyEffects(s, outcome.before);
   s = passHours(s, outcome.hours, outcome.mode);
 
   if (s.alive) {

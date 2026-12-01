@@ -26,9 +26,53 @@ const employed = (over: Partial<GameState> = {}): GameState => ({
 });
 
 describe('careers', () => {
-  it('needs an address to apply', () => {
-    const s = { ...newGame(1), day: 2, hour: 10 };
+  it('you can only apply where you have a lead', () => {
+    const s = { ...newGame(1), day: 2, hour: 10, tags: ['has_address'] };
     expect(tick(s, 'apply_warehouse')).toBe(s);
+  });
+
+  it('the warehouse still needs an address, even with a lead', () => {
+    const s = { ...newGame(1), day: 2, hour: 10, leads: [{ careerId: 'warehouse', expiresDay: 4 }] };
+    expect(tick(s, 'apply_warehouse')).toBe(s);
+  });
+
+  it('notice board gives 1 lead, newspaper 2, phone 3 — once a day each', () => {
+    let s = { ...newGame(3), day: 2, hour: 10, tags: ['has_phone'] };
+    s = tick(s, 'search_board');
+    expect(s.leads).toHaveLength(1);
+    expect(tick(s, 'search_board')).toBe(s); // already checked today
+    s = tick(s, 'search_newspaper');
+    expect(s.leads).toHaveLength(3);
+    s = tick(s, 'search_phone');
+    expect(s.leads).toHaveLength(5); // all 5 employers, no duplicates
+    expect(new Set(s.leads.map((l) => l.careerId)).size).toBe(5);
+  });
+
+  it('leads expire after 3 days', () => {
+    let s = tick({ ...newGame(3), day: 2, hour: 10 }, 'search_board');
+    s = processJobAtMidnight({ ...s, day: 4 });
+    expect(s.leads).toHaveLength(1);
+    s = processJobAtMidnight({ ...s, day: 5 });
+    expect(s.leads).toHaveLength(0);
+  });
+
+  it('an interview uses up the lead, hired or not', () => {
+    const start = {
+      ...newGame(5),
+      day: 2,
+      hour: 10,
+      tags: ['has_address'],
+      leads: [{ careerId: 'warehouse', expiresDay: 4 }],
+    };
+    expect(tick(start, 'apply_warehouse').leads).toHaveLength(0);
+  });
+
+  it('a diner shift ending at midnight is not a no-show', () => {
+    let s = employed({ day: 2, hour: 16, tags: ['job_diner'], job: job({ careerId: 'diner', lastShiftDay: 1 }) });
+    s = tick(s, 'work_shift'); // 16:00 → 00:00
+    expect(s.hour).toBe(0);
+    expect(s.job!.missedShifts).toBe(0);
+    expect(s.job!.unpaidWages).toBe(55);
   });
 
   it('a shift adds wages that are paid on Friday night', () => {

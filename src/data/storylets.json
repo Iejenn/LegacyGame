@@ -222,5 +222,123 @@
         "energy": -10
       }
     }
+  },
+  {
+    "id": "bike_stolen",
+    "text": "Your bike is gone. Just a cut chain where it used to be.",
+    "chance": 0.2,
+    "when": {
+      "afterAction": [
+        "sleep_rough",
+        "sleep_shelter"
+      ],
+      "hasTags": [
+        "has_bike"
+      ],
+      "lacksTags": [
+        "has_lock"
+      ]
+    },
+    "effects": {
+      "removeItems": [
+        "bike"
+      ],
+      "needs": {
+        "mood": -15
+      }
+    }
+  },
+  {
+    "id": "diner_rosa_leftovers",
+    "text": "Rosa wraps up the leftover pie and pushes it into your hands. \"Eat something, you look thin.\"",
+    "chance": 0.12,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_diner"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 30,
+        "mood": 8
+      }
+    }
+  },
+  {
+    "id": "courier_near_miss",
+    "text": "A taxi door swings open in front of you. You swerve just in time, heart pounding.",
+    "chance": 0.07,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_courier"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -6,
+        "health": -3
+      }
+    }
+  },
+  {
+    "id": "courier_tip",
+    "text": "A customer gives you a $20 tip for getting the package there in the rain.",
+    "chance": 0.1,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_courier"
+      ]
+    },
+    "effects": {
+      "money": 20,
+      "needs": {
+        "mood": 6
+      }
+    }
+  },
+  {
+    "id": "retail_rude_customer",
+    "text": "A customer screams at you about an expired coupon. Your manager watches and does nothing.",
+    "chance": 0.1,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_retail"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -10
+      }
+    }
+  },
+  {
+    "id": "security_quiet_night",
+    "text": "A quiet shift. You read half a paperback between rounds.",
+    "chance": 0.15,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_security"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 6
+      }
+    }
   }
 ]

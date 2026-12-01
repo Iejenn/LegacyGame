@@ -25,7 +25,9 @@ export function CategoryRail({ active, onSelect, state }: { active: ActionCatego
     <nav className="rail" aria-label="Action categories">
       {CATEGORIES.map((cat) => {
         // Small dot when something in this tab is doable right now.
-        const hasAvailable = ACTIONS.some((a) => a.category === cat.id && a.unavailableReason(state) === null);
+        const hasAvailable = ACTIONS.some(
+          (a) => a.category === cat.id && !a.hidden?.(state) && a.unavailableReason(state) === null,
+        );
         return (
           <button
             key={cat.id}
@@ -47,7 +49,7 @@ export function CategoryRail({ active, onSelect, state }: { active: ActionCatego
 
 export function ActionList({ state, onAction }: Props) {
   const [category, setCategory] = useState<ActionCategory>('street');
-  const actions = ACTIONS.filter((a) => a.category === category);
+  const actions = ACTIONS.filter((a) => a.category === category && !a.hidden?.(state));
 
   return (
     <div className="play">

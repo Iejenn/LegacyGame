@@ -29,5 +29,59 @@
     "grants": [
       "has_forklift_cert"
     ]
+  },
+  {
+    "id": "bike",
+    "name": "Second-hand bike",
+    "icon": "🚲",
+    "price": 60,
+    "description": "Get around faster. Needed for courier work. Easy to steal without a lock.",
+    "grants": [
+      "has_vehicle",
+      "has_bike"
+    ]
+  },
+  {
+    "id": "phone",
+    "name": "Prepaid phone",
+    "icon": "📱",
+    "price": 80,
+    "description": "Browse job sites (3 offers a day). Dispatchers need one.",
+    "grants": [
+      "has_phone"
+    ]
+  },
+  {
+    "id": "food_handler_cert",
+    "name": "Food handler course",
+    "icon": "🧑‍🍳",
+    "price": 40,
+    "category": "work",
+    "description": "Half-day course. Kitchens need it before you touch food.",
+    "grants": [
+      "has_food_handler_cert"
+    ]
+  },
+  {
+    "id": "security_license",
+    "name": "Security guard license",
+    "icon": "🪪",
+    "price": 150,
+    "category": "work",
+    "description": "Two-day course plus exam. Required to work security.",
+    "grants": [
+      "has_security_license"
+    ]
+  },
+  {
+    "id": "driving_license",
+    "name": "Driving lessons + license",
+    "icon": "🚗",
+    "price": 600,
+    "category": "work",
+    "description": "Weeks of lessons. Opens jobs that need a driver.",
+    "grants": [
+      "has_driving_license"
+    ]
   }
 ]
