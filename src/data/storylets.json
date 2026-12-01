@@ -1,0 +1,2930 @@
+[
+  {
+    "id": "robbed_while_sleeping",
+    "text": "You wake up and your pockets feel lighter. Someone went through your things while you slept.",
+    "chance": 0.25,
+    "when": {
+      "afterAction": [
+        "sleep_rough"
+      ],
+      "minMoney": 5,
+      "lacksTags": [
+        "has_lock",
+        "trait_light_sleeper",
+        "has_dog"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -15
+      }
+    },
+    "loseMoneyFraction": 0.5
+  },
+  {
+    "id": "robbed_at_shelter",
+    "text": "In the morning your bag has been opened. Some of your cash is gone.",
+    "chance": 0.15,
+    "when": {
+      "afterAction": [
+        "sleep_shelter"
+      ],
+      "minMoney": 5,
+      "lacksTags": [
+        "has_lock",
+        "trait_light_sleeper"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -10
+      }
+    },
+    "loseMoneyFraction": 0.3
+  },
+  {
+    "id": "kind_stranger_coffee",
+    "text": "A woman in a nurse's uniform hands you a coffee and a sandwich without a word.",
+    "chance": 0.12,
+    "when": {
+      "afterAction": [
+        "beg"
+      ],
+      "minHour": 6,
+      "maxHour": 10
+    },
+    "effects": {
+      "needs": {
+        "food": 20,
+        "mood": 10
+      }
+    }
+  },
+  {
+    "id": "security_moves_you_on",
+    "text": "A security guard tells you to move along. People stare as you pack up.",
+    "chance": 0.2,
+    "when": {
+      "afterAction": [
+        "beg"
+      ],
+      "needsBelow": {
+        "hygiene": 40
+      }
+    },
+    "effects": {
+      "needs": {
+        "mood": -10
+      }
+    }
+  },
+  {
+    "id": "found_coins",
+    "text": "You spot a few coins under a bench.",
+    "chance": 0.08,
+    "when": {
+      "afterAction": [
+        "beg",
+        "wash"
+      ]
+    },
+    "effects": {
+      "money": 2
+    }
+  },
+  {
+    "id": "foreman_compliment",
+    "text": "The foreman nods at you. \"Show up tomorrow, I'll pick you first.\"",
+    "chance": 0.3,
+    "when": {
+      "afterAction": [
+        "day_labour"
+      ],
+      "needsAbove": {
+        "energy": 20
+      }
+    },
+    "effects": {
+      "needs": {
+        "mood": 15
+      },
+      "addTags": [
+        "foreman_knows_you"
+      ]
+    }
+  },
+  {
+    "id": "cold_night",
+    "text": "The night is bitterly cold. You barely slept.",
+    "chance": 0.3,
+    "when": {
+      "afterAction": [
+        "sleep_rough"
+      ],
+      "lacksTags": [
+        "has_sleeping_bag"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -20,
+        "health": -8
+      }
+    }
+  },
+  {
+    "id": "motel_noisy_neighbours",
+    "text": "The couple next door fight until 3 a.m. You lie awake listening.",
+    "chance": 0.2,
+    "when": {
+      "afterAction": [
+        "sleep_motel"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -15,
+        "mood": -5
+      }
+    }
+  },
+  {
+    "id": "shelter_tip",
+    "text": "A man at the shelter tells you the warehouse on Dock Street is always hiring. You file it away.",
+    "chance": 0.15,
+    "when": {
+      "afterAction": [
+        "sleep_shelter"
+      ],
+      "needsAbove": {
+        "energy": 40
+      }
+    },
+    "effects": {
+      "needs": {
+        "mood": 5
+      }
+    }
+  },
+  {
+    "id": "warehouse_back_strain",
+    "text": "You lift a crate wrong and feel something pull in your back.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -10,
+        "mood": -5
+      }
+    }
+  },
+  {
+    "id": "warehouse_coworker_lunch",
+    "text": "A coworker named Dennis shares his lunch and tells you which supervisors to avoid.",
+    "chance": 0.08,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 20,
+        "mood": 8
+      },
+      "addPerson": {
+        "name": "Dennis",
+        "role": "friend",
+        "closeness": 25,
+        "metAt": "the warehouse"
+      }
+    }
+  },
+  {
+    "id": "warehouse_overtime",
+    "text": "A truck arrives late. The supervisor pays cash for two extra hours.",
+    "chance": 0.07,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ],
+      "needsAbove": {
+        "energy": 25
+      }
+    },
+    "effects": {
+      "money": 30,
+      "needs": {
+        "energy": -10
+      }
+    }
+  },
+  {
+    "id": "bike_stolen",
+    "text": "Your bike is gone. Just a cut chain where it used to be.",
+    "chance": 0.2,
+    "when": {
+      "afterAction": [
+        "sleep_rough",
+        "sleep_shelter"
+      ],
+      "hasTags": [
+        "has_bike"
+      ],
+      "lacksTags": [
+        "has_lock",
+        "has_dog"
+      ]
+    },
+    "effects": {
+      "removeItems": [
+        "bike"
+      ],
+      "needs": {
+        "mood": -15
+      }
+    }
+  },
+  {
+    "id": "diner_rosa_leftovers",
+    "text": "Rosa wraps up the leftover pie and pushes it into your hands. \"Eat something, you look thin.\"",
+    "chance": 0.12,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_diner"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 30,
+        "mood": 8
+      }
+    }
+  },
+  {
+    "id": "courier_near_miss",
+    "text": "A taxi door swings open in front of you. You swerve just in time, heart pounding.",
+    "chance": 0.07,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_courier"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -6,
+        "health": -3
+      }
+    }
+  },
+  {
+    "id": "courier_tip",
+    "text": "A customer gives you a $20 tip for getting the package there in the rain.",
+    "chance": 0.1,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_courier"
+      ]
+    },
+    "effects": {
+      "money": 20,
+      "needs": {
+        "mood": 6
+      }
+    }
+  },
+  {
+    "id": "retail_rude_customer",
+    "text": "A customer screams at you about an expired coupon. Your manager watches and does nothing.",
+    "chance": 0.1,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_retail"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -10
+      }
+    }
+  },
+  {
+    "id": "security_quiet_night",
+    "text": "A quiet shift. You read half a paperback between rounds.",
+    "chance": 0.15,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_security"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 6
+      }
+    }
+  },
+  {
+    "id": "clumsy_fall",
+    "text": "You trip over a curb and land hard on your wrist.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "trait_clumsy"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -8,
+        "mood": -4
+      }
+    }
+  },
+  {
+    "id": "choice_dennis_goods",
+    "text": "Dennis pulls you aside behind the loading bay. A box of phones 'fell off a truck'. $25 each, no questions.",
+    "chance": 0.06,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Buy one ($25)",
+        "requires": {
+          "minMoney": 25,
+          "lacksTags": [
+            "has_phone"
+          ]
+        },
+        "requiresText": "Needs $25 and no phone yet",
+        "chance": 0.85,
+        "success": {
+          "text": "You slip the phone into your bag. It works perfectly.",
+          "effects": {
+            "money": -25,
+            "addItems": [
+              "phone"
+            ],
+            "addTags": [
+              "bought_stolen_goods"
+            ]
+          }
+        },
+        "fail": {
+          "text": "Security checks bags at the gate. You're written up and the phone is gone.",
+          "effects": {
+            "money": -25,
+            "performanceDelta": -25,
+            "needs": {
+              "mood": -15
+            },
+            "addTags": [
+              "bought_stolen_goods"
+            ]
+          }
+        }
+      },
+      {
+        "label": "No thanks",
+        "success": {
+          "text": "Dennis shrugs. \"Your loss.\"",
+          "effects": {}
+        }
+      },
+      {
+        "label": "Report him to the manager",
+        "success": {
+          "text": "The manager nods slowly. Dennis is gone on Monday. Some coworkers stop talking to you.",
+          "effects": {
+            "performanceDelta": 10,
+            "needs": {
+              "mood": -8
+            },
+            "addTags": [
+              "snitch"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_easy_money",
+    "text": "A man in a clean tracksuit crouches next to you. \"You look like you need money. Drop this bag at an address across town. $80, cash, today.\"",
+    "chance": 0.08,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg"
+      ],
+      "needsBelow": {
+        "mood": 45
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take the job",
+        "chance": 0.75,
+        "success": {
+          "text": "Nobody stops you. A woman opens the door, takes the bag, and hands you an envelope. $80. \"He'll be in touch.\"",
+          "effects": {
+            "money": 80,
+            "addTags": [
+              "knows_dealer"
+            ],
+            "needs": {
+              "mood": 5
+            }
+          }
+        },
+        "fail": {
+          "text": "Two guys jump you in an alley and take the bag. When you tell the man, he just stares. \"Then you owe me.\"",
+          "effects": {
+            "needs": {
+              "health": -15,
+              "mood": -20
+            },
+            "addTags": [
+              "knows_dealer",
+              "owes_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Say no",
+        "success": {
+          "text": "He shrugs and walks off. \"Offer stands.\"",
+          "effects": {
+            "needs": {
+              "mood": -2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_collapsed_man",
+    "text": "An old man collapses on the pavement in front of you. People step around him. His wallet is half out of his pocket.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg",
+        "search_board",
+        "search_newspaper"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Call for help and stay with him",
+        "success": {
+          "text": "The paramedics say you probably saved his life. His daughter hugs you and presses $40 into your hand.",
+          "effects": {
+            "money": 40,
+            "needs": {
+              "mood": 20
+            },
+            "addTags": [
+              "good_samaritan"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Take the wallet",
+        "chance": 0.8,
+        "success": {
+          "text": "$55 and a bus pass. You walk away fast and don't look back.",
+          "effects": {
+            "money": 55,
+            "needs": {
+              "mood": -12
+            },
+            "addTags": [
+              "thief"
+            ]
+          }
+        },
+        "fail": {
+          "text": "A shop owner saw everything and drags you back. You get away, but the whole street knows your face now.",
+          "effects": {
+            "needs": {
+              "mood": -15
+            },
+            "addTags": [
+              "thief",
+              "known_thief"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Walk away",
+        "success": {
+          "text": "You keep walking. It stays with you all day.",
+          "effects": {
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_found_wallet",
+    "text": "You find a wallet on a bench. $60 inside, and an ID with an address four blocks away.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg",
+        "wash"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Keep the cash",
+        "success": {
+          "text": "You pocket the money and drop the wallet in a mailbox.",
+          "effects": {
+            "money": 60,
+            "needs": {
+              "mood": -3
+            }
+          }
+        }
+      },
+      {
+        "label": "Return it",
+        "chance": 0.6,
+        "success": {
+          "text": "A young woman opens the door, nearly crying. She insists you take $25 and writes down her number. \"If you ever need anything.\"",
+          "effects": {
+            "money": 25,
+            "needs": {
+              "mood": 15
+            },
+            "addTags": [
+              "good_samaritan",
+              "contact_lena"
+            ],
+            "addPerson": {
+              "name": "Lena",
+              "role": "friend",
+              "closeness": 30,
+              "metAt": "a lost wallet"
+            }
+          }
+        },
+        "fail": {
+          "text": "The man at the door snatches it, counts the cash, and slams the door.",
+          "effects": {
+            "needs": {
+              "mood": -5
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_old_friend",
+    "text": "Someone stops in front of you. \"...Is that you?\" It's Jamie, from high school. They look at your cardboard sign.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Ask for money",
+        "success": {
+          "text": "Jamie gives you $40 and can't quite look at you.",
+          "effects": {
+            "money": 40,
+            "needs": {
+              "mood": -10
+            },
+            "addPerson": {
+              "name": "Jamie",
+              "role": "friend",
+              "closeness": 15,
+              "metAt": "high school"
+            }
+          }
+        }
+      },
+      {
+        "label": "Ask if you can crash at their place",
+        "chance": 0.5,
+        "success": {
+          "text": "\"Just a few nights, okay?\" Jamie gives you a key. Four nights on a real couch.",
+          "effects": {
+            "counters": {
+              "couch_nights": 4
+            },
+            "needs": {
+              "mood": 10
+            },
+            "addTags": [
+              "friend_jamie"
+            ],
+            "addPerson": {
+              "name": "Jamie",
+              "role": "friend",
+              "closeness": 45,
+              "metAt": "high school"
+            }
+          }
+        },
+        "fail": {
+          "text": "\"My landlord would kill me. I'm sorry.\" Jamie leaves $10 and hurries off.",
+          "effects": {
+            "money": 10,
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      },
+      {
+        "label": "Pretend you don't know them",
+        "success": {
+          "text": "\"Sorry, wrong person.\" Jamie walks on. Your face burns.",
+          "effects": {
+            "needs": {
+              "mood": -8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_shelter_fight",
+    "text": "Two men start fighting over a cot. One pulls a kid off the next bed to use as a shield.",
+    "chance": 0.07,
+    "when": {
+      "afterAction": [
+        "sleep_shelter"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Step in",
+        "chance": 0.55,
+        "success": {
+          "text": "You shove them apart and get the kid out. Later, a few regulars nod at you. Respect.",
+          "effects": {
+            "needs": {
+              "mood": 10
+            },
+            "addTags": [
+              "street_respect"
+            ]
+          }
+        },
+        "fail": {
+          "text": "A fist catches you square in the face. You wake up with a split lip and a headache.",
+          "effects": {
+            "needs": {
+              "health": -15,
+              "mood": -8
+            }
+          }
+        }
+      },
+      {
+        "label": "Stay out of it",
+        "success": {
+          "text": "The staff break it up eventually. You pull the blanket over your head.",
+          "effects": {
+            "needs": {
+              "mood": -4
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 30
+  },
+  {
+    "id": "choice_rosa_double",
+    "text": "Rosa looks exhausted. \"Maria called in sick. Can you stay for a double? I'll pay cash.\"",
+    "chance": 0.12,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_diner"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stay ($55 cash)",
+        "requires": {
+          "needsAbove": {
+            "energy": 30
+          }
+        },
+        "requiresText": "Needs energy 30+",
+        "success": {
+          "text": "You scrub pans until 4 a.m. Rosa hands you the money with a tired smile.",
+          "effects": {
+            "money": 55,
+            "needs": {
+              "energy": -35,
+              "food": -10
+            },
+            "performanceDelta": 5
+          }
+        }
+      },
+      {
+        "label": "Sorry, I can't",
+        "success": {
+          "text": "\"It's okay, honey.\" She doesn't sound okay.",
+          "effects": {
+            "performanceDelta": -2
+          }
+        }
+      }
+    ],
+    "cooldownDays": 14
+  },
+  {
+    "id": "choice_shelter_recruiter",
+    "text": "A wiry guy at the shelter sits down next to you. \"I see you hustling. My people always need someone reliable to carry things. No questions, good money.\"",
+    "chance": 0.06,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "sleep_shelter",
+        "sleep_rough"
+      ],
+      "lacksTags": [
+        "knows_dealer"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take his number",
+        "success": {
+          "text": "He writes a number on your hand. \"Ask for Marco.\"",
+          "effects": {
+            "addTags": [
+              "knows_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Not interested",
+        "success": {
+          "text": "\"Suit yourself.\" He moves on to the next bed.",
+          "effects": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_dealer_debt",
+    "text": "Marco finds you. He's smiling, which is worse. \"You lost my bag. That's $200. I'm a patient man, but not that patient.\"",
+    "chance": 0.35,
+    "when": {
+      "hasTags": [
+        "owes_dealer"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Pay him $200",
+        "requires": {
+          "minMoney": 200
+        },
+        "requiresText": "You need $200",
+        "success": {
+          "text": "He counts it twice. \"We're square.\"",
+          "effects": {
+            "money": -200,
+            "removeTags": [
+              "owes_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Work it off: three runs, no pay",
+        "success": {
+          "text": "Three long nights of carrying bags across town for nothing. He nods. \"Square.\" Your name is known in his crew now.",
+          "effects": {
+            "removeTags": [
+              "owes_dealer"
+            ],
+            "counters": {
+              "rep_drugs": 6,
+              "heat": 12
+            },
+            "needs": {
+              "energy": -40,
+              "mood": -10
+            }
+          }
+        }
+      },
+      {
+        "label": "Tell him to get lost",
+        "chance": 0.3,
+        "success": {
+          "text": "Something in your face makes him laugh and leave. He doesn't come back.",
+          "effects": {
+            "removeTags": [
+              "owes_dealer"
+            ],
+            "addTags": [
+              "street_respect"
+            ]
+          }
+        },
+        "fail": {
+          "text": "Two of his guys catch you behind the bus station. You wake up in an alley, ribs on fire.",
+          "effects": {
+            "needs": {
+              "health": -35,
+              "mood": -25
+            },
+            "removeTags": [
+              "owes_dealer"
+            ]
+          }
+        }
+      }
+    ],
+    "cooldownDays": 7
+  },
+  {
+    "id": "choice_crew_offer",
+    "text": "A woman you've seen around the corner offers you a seat in her car. \"You're good at this. I could use you for bigger things. Bigger money, bigger risk.\"",
+    "chance": 0.08,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "crime_drug_corner"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "\"I'm in.\"",
+        "success": {
+          "text": "She hands you a burner phone. Your street rep jumps.",
+          "effects": {
+            "counters": {
+              "rep_drugs": 15
+            },
+            "addItems": [
+              "phone"
+            ]
+          }
+        }
+      },
+      {
+        "label": "\"I'm just getting by.\"",
+        "success": {
+          "text": "\"Offer won't last.\" The car pulls away.",
+          "effects": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_go_straight",
+    "text": "A woman from a reentry charity hands you a card. \"Second chances are real. Free courses, job help, no judgement. Call me.\"",
+    "chance": 0.15,
+    "once": true,
+    "when": {
+      "hasTags": [
+        "has_record"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Keep the card",
+        "success": {
+          "text": "You put it in your wallet. Maybe.",
+          "effects": {
+            "addTags": [
+              "reentry_contact"
+            ],
+            "needs": {
+              "mood": 8
+            }
+          }
+        }
+      },
+      {
+        "label": "Throw it away",
+        "success": {
+          "text": "The card ends up in the gutter.",
+          "effects": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_talent_scout",
+    "text": "After your set, a man in a leather jacket hands you a card. \"I run a small label. You've got something. Want to record an EP? I'll front the studio, we split the money.\"",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "gig_singing_bar",
+        "gig_guitar_bar",
+        "gig_drums_band"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign the deal",
+        "chance": 0.6,
+        "success": {
+          "text": "The EP gets picked up by a playlist. Strangers start singing your songs back to you.",
+          "effects": {
+            "money": 1500,
+            "counters": {
+              "fame_singing": 20,
+              "fame_guitar": 20,
+              "fame_drums": 20
+            },
+            "addTags": [
+              "record_deal"
+            ],
+            "needs": {
+              "mood": 30
+            }
+          }
+        },
+        "fail": {
+          "text": "The EP sinks without a trace and the label 'restructures'. You never see a cent.",
+          "effects": {
+            "needs": {
+              "mood": -20
+            }
+          }
+        }
+      },
+      {
+        "label": "Stay independent",
+        "success": {
+          "text": "You keep your songs. Some nights you wonder.",
+          "effects": {
+            "counters": {
+              "fame_singing": 3,
+              "fame_guitar": 3,
+              "fame_drums": 3
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_viral_video",
+    "text": "Someone filmed you performing and the video is blowing up online. Your phone won't stop buzzing.",
+    "chance": 0.04,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "gig_singing_busk",
+        "gig_guitar_busk",
+        "gig_drums_busk",
+        "gig_painting_portraits"
+      ],
+      "hasTags": [
+        "has_phone"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Ride the wave: post every day",
+        "success": {
+          "text": "You post, reply, post again. Thousands of new followers. Tired, but it's working.",
+          "effects": {
+            "counters": {
+              "fame_singing": 15,
+              "fame_guitar": 15,
+              "fame_drums": 15,
+              "fame_painting": 15
+            },
+            "needs": {
+              "energy": -25,
+              "mood": 15
+            }
+          }
+        }
+      },
+      {
+        "label": "Ignore it, keep doing your thing",
+        "success": {
+          "text": "The buzz fades in a week, but a few loyal fans keep coming back.",
+          "effects": {
+            "counters": {
+              "fame_singing": 5,
+              "fame_guitar": 5,
+              "fame_drums": 5,
+              "fame_painting": 5
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_gallery_owner",
+    "text": "A sharply dressed woman studies your paintings for a long time. \"I own a gallery uptown. I'd like to show these. 40% commission.\"",
+    "chance": 0.06,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "gig_painting_market"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Accept",
+        "success": {
+          "text": "Your first show sells four pieces. Your name is on a wall in a gallery.",
+          "effects": {
+            "money": 900,
+            "counters": {
+              "fame_painting": 30
+            },
+            "needs": {
+              "mood": 30
+            }
+          }
+        }
+      },
+      {
+        "label": "\"40% is too much.\"",
+        "chance": 0.4,
+        "success": {
+          "text": "She laughs. \"30, then.\" The show is a success.",
+          "effects": {
+            "money": 1200,
+            "counters": {
+              "fame_painting": 30
+            },
+            "needs": {
+              "mood": 30
+            }
+          }
+        },
+        "fail": {
+          "text": "\"Then good luck.\" She walks away.",
+          "effects": {
+            "needs": {
+              "mood": -10
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "drum_kit_complaint",
+    "text": "A neighbour pounds on your wall. \"Some of us work nights!\"",
+    "chance": 0.2,
+    "when": {
+      "afterAction": [
+        "practice_drums"
+      ],
+      "hasTags": [
+        "has_drum_kit",
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -4
+      }
+    }
+  },
+  {
+    "id": "dog_scares_thief",
+    "text": "In the middle of the night Biscuit growls low. A shadow backs away from your things and disappears.",
+    "chance": 0.12,
+    "when": {
+      "afterAction": [
+        "sleep_rough"
+      ],
+      "hasTags": [
+        "has_dog"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 6
+      }
+    }
+  },
+  {
+    "id": "ch_partner_move_abroad",
+    "text": "{partner} got a job offer in another country. \"It's the chance of a lifetime. Come with me?\"",
+    "chance": 0.02,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Tell them to go without you",
+        "success": {
+          "text": "{partner} cries at the airport. You keep in touch for a while.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -60
+            },
+            "needs": {
+              "mood": -25
+            }
+          }
+        }
+      },
+      {
+        "label": "Ask them to stay",
+        "success": {
+          "text": "{partner} turns the offer down. They say they don't regret it. Mostly.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -10
+            }
+          }
+        }
+      },
+      {
+        "label": "Promise to make long distance work",
+        "success": {
+          "text": "Video calls at strange hours. It's hard, but it's something.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -25
+            },
+            "needs": {
+              "mood": -8
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ch_partner_fight_money",
+    "text": "{partner} finds your bank statement. \"Where is all the money going?\"",
+    "chance": 0.04,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ],
+      "minMoney": 0
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sit down and make a budget together",
+        "success": {
+          "text": "It's a boring evening, and a good one.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 8
+            }
+          }
+        }
+      },
+      {
+        "label": "Get defensive",
+        "success": {
+          "text": "Doors slam. You sleep badly.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -12
+            },
+            "needs": {
+              "mood": -8
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 45
+  },
+  {
+    "id": "ch_partner_anniversary",
+    "text": "It's your anniversary with {partner}. You almost forgot.",
+    "chance": 0.05,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Book a fancy dinner ($80)",
+        "success": {
+          "text": "Candles, wine, a waiter who calls you sir or madam. {partner} glows.",
+          "effects": {
+            "money": -80,
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 12
+            },
+            "needs": {
+              "mood": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 80
+        },
+        "requiresText": "Needs $80"
+      },
+      {
+        "label": "Cook something at home",
+        "success": {
+          "text": "Burnt the sauce. {partner} laughs and eats it anyway.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 6
+            }
+          }
+        }
+      },
+      {
+        "label": "Pretend you didn't forget",
+        "success": {
+          "text": "{partner} knows. {partner} always knows.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -8
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "ch_partner_ex_text",
+    "text": "Your phone lights up at midnight. A message from your ex: \"I miss you.\"",
+    "chance": 0.03,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ],
+      "hasTags": [
+        "has_phone"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Delete it and tell {partner}",
+        "success": {
+          "text": "{partner} squeezes your hand. Trust goes up.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 8
+            }
+          }
+        }
+      },
+      {
+        "label": "Reply",
+        "success": {
+          "text": "One message becomes twenty.",
+          "effects": {
+            "needs": {
+              "mood": 5
+            }
+          }
+        },
+        "chance": 0.5,
+        "fail": {
+          "text": "{partner} reads the messages over your shoulder. The fight lasts days.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -35
+            },
+            "needs": {
+              "mood": -20
+            }
+          }
+        }
+      },
+      {
+        "label": "Ignore it",
+        "success": {
+          "text": "You leave it on read. It bugs you for a while.",
+          "effects": {}
+        }
+      }
+    ],
+    "cooldownDays": 180
+  },
+  {
+    "id": "ch_partner_wants_kids",
+    "text": "{partner} brings it up over breakfast: \"Do you ever think about kids?\"",
+    "chance": 0.04,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ],
+      "lacksRole": [
+        "child"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "\"Yes. Someday soon.\"",
+        "success": {
+          "text": "{partner} lights up.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "\"I'm not ready.\"",
+        "success": {
+          "text": "{partner} nods slowly. \"Okay. But not never?\"",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -6
+            }
+          }
+        }
+      },
+      {
+        "label": "\"Never.\"",
+        "success": {
+          "text": "The silence stretches. Something changed.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -20
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ev_partner_surprise",
+    "text": "{partner} surprises you with your favourite takeaway after a long day.",
+    "chance": 0.05,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ],
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 30,
+        "mood": 12
+      },
+      "closeness": {
+        "roles": [
+          "partner",
+          "spouse"
+        ],
+        "delta": 3
+      }
+    }
+  },
+  {
+    "id": "ev_partner_sick",
+    "text": "{partner} has the flu. You spend the evening making tea and fetching blankets.",
+    "chance": 0.03,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -10
+      },
+      "closeness": {
+        "roles": [
+          "partner",
+          "spouse"
+        ],
+        "delta": 6
+      }
+    }
+  },
+  {
+    "id": "ch_partner_in_laws",
+    "text": "{partner}'s parents are visiting for the weekend. They want to meet you properly.",
+    "chance": 0.03,
+    "when": {
+      "hasRole": [
+        "dating",
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Make a great impression",
+        "success": {
+          "text": "You laugh at every joke. They like you. Exhausting.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": 10
+            },
+            "needs": {
+              "energy": -15
+            }
+          }
+        },
+        "chance": 0.7,
+        "fail": {
+          "text": "You say something about politics. Dinner goes very quiet.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": -10
+            }
+          }
+        }
+      },
+      {
+        "label": "Make an excuse to skip it",
+        "success": {
+          "text": "{partner} is hurt. \"They'll think I made you up.\"",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": -12
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ch_child_school_trouble",
+    "text": "The school calls: {child} got into a fight.",
+    "chance": 0.04,
+    "when": {
+      "childAge": [
+        7,
+        17
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take the afternoon off and talk",
+        "success": {
+          "text": "You sit on the edge of {child}'s bed for an hour. They tell you everything.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 12
+            },
+            "performanceDelta": -3
+          }
+        }
+      },
+      {
+        "label": "Ground them for a month",
+        "success": {
+          "text": "{child} slams the door. It works, sort of.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": -8
+            }
+          }
+        }
+      },
+      {
+        "label": "\"Did you win?\"",
+        "success": {
+          "text": "{child} grins for the first time in weeks.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 5
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 90
+  },
+  {
+    "id": "ch_child_wants_phone",
+    "text": "{child} wants a phone. \"Everyone has one!\"",
+    "chance": 0.04,
+    "when": {
+      "childAge": [
+        10,
+        15
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Buy one ($150)",
+        "success": {
+          "text": "{child} hugs you, then disappears into the screen.",
+          "effects": {
+            "money": -150,
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 8
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 150
+        },
+        "requiresText": "Needs $150"
+      },
+      {
+        "label": "\"When you're older.\"",
+        "success": {
+          "text": "{child} sulks for a week.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": -5
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ev_child_first_steps",
+    "text": "{child} takes their first wobbly steps across the kitchen. You cry a little.",
+    "chance": 0.2,
+    "when": {
+      "childAge": [
+        1,
+        1
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 20
+      },
+      "closeness": {
+        "roles": [
+          "child"
+        ],
+        "delta": 5
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "ev_child_drawing",
+    "text": "{child} gives you a drawing: you, enormous, holding the sun.",
+    "chance": 0.05,
+    "when": {
+      "childAge": [
+        3,
+        9
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      },
+      "closeness": {
+        "roles": [
+          "child"
+        ],
+        "delta": 4
+      }
+    }
+  },
+  {
+    "id": "ch_child_college",
+    "text": "{child} got into college. The tuition is $12,000.",
+    "chance": 0.15,
+    "when": {
+      "childAge": [
+        18,
+        19
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Pay for it ($12,000)",
+        "success": {
+          "text": "{child} is the first in the family to go to college. You've never been prouder.",
+          "effects": {
+            "money": -12000,
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 20
+            },
+            "needs": {
+              "mood": 20
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 12000
+        },
+        "requiresText": "Needs $12,000"
+      },
+      {
+        "label": "Help with half ($6,000)",
+        "success": {
+          "text": "{child} takes a loan for the rest. \"Thanks. Really.\"",
+          "effects": {
+            "money": -6000,
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 6000
+        },
+        "requiresText": "Needs $6,000"
+      },
+      {
+        "label": "\"You'll have to figure it out.\"",
+        "success": {
+          "text": "{child} works two jobs through school. They don't call much.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": -15
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ch_teen_party",
+    "text": "2 a.m. and {child} isn't home. Their phone goes straight to voicemail.",
+    "chance": 0.04,
+    "when": {
+      "childAge": [
+        15,
+        17
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Drive around looking for them",
+        "success": {
+          "text": "You find {child} outside a party, crying. You don't say anything. You just drive them home.",
+          "effects": {
+            "needs": {
+              "energy": -25
+            },
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 15
+            }
+          }
+        }
+      },
+      {
+        "label": "Wait up",
+        "success": {
+          "text": "{child} sneaks in at 4. You both pretend you were asleep.",
+          "effects": {
+            "needs": {
+              "energy": -20
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 60
+  },
+  {
+    "id": "ch_friend_loan",
+    "text": "{friend} calls, embarrassed. \"Could you lend me $300? I'll pay you back next month.\"",
+    "chance": 0.04,
+    "when": {
+      "hasRole": [
+        "friend"
+      ],
+      "minMoney": 300
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Lend it ($300)",
+        "success": {
+          "text": "{friend} pays you back.",
+          "effects": {
+            "money": 0,
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": 15
+            }
+          }
+        },
+        "chance": 0.65,
+        "fail": {
+          "text": "Next month comes and goes. {friend} stops answering. The $300 is gone.",
+          "effects": {
+            "money": -300,
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": -30
+            }
+          }
+        }
+      },
+      {
+        "label": "Say you're broke too",
+        "success": {
+          "text": "\"No worries.\" It sounds like there are worries.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": -8
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "ch_friend_wedding",
+    "text": "{friend} is getting married and asks you to give a speech.",
+    "chance": 0.03,
+    "when": {
+      "hasRole": [
+        "friend"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Write something heartfelt",
+        "success": {
+          "text": "Half the room cries. {friend} hugs you for a full minute.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": 20
+            },
+            "needs": {
+              "mood": 15
+            }
+          }
+        },
+        "chance": 0.75,
+        "fail": {
+          "text": "You blank halfway through and tell the wrong story. People laugh, but not with you.",
+          "effects": {
+            "needs": {
+              "mood": -12
+            }
+          }
+        }
+      },
+      {
+        "label": "Politely decline",
+        "success": {
+          "text": "{friend} understands. Kind of.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": -10
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ev_friend_checkin",
+    "text": "{friend} texts out of nowhere: \"Thinking of you. Coffee soon?\"",
+    "chance": 0.04,
+    "when": {
+      "hasRole": [
+        "friend"
+      ],
+      "hasTags": [
+        "has_phone"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 8
+      },
+      "closeness": {
+        "roles": [
+          "friend"
+        ],
+        "delta": 5
+      }
+    }
+  },
+  {
+    "id": "ch_friend_business_idea",
+    "text": "{friend} wants you to invest $2,000 in their food truck idea. \"We'll split the profits!\"",
+    "chance": 0.03,
+    "when": {
+      "hasRole": [
+        "friend"
+      ],
+      "minMoney": 2000
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Invest ($2,000)",
+        "success": {
+          "text": "Six months later {friend} hands you $3,400. \"Told you!\"",
+          "effects": {
+            "money": 1400,
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": 15
+            }
+          }
+        },
+        "chance": 0.4,
+        "fail": {
+          "text": "The truck's engine dies in week three. So does the business.",
+          "effects": {
+            "money": -2000,
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": -5
+            }
+          }
+        }
+      },
+      {
+        "label": "Wish them luck",
+        "success": {
+          "text": "You buy the first taco, at least.",
+          "effects": {
+            "money": -5
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ch_pet_vet",
+    "text": "{pet} won't eat and hides under the bed. The vet says it could be serious: $400 for tests.",
+    "chance": 0.03,
+    "when": {
+      "hasTags": [
+        "has_pet"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Pay the vet ($400)",
+        "success": {
+          "text": "An infection, caught early. {pet} is back to normal in a week.",
+          "effects": {
+            "money": -400,
+            "needs": {
+              "mood": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 400
+        },
+        "requiresText": "Needs $400"
+      },
+      {
+        "label": "Wait and see",
+        "success": {
+          "text": "{pet} gets better on their own.",
+          "effects": {}
+        },
+        "chance": 0.6,
+        "fail": {
+          "text": "{pet} gets worse before getting better. Weeks of worry.",
+          "effects": {
+            "needs": {
+              "mood": -20
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "ev_dog_park_friend",
+    "text": "At the park Biscuit makes friends with a dog called Pickle. Pickle's owner seems nice.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "pet_dog"
+      ]
+    },
+    "effects": {
+      "addPerson": {
+        "name": "Iris",
+        "role": "friend",
+        "closeness": 25,
+        "metAt": "the dog park"
+      },
+      "needs": {
+        "mood": 6
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "ev_cat_gift",
+    "text": "Smoke leaves a dead mouse on your pillow. It's a gift. You're touched, sort of.",
+    "chance": 0.06,
+    "when": {
+      "hasTags": [
+        "has_cat"
+      ],
+      "afterAction": [
+        "sleep_room"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 3
+      }
+    }
+  },
+  {
+    "id": "ev_dog_chewed",
+    "text": "Biscuit ate one of your shoes. The left one. Only the left one.",
+    "chance": 0.04,
+    "when": {
+      "hasTags": [
+        "has_dog"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -3
+      },
+      "addTags": [
+        "worn_clothes"
+      ]
+    }
+  },
+  {
+    "id": "ch_boss_overtime",
+    "text": "Your manager needs someone to work Saturday. Time and a half.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take the shift (+$120)",
+        "success": {
+          "text": "A long, quiet Saturday. The money is nice.",
+          "effects": {
+            "money": 120,
+            "needs": {
+              "energy": -25
+            },
+            "performanceDelta": 3
+          }
+        }
+      },
+      {
+        "label": "\"Sorry, I have plans.\"",
+        "success": {
+          "text": "Your manager sighs.",
+          "effects": {
+            "performanceDelta": -1
+          }
+        }
+      }
+    ],
+    "cooldownDays": 21
+  },
+  {
+    "id": "ch_coworker_credit",
+    "text": "A coworker presents your idea at the team meeting as their own.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Call it out, politely",
+        "success": {
+          "text": "Your manager looks between you two. \"Interesting.\" You get the credit.",
+          "effects": {
+            "performanceDelta": 6
+          }
+        },
+        "chance": 0.6,
+        "fail": {
+          "text": "It turns into he-said-she-said. Everyone thinks you're petty.",
+          "effects": {
+            "performanceDelta": -4,
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      },
+      {
+        "label": "Let it go",
+        "success": {
+          "text": "You seethe quietly through the afternoon.",
+          "effects": {
+            "needs": {
+              "mood": -8
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 90
+  },
+  {
+    "id": "ch_job_poached",
+    "text": "A rival company approaches you: same work, more money, start Monday.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "minAge": 22
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Ask your boss for a raise instead",
+        "success": {
+          "text": "Your boss matches it. You're promoted to 'valued'.",
+          "effects": {
+            "performanceDelta": 10,
+            "money": 200
+          }
+        },
+        "chance": 0.5,
+        "fail": {
+          "text": "\"We can't do that right now.\" You stay, a bit bitter.",
+          "effects": {
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      },
+      {
+        "label": "Stay loyal",
+        "success": {
+          "text": "Loyalty is its own reward. Supposedly.",
+          "effects": {
+            "performanceDelta": 3
+          }
+        }
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "ev_work_bonus",
+    "text": "End of quarter: everyone gets a $150 bonus. Small miracles.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "money": 150,
+      "needs": {
+        "mood": 10
+      }
+    }
+  },
+  {
+    "id": "ch_work_injury",
+    "text": "A heavy box slips. Your wrist bends the wrong way.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Report it and see a doctor",
+        "success": {
+          "text": "Workers' comp pays for the doctor. Two days off to heal.",
+          "effects": {
+            "needs": {
+              "health": -8
+            },
+            "money": 100
+          }
+        }
+      },
+      {
+        "label": "Tape it up and keep going",
+        "success": {
+          "text": "It heals crooked. It aches when it rains.",
+          "effects": {
+            "needs": {
+              "health": -15
+            },
+            "performanceDelta": 2
+          }
+        }
+      }
+    ],
+    "cooldownDays": 180
+  },
+  {
+    "id": "ch_street_outreach",
+    "text": "An outreach worker crouches next to you. \"There's a housing program. Long waiting list, but I can sign you up.\"",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "beg",
+        "sleep_rough"
+      ],
+      "lacksTags": [
+        "has_address"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign up",
+        "success": {
+          "text": "Weeks later: a room in supported housing for 4 weeks, free.",
+          "effects": {
+            "counters": {
+              "couch_nights": 28
+            },
+            "needs": {
+              "mood": 15
+            },
+            "addPerson": {
+              "name": "Nadia",
+              "role": "friend",
+              "closeness": 20,
+              "metAt": "street outreach"
+            }
+          }
+        },
+        "chance": 0.5,
+        "fail": {
+          "text": "The list is too long. You never hear back.",
+          "effects": {
+            "needs": {
+              "mood": -5
+            }
+          }
+        }
+      },
+      {
+        "label": "\"I'm fine.\"",
+        "success": {
+          "text": "She leaves a card and a sandwich.",
+          "effects": {
+            "needs": {
+              "food": 20
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ev_street_rain",
+    "text": "It pours all night. Everything you own is soaked.",
+    "chance": 0.08,
+    "when": {
+      "afterAction": [
+        "sleep_rough"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -4,
+        "mood": -8,
+        "hygiene": -10
+      }
+    }
+  },
+  {
+    "id": "ch_street_musician",
+    "text": "An old busker asks if you can sing. \"Harmonies pay double.\"",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "beg"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sing along",
+        "success": {
+          "text": "You're terrible at first. Then less terrible. You split $22.",
+          "effects": {
+            "money": 22,
+            "addSkillXp": {
+              "singing": 40
+            },
+            "needs": {
+              "mood": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Shake your head",
+        "success": {
+          "text": "He plays on alone.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ev_street_food_truck",
+    "text": "A food truck owner hands out leftovers at closing time.",
+    "chance": 0.08,
+    "when": {
+      "afterAction": [
+        "beg"
+      ],
+      "minHour": 20
+    },
+    "effects": {
+      "needs": {
+        "food": 30,
+        "mood": 4
+      }
+    }
+  },
+  {
+    "id": "ch_scam_call",
+    "text": "A call from \"your bank\": suspicious activity, please confirm your card details.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "has_phone"
+      ],
+      "minMoney": 200
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Give them the details",
+        "success": {
+          "text": "Two days later your account is lighter.",
+          "effects": {
+            "needs": {
+              "mood": -20
+            }
+          }
+        },
+        "chance": 0.0,
+        "fail": {
+          "text": "Two days later $500 is gone. It was not your bank.",
+          "effects": {
+            "money": -500,
+            "needs": {
+              "mood": -20
+            }
+          }
+        }
+      },
+      {
+        "label": "Hang up and call the bank yourself",
+        "success": {
+          "text": "\"We never call like that,\" the real bank says. Close one.",
+          "effects": {
+            "needs": {
+              "mood": 3
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 180
+  },
+  {
+    "id": "ch_lottery",
+    "text": "A scratch card at the kiosk. $5. Just one?",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "search_newspaper",
+        "eat_cheap"
+      ],
+      "minMoney": 5
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Scratch one ($5)",
+        "success": {
+          "text": "Nothing. Obviously.",
+          "effects": {
+            "money": -5
+          }
+        },
+        "chance": 0.92,
+        "fail": {
+          "text": "Three cherries. You won $500! You check it four times.",
+          "effects": {
+            "money": 495,
+            "needs": {
+              "mood": 25
+            }
+          }
+        }
+      },
+      {
+        "label": "Keep your $5",
+        "success": {
+          "text": "Sensible. Boring.",
+          "effects": {}
+        }
+      }
+    ],
+    "cooldownDays": 30
+  },
+  {
+    "id": "ch_found_cash",
+    "text": "There's $100 in an envelope on the bus seat next to you. No name.",
+    "chance": 0.02,
+    "when": {},
+    "effects": {},
+    "choices": [
+      {
+        "label": "Keep it",
+        "success": {
+          "text": "$100 richer, a bit guilty.",
+          "effects": {
+            "money": 100
+          }
+        }
+      },
+      {
+        "label": "Hand it to the driver",
+        "success": {
+          "text": "The driver shrugs and pockets it. Great.",
+          "effects": {
+            "needs": {
+              "mood": -2
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ch_tax_refund",
+    "text": "A letter from the tax office.",
+    "chance": 0.03,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ],
+      "minAge": 20
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Open it",
+        "success": {
+          "text": "A refund! $340 you overpaid.",
+          "effects": {
+            "money": 340,
+            "needs": {
+              "mood": 8
+            }
+          }
+        },
+        "chance": 0.6,
+        "fail": {
+          "text": "You owe $280 in back taxes. Of course you do.",
+          "effects": {
+            "money": -280,
+            "needs": {
+              "mood": -10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "ch_doctor_checkup",
+    "text": "Your knee has been clicking for months. Time for a check-up?",
+    "chance": 0.03,
+    "when": {
+      "minAge": 35
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Get it checked ($120)",
+        "success": {
+          "text": "Nothing serious. Exercises and patience.",
+          "effects": {
+            "money": -120,
+            "needs": {
+              "health": 8
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 120
+        },
+        "requiresText": "Needs $120"
+      },
+      {
+        "label": "Ignore it",
+        "success": {
+          "text": "It'll be fine.",
+          "effects": {}
+        },
+        "chance": 0.6,
+        "fail": {
+          "text": "It is not fine. Months of limping.",
+          "effects": {
+            "needs": {
+              "health": -15,
+              "mood": -8
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "ch_midlife",
+    "text": "You catch your reflection in a shop window. When did you get grey hairs?",
+    "chance": 0.04,
+    "when": {
+      "minAge": 40,
+      "maxAge": 55
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Buy something ridiculous ($500)",
+        "success": {
+          "text": "A leather jacket. You look amazing. You look ridiculous. Both.",
+          "effects": {
+            "money": -500,
+            "needs": {
+              "mood": 20
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 500
+        },
+        "requiresText": "Needs $500"
+      },
+      {
+        "label": "Start running",
+        "success": {
+          "text": "Week one: agony. Week six: you love it.",
+          "effects": {
+            "addSkillXp": {
+              "fitness": 200
+            },
+            "needs": {
+              "health": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Accept it",
+        "success": {
+          "text": "Getting older beats the alternative.",
+          "effects": {
+            "needs": {
+              "mood": 3
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ev_old_friend_dies",
+    "text": "An old friend from your street years died this week. You go to the funeral and stand at the back.",
+    "chance": 0.02,
+    "when": {
+      "minAge": 60
+    },
+    "effects": {
+      "needs": {
+        "mood": -20
+      }
+    }
+  },
+  {
+    "id": "ch_retirement",
+    "text": "Your back hurts in the mornings now. People your age are retiring.",
+    "chance": 0.03,
+    "when": {
+      "minAge": 62
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Keep working",
+        "success": {
+          "text": "Work keeps you sharp. Mostly.",
+          "effects": {}
+        }
+      },
+      {
+        "label": "Retire: quit your job",
+        "success": {
+          "text": "You throw a small party. The first Monday off feels like a holiday.",
+          "effects": {
+            "setJob": null,
+            "removeTags": [
+              "job_warehouse",
+              "job_diner",
+              "job_courier",
+              "job_retail",
+              "job_security",
+              "job_it"
+            ],
+            "needs": {
+              "mood": 20
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ev_grandchild",
+    "text": "{child} calls with news: you're going to be a grandparent.",
+    "chance": 0.03,
+    "when": {
+      "childAge": [
+        24,
+        45
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 30
+      },
+      "closeness": {
+        "roles": [
+          "child"
+        ],
+        "delta": 10
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "ch_recession_paycut",
+    "text": "Recession: your boss offers everyone a choice. A 10% pay cut, or layoffs.",
+    "chance": 0.06,
+    "when": {
+      "worldEvent": "recession",
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Vote for the pay cut",
+        "success": {
+          "text": "Everyone keeps their job. Things are tight.",
+          "effects": {
+            "performanceDelta": 3,
+            "money": -150
+          }
+        }
+      },
+      {
+        "label": "Vote for layoffs",
+        "success": {
+          "text": "You survive the cut. Some of your coworkers don't.",
+          "effects": {
+            "needs": {
+              "mood": -12
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 60
+  },
+  {
+    "id": "ev_heatwave_fan",
+    "text": "Heatwave: you buy a $20 fan and sit in front of it all evening.",
+    "chance": 0.08,
+    "when": {
+      "worldEvent": "heatwave"
+    },
+    "effects": {
+      "money": -20,
+      "needs": {
+        "mood": 5
+      }
+    }
+  },
+  {
+    "id": "ev_cold_shelter_extra",
+    "text": "Cold snap: the church opens an emergency shelter. Hot soup and a camp bed.",
+    "chance": 0.15,
+    "when": {
+      "worldEvent": "cold_snap",
+      "afterAction": [
+        "beg",
+        "wait"
+      ],
+      "lacksTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 30,
+        "health": 5
+      }
+    }
+  },
+  {
+    "id": "ch_crackdown_search",
+    "text": "Crackdown: two officers stop and search you on the street.",
+    "chance": 0.08,
+    "when": {
+      "worldEvent": "crackdown"
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stay calm and cooperate",
+        "success": {
+          "text": "They find nothing and let you go. Your hands shake for an hour.",
+          "effects": {
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      },
+      {
+        "label": "Argue",
+        "success": {
+          "text": "\"Let's do this at the station, then.\" A night in a holding cell.",
+          "effects": {
+            "needs": {
+              "mood": -15,
+              "energy": -30
+            },
+            "counters": {
+              "heat": 10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 10
+  },
+  {
+    "id": "ev_festival_crowd",
+    "text": "Festival season: the streets are packed and generous.",
+    "chance": 0.06,
+    "when": {
+      "worldEvent": "festival_season",
+      "afterAction": [
+        "beg"
+      ]
+    },
+    "effects": {
+      "money": 15,
+      "needs": {
+        "mood": 6
+      }
+    }
+  }
+]

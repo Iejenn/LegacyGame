@@ -1,0 +1,108 @@
+// Top-level screen. Holds the single game state object and hands
+// player choices to the engine's tick(). No game rules live here.
+
+import { useEffect, useState } from 'react';
+import { newGame } from './engine/newGame';
+import { skip, type SkipLength } from './engine/autopilot';
+import { continueAsHeir } from './engine/legacy';
+import { interact, type InteractionKind } from './engine/people';
+import { resolveChoice, tick } from './engine/tick';
+import type { GameState } from './engine/types';
+import type { ActionCategory } from './engine/actions';
+import { isJailed } from './engine/crime';
+import { setLifestyle } from './engine/economy';
+import { moveMoney, type AccountId } from './engine/money';
+import { ActionPanel, CategoryRail } from './ui/ActionList';
+import { ChoiceCard } from './ui/ChoiceCard';
+import { DeathScreen } from './ui/DeathScreen';
+import { SkipBar } from './ui/SkipBar';
+import { LifeLog } from './ui/LifeLog';
+import { StatusBar } from './ui/StatusBar';
+import { StartScreen } from './ui/StartScreen';
+import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
+
+export default function App() {
+  const [slots, setSlots] = useState<Slots>(() => loadSlots());
+  // Which save slot is being played; null = on the start screen.
+  const [slot, setSlot] = useState<number | null>(null);
+  const [category, setCategory] = useState<ActionCategory>('street');
+
+  // The life being played lives in its slot.
+  const state = slot === null ? null : slots[slot];
+  const setState = (update: (prev: GameState) => GameState) =>
+    setSlots((prev) => {
+      if (slot === null || !prev[slot]) return prev;
+      const next = [...prev];
+      next[slot] = update(prev[slot]!);
+      return next;
+    });
+
+  // Autosave whenever the current life changes.
+  useEffect(() => {
+    if (slot !== null && state) saveSlot(slot, state);
+  }, [slot, state]);
+
+  const openSlot = (i: number) => {
+    setCategory('street');
+    setSlot(i);
+  };
+  const newLifeIn = (i: number) => {
+    setSlots(saveSlot(i, newGame()));
+    openSlot(i);
+  };
+  const removeSlot = (i: number) => setSlots(deleteSlot(i));
+
+  if (slot === null || !state) {
+    return <StartScreen slots={slots} onContinue={openSlot} onNew={newLifeIn} onDelete={removeSlot} />;
+  }
+
+  // In jail the only actions live in the Crime tab, so show that.
+  const shownCategory = isJailed(state) ? 'crime' : category;
+
+  const handleAction = (actionId: string) => setState((prev) => tick(prev, actionId));
+  const handleInteract = (personId: number, kind: InteractionKind) =>
+    setState((prev) => interact(prev, personId, kind));
+  const handleLifestyle = (id: number) => setState((prev) => setLifestyle(prev, id));
+  const handleMove = (account: AccountId, amount: number) => setState((prev) => moveMoney(prev, account, amount));
+  const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
+  const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
+  const handleHeir = (childId: number) => setState((prev) => continueAsHeir(prev, childId));
+  const startNewLife = () => setState(() => newGame());
+  const backToMenu = () => setSlot(null);
+
+  // Layout: header across the top; menu column on the left; story, then
+  // the selected tab's content on the right.
+  return (
+    <main className="game">
+      <StatusBar state={state} onMenu={backToMenu} />
+
+      <div className="layout">
+        <CategoryRail active={shownCategory} onSelect={setCategory} state={state} />
+
+        <div className="main-col">
+          <LifeLog entries={state.log} />
+
+          {!state.alive && (
+            <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} onMenu={backToMenu} />
+          )}
+
+          {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
+          {state.alive && !state.pendingChoice && (
+            <>
+              <SkipBar onSkip={handleSkip} />
+              <ActionPanel
+                category={shownCategory}
+                state={state}
+                onAction={handleAction}
+                onInteract={handleInteract}
+                onLifestyle={handleLifestyle}
+                onMove={handleMove}
+                onMenu={backToMenu}
+              />
+            </>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}

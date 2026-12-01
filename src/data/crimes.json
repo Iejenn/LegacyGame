@@ -1,0 +1,248 @@
+[
+  {
+    "id": "pickpocket",
+    "path": "petty",
+    "icon": "👛",
+    "label": "Pick pockets at the station",
+    "hint": "1 hour · small money · first rung",
+    "minRep": 0,
+    "hours": 1,
+    "payout": [
+      0,
+      35
+    ],
+    "catchChance": 0.12,
+    "heat": 4,
+    "rep": 1,
+    "jailDays": [
+      2,
+      5
+    ],
+    "fine": 100
+  },
+  {
+    "id": "shoplift",
+    "path": "petty",
+    "icon": "🧴",
+    "label": "Shoplift for a fence",
+    "hint": "2 hours · razors and perfume sell well",
+    "minRep": 8,
+    "hours": 2,
+    "payout": [
+      25,
+      90
+    ],
+    "catchChance": 0.15,
+    "heat": 6,
+    "rep": 2,
+    "jailDays": [
+      3,
+      10
+    ],
+    "fine": 200
+  },
+  {
+    "id": "car_breakin",
+    "path": "petty",
+    "icon": "🚗",
+    "label": "Break into parked cars",
+    "hint": "3 hours · night only · laptops left on seats",
+    "minRep": 25,
+    "hours": 3,
+    "nightOnly": true,
+    "payout": [
+      40,
+      220
+    ],
+    "catchChance": 0.18,
+    "heat": 9,
+    "rep": 3,
+    "jailDays": [
+      10,
+      30
+    ],
+    "fine": 400,
+    "injuryOnFail": 0
+  },
+  {
+    "id": "burglary",
+    "path": "petty",
+    "icon": "🏚️",
+    "label": "Burgle an empty house",
+    "hint": "4 hours · night only · big score, long sentence",
+    "minRep": 55,
+    "hours": 4,
+    "nightOnly": true,
+    "payout": [
+      150,
+      900
+    ],
+    "catchChance": 0.22,
+    "heat": 16,
+    "rep": 5,
+    "jailDays": [
+      45,
+      120
+    ],
+    "fine": 0,
+    "injuryOnFail": 20
+  },
+  {
+    "id": "drug_runner",
+    "path": "drugs",
+    "icon": "🎒",
+    "label": "Run packages for the crew",
+    "hint": "2 hours · don't ask what's inside",
+    "minRep": 0,
+    "hours": 2,
+    "requiresTags": [
+      "knows_dealer"
+    ],
+    "secret": true,
+    "payout": [
+      40,
+      90
+    ],
+    "catchChance": 0.1,
+    "heat": 5,
+    "rep": 2,
+    "jailDays": [
+      10,
+      25
+    ],
+    "fine": 0,
+    "injuryOnFail": 5
+  },
+  {
+    "id": "drug_corner",
+    "path": "drugs",
+    "icon": "🌃",
+    "label": "Work a corner",
+    "hint": "4 hours · night only · good money, bad people",
+    "minRep": 15,
+    "hours": 4,
+    "nightOnly": true,
+    "requiresTags": [
+      "knows_dealer"
+    ],
+    "secret": true,
+    "payout": [
+      120,
+      320
+    ],
+    "catchChance": 0.16,
+    "heat": 10,
+    "rep": 3,
+    "jailDays": [
+      45,
+      120
+    ],
+    "fine": 0,
+    "injuryOnFail": 15
+  },
+  {
+    "id": "drug_supplier",
+    "path": "drugs",
+    "icon": "💼",
+    "label": "Move weight across town",
+    "hint": "6 hours · the big league · years if caught",
+    "minRep": 45,
+    "hours": 6,
+    "requiresTags": [
+      "knows_dealer"
+    ],
+    "secret": true,
+    "payout": [
+      800,
+      2500
+    ],
+    "catchChance": 0.2,
+    "heat": 22,
+    "rep": 5,
+    "jailDays": [
+      365,
+      1095
+    ],
+    "fine": 0,
+    "injuryOnFail": 25
+  },
+  {
+    "id": "cyber_phishing",
+    "path": "cyber",
+    "icon": "🎣",
+    "label": "Run phishing scams",
+    "hint": "3 hours · needs a laptop · low risk, low pay",
+    "minRep": 0,
+    "hours": 3,
+    "requiresTags": [
+      "has_laptop"
+    ],
+    "requiresTagsText": "You need a laptop.",
+    "payout": [
+      0,
+      120
+    ],
+    "catchChance": 0.05,
+    "heat": 2,
+    "rep": 1,
+    "jailDays": [
+      30,
+      90
+    ],
+    "fine": 500
+  },
+  {
+    "id": "cyber_cards",
+    "path": "cyber",
+    "icon": "💳",
+    "label": "Card fraud",
+    "hint": "4 hours · needs tech skill 2",
+    "minRep": 12,
+    "hours": 4,
+    "requiresTags": [
+      "has_laptop"
+    ],
+    "requiresSkills": {
+      "tech": 2
+    },
+    "payout": [
+      150,
+      600
+    ],
+    "catchChance": 0.08,
+    "heat": 5,
+    "rep": 2,
+    "jailDays": [
+      180,
+      540
+    ],
+    "fine": 0
+  },
+  {
+    "id": "cyber_crew",
+    "path": "cyber",
+    "icon": "🖥️",
+    "label": "Join a hacking crew job",
+    "hint": "8 hours · needs tech skill 5 · huge payout",
+    "minRep": 40,
+    "hours": 8,
+    "requiresTags": [
+      "has_laptop"
+    ],
+    "requiresSkills": {
+      "tech": 5
+    },
+    "payout": [
+      2000,
+      8000
+    ],
+    "catchChance": 0.1,
+    "heat": 12,
+    "rep": 5,
+    "jailDays": [
+      730,
+      1825
+    ],
+    "fine": 0
+  }
+]

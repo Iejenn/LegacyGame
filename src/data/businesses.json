@@ -1,0 +1,105 @@
+[
+  {
+    "id": "dog_walking",
+    "name": "Dog-walking service",
+    "icon": "🐕",
+    "price": 500,
+    "requiresTags": [
+      "has_dog",
+      "has_phone"
+    ],
+    "requiresText": "Needs a dog (to show you know dogs) and a phone for bookings.",
+    "revenue": 500,
+    "costs": 380,
+    "managerCost": 50,
+    "skill": "fitness",
+    "workText": "You walk eight dogs at once through the park. Chaos, but paid chaos."
+  },
+  {
+    "id": "cleaning",
+    "name": "Cleaning company",
+    "icon": "🧽",
+    "price": 2500,
+    "requiresTags": [
+      "has_car"
+    ],
+    "requiresText": "Needs a car to get to clients.",
+    "revenue": 1800,
+    "costs": 1368,
+    "managerCost": 180,
+    "skill": "discipline",
+    "workText": "You scrub three offices and an apartment. Your hands smell of bleach for days."
+  },
+  {
+    "id": "food_truck",
+    "name": "Taco truck",
+    "icon": "🌮",
+    "price": 8000,
+    "requiresTags": [
+      "has_food_handler_cert",
+      "has_driving_license"
+    ],
+    "requiresSkills": {
+      "cooking": 3
+    },
+    "requiresText": "Needs a food handler certificate, a driving license and cooking 3.",
+    "revenue": 3000,
+    "costs": 2280,
+    "managerCost": 300,
+    "skill": "cooking",
+    "workText": "You work the truck through the lunch rush. The line goes round the corner."
+  },
+  {
+    "id": "studio",
+    "name": "Recording studio",
+    "icon": "🎙️",
+    "price": 25000,
+    "requiresAnySkill": {
+      "singing": 6,
+      "guitar": 6,
+      "drums": 6
+    },
+    "requiresText": "Needs singing, guitar or drums at level 6.",
+    "revenue": 5000,
+    "costs": 3800,
+    "managerCost": 500,
+    "skill": "singing",
+    "workText": "You produce a session for a local band. They leave happy and tell their friends."
+  },
+  {
+    "id": "security_firm",
+    "name": "Security firm",
+    "icon": "🛡️",
+    "price": 40000,
+    "requiresTags": [
+      "has_security_license"
+    ],
+    "requiresSkills": {
+      "leadership": 4
+    },
+    "requiresText": "Needs a security license and leadership 4.",
+    "revenue": 9000,
+    "costs": 6840,
+    "managerCost": 900,
+    "skill": "leadership",
+    "workText": "You pitch to two new clients and check on the night crews."
+  },
+  {
+    "id": "restaurant",
+    "name": "Restaurant",
+    "icon": "🍽️",
+    "price": 120000,
+    "requiresTags": [
+      "has_culinary_diploma"
+    ],
+    "requiresSkills": {
+      "cooking": 8
+    },
+    "requiresText": "Needs a culinary diploma and cooking 8.",
+    "revenue": 20000,
+    "costs": 15200,
+    "managerCost": 2000,
+    "skill": "cooking",
+    "workText": "Service is packed. You run the pass all night and every plate goes out perfect."
+  }
+]

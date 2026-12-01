@@ -127,6 +127,47 @@ After v0.2 the engine should barely change — most work becomes content.
 
 - **Presentation: text and menus only.** No visual assets — keeps scope small and all effort goes into systems and content. (Decided 2026-12-01.)
 
+- **Time & pacing: simulate day by day, pause on events (like FIFA career mode).** (Decided 2026-12-01.)
+  - The engine always simulates **one day at a time**. The player chooses how far to go: **Next day**, **Next week** or **Next month**.
+  - While skipping, a **routine** runs automatically (work your shifts, eat, sleep, pay rent).
+  - The sim **pauses and asks for input** when something important happens: a choice event, a need dropping to critical, money running out, a job offer, a relationship moment.
+  - Trade-off is the player's: playing day by day = full control; skipping = faster but you may miss opportunities and react later to problems.
+  - Within a day, hour-based actions (beg, wash, buy) still exist for the survival phase.
+- **Layout** (2026-12-01): header across the top; a full-height menu column on the left (You first, then Street, Home, Work, Crime, Care, Shop); right column = story feed, then skip buttons, then the selected tab.
+- **UI: compact sticky header** (name, clock, cash, one row of needs) so the screen stays free for story and actions as the game grows. Inventory lives in its own tab, not the header.
+
+- **Finding work: leads, not open applications.** (Decided 2026-12-01.) You can only apply where you have a lead. Supermarket notice board = 1 offer (free), newspaper = 2 ($2), job sites on a phone = 3. Each method once a day; leads last 3 days; one interview per lead.
+- **Careers are lifetime ladders, top not guaranteed.** Promotion = time at level + performance + skills + outside requirements (certificates, license, degree) + a weekly opening chance that shrinks higher up. Current careers: warehouse (7 levels), diner (6), courier (5, needs a bike), retail (6), security (5, needs a license).
+
+- **Random starts.** (Decided 2026-12-01.) Same intro, but every life rolls 1 background (laid off, ex-cook, former courier, dropout, gym rat, retail veteran) and 2 traits (strong back, smooth talker, quick learner, light sleeper, optimist/gloomy, bad lungs, frail, cousin in town, hidden stash, clumsy). Backgrounds give head starts toward specific careers; traits work through `trait_*` tags that systems check.
+- **Choice events.** (Decided 2026-12-01.) Storylets can have 2–3 options; the game pauses until you answer. Options can be locked (shown with reason) or risky (success/fail roll). Choices hand out tags (`knows_dealer`, `thief`, `snitch`, `good_samaritan`, `friend_jamie`) that later open or close paths. These are also the natural pause points for the day/week/month skip.
+- **Crime: several ladders, each with its own character.** (Petty, drugs and cyber built 2026-12-01.) Drugs are a secret path, opened only through a contact (`knows_dealer` from choice events); cyber needs a laptop and tech skill (honest route: the library). Rep per path unlocks rungs; heat (0–100) raises catch chance and cools 3/day; first offence with low heat can be a fine, otherwise jail (job lost, rent keeps running, record). Records block security hiring and retail/courier management. Same ladder engine as legal careers, but risk/heat instead of fixed pay, and getting caught → fines, a record, jail. Planned paths:
+  - *Petty crime* — pickpocketing → shoplifting rings → burglary. Low skill to start, high catch rate.
+  - *Drug trade* — runner → street dealer → supplier. Entry via the `knows_dealer` contact. Big money, violence and debt risk.
+  - *Cybercrime* — scams → card fraud → hacking crew. Needs a phone/laptop and skill; low violence, long sentences when caught.
+  - A criminal record closes some legal careers (security, retail management) — paths genuinely diverge.
+
+- **Talents: freelance creative work.** (Built 2026-12-01.) Singing (free), guitar, drums, painting, writing, photography — each needs its own gear. Practise anytime (diminishing returns after 2 sessions a day; best mood boost in the game). Gigs unlock by skill + fame, have cooldowns (bars every 3 days, festivals monthly) and fame caps per gig type (busking = local fame only). Fame fades if you stop performing. Breakthrough choice events: talent scout, viral video, gallery owner. Balance: a perfect full-time singer plays bars after ~2 months, festivals after ~7–8 months, ~$35k year one.
+
+- **Age, birthdays, dates.** (Built 2026-12-01.) Start aged 18–26 with a random birthday; the game starts Monday 1 March, year 1; dates shown as "Mon 3 Mar". Birthdays are a small log moment (friends/coworkers make it better). Next: age matters (health in old age, death).
+- **Food variety.** (Built 2026-12-01.) Bins (free, food poisoning risk), soup kitchen (free, meal times), fast food ($6, health −1), groceries ($25 = 7 meals, cook at home, needs the room's kitchen; builds cooking), healthy bowl ($12), restaurant ($35, big mood), energy drink ($3, health −3). Routine cooks if it can, uses the soup kitchen when broke.
+
+- **Education.** (Built 2026-12-01.) Study tab: night-school diploma ($300), coding bootcamp ($4k, needs laptop → IT career), culinary diploma ($3k), college degree ($16k, needs diploma). Pay up front or take a student loan (needs an address and no bad credit). Weekday evening classes; graduating grants the tag that opens jobs and top career levels. Loans are bills with an end; missing them adds late fees and `bad_credit`.
+- **IT career.** BrightByte Solutions: helpdesk → CTO; needs the bootcamp certificate.
+- **Homes and a car.** (Built 2026-12-01.) Room → apartment ($1,100/month, needs a job) → house ($55k cash, or 20% down + mortgage; foreclosure if you miss payments; property tax). Better homes rest better. Car ($3,500, needs a license): counts as a vehicle, weekly insurance (lapse = impounded), you can sleep in it.
+- **Pets.** (Built 2026-12-01.) Dog (guards you sleeping rough, +30% begging, walks; shelters ban dogs), cat and guinea pig (need a home; mood). Weekly food bills; animal services take neglected pets; pets age and die.
+- **Relationships.** (Built 2026-12-01.) People with closeness, age and role. Meet them at bars, on a dating app (phone), through coworkers or events (Jamie, Lena, Dennis). Hang out, ask out, commit, move in (needs an apartment/house; partner shares income), propose, try for a baby, break up/divorce (half your money). Neglect makes friends drift and partners leave. Babies come with an 18-year childcare bill; kids move out at 18.
+- **Ageing, death, Legacy.** (Built 2026-12-01.) Health ceiling drops from 45. Old-age death ~2%/yr at 70, ~6% at 80, ~18% at 90. With children you continue as an heir: 70% of the money, the house, the car and belongings, 20% of the skills, new traits; siblings and the other parent stay as friends; young heirs take over at 18.
+- **Routine (autopilot) rules** learned from simulation: work before breakfast, eat before the shift, never start a sleep that runs past the next shift, always allowed to go to bed at night. A settled worker auto-played to 60 misses zero shifts.
+
+- **Cost of living.** (Built 2026-12-01, after a simulated warehouse worker retired with $1.5M.) Progressive income tax on wages (10/22/32%); cash work, gigs and crime untaxed. Weekly costs by home (room $25, apartment $80, house $120) plus phone plan ($20) and car upkeep ($30). Rent +3%/year, wages +2%/year. Lifestyle setting (Frugal 15% / Normal 50% / Comfortable 75% of pay *above essentials*, trading savings for mood). Medical bills more likely with age and poor health; insurance ($35/week) covers 90%; unpaid bills become medical debt. Things wear out (phone 3y, laptop 4y, bike 5y…), clothes wear out after ~8 months and hurt interviews and office work. Result at 65: stuck at entry level ≈ $40k in day-1 money; manager in a room ≈ $430k; manager with apartment, phone and car ≈ $260k.
+
+- **World events.** (Built 2026-12-01.) About one every four months, lasting weeks: recession (fewer hires, lower pay, layoffs, markets −15%), boom, heatwave, cold snap (rough sleeping dangerous, shelters full), police crackdown, festival season, flu season. Shown in the header; systems read `worldMod()`.
+- **Events.** 80 storylets. Conditions can check your partner/children/friends, your age, a child's age and the world event; `{partner}`/`{child}`/`{friend}`/`{pet}` are filled with real names; effects can change closeness. Choice events have cooldowns (default 30 days) and never appear when every option is locked.
+- **Money tab.** (Built 2026-12-01.) Net worth; savings (~3%/yr, needs an address), index fund (~7%/yr average, swings), crypto (wild, can crash) — instant deposits/withdrawals; house value tracked and sellable. Heirs inherit 70% of accounts. While skipping, the routine dips into savings when cash runs short.
+- **Businesses.** (Built 2026-12-01.) Dog-walking ($500), cleaning ($2.5k), taco truck ($8k), recording studio ($25k), security firm ($40k), restaurant ($120k), each with requirements. Weekly profit from reputation × economy × luck; work there 2+ days a week or hire a manager; neglect loses money; bankruptcy if you can't cover a loss. At 3 days/week: taco truck ~$30k/yr, studio ~$60k/yr, restaurant ~$240k/yr. Passed on to heirs.
+- **Debt.** Missing payments on a debt adds payments to the end (linear) instead of compounding fees.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

@@ -1,0 +1,151 @@
+// The left menu (categories) and the cards for the selected category.
+// Locked actions stay visible with the reason, so players learn the rules
+// (design pillar 3: readable cause and effect).
+
+import { ACTIONS, type ActionCategory } from '../engine/actions';
+import { shortDate } from '../engine/calendar';
+import { weeklyLivingCosts } from '../engine/economy';
+import { LifestyleBar } from './LifestyleBar';
+import { MoneyPanel } from './MoneyPanel';
+import type { AccountId } from '../engine/money';
+import { sortForTab } from './order';
+import type { GameState } from '../engine/types';
+import { CrimePanel } from './CrimePanel';
+import { JobPanel } from './JobPanel';
+import type { InteractionKind } from '../engine/people';
+import { PeoplePanel } from './PeoplePanel';
+import { ProfilePanel } from './ProfilePanel';
+import { StudyPanel } from './StudyPanel';
+import { TalentPanel } from './TalentPanel';
+
+// "You" first: your profile is the anchor of every life.
+const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
+  { id: 'me', icon: '👤', label: 'You' },
+  // Your finances right under your profile: net worth, savings, businesses.
+  { id: 'money', icon: '💰', label: 'Money' },
+  // Daily survival: money, food, a place to sleep.
+  { id: 'street', icon: '🏙️', label: 'Street' },
+  { id: 'care', icon: '🍽️', label: 'Care' },
+  { id: 'home', icon: '🏠', label: 'Home' },
+  // Building a life.
+  { id: 'work', icon: '💼', label: 'Work' },
+  { id: 'study', icon: '🎓', label: 'Study' },
+  { id: 'talent', icon: '🎨', label: 'Talent' },
+  { id: 'people', icon: '❤️', label: 'People' },
+  { id: 'shop', icon: '🛍️', label: 'Shop' },
+  // The other way.
+  { id: 'crime', icon: '🕶️', label: 'Crime' },
+];
+
+interface RailProps {
+  active: ActionCategory;
+  onSelect: (c: ActionCategory) => void;
+  state: GameState;
+}
+
+export function CategoryRail({ active, onSelect, state }: RailProps) {
+  return (
+    <nav className="rail" aria-label="Categories">
+      {CATEGORIES.map((cat) => {
+        // Small dot when something in this tab is doable right now.
+        const hasAvailable = ACTIONS.some(
+          (a) => a.category === cat.id && !a.hidden?.(state) && a.unavailableReason(state) === null,
+        );
+        return (
+          <button
+            key={cat.id}
+            className={`rail-tab ${active === cat.id ? 'active' : ''}`}
+            onClick={() => onSelect(cat.id)}
+            aria-pressed={active === cat.id}
+          >
+            <span className="rail-icon" aria-hidden>
+              {cat.icon}
+            </span>
+            <span className="rail-label">{cat.label}</span>
+            {hasAvailable && <span className="rail-dot" aria-hidden />}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+interface PanelProps {
+  category: ActionCategory;
+  state: GameState;
+  onAction: (actionId: string) => void;
+  onInteract: (personId: number, kind: InteractionKind) => void;
+  onLifestyle: (id: number) => void;
+  onMove: (account: AccountId, amount: number) => void;
+  onMenu: () => void;
+}
+
+export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove, onMenu }: PanelProps) {
+  const actions = sortForTab(
+    category,
+    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state)),
+  );
+
+  return (
+    <div className="cards">
+      {category === 'me' && <ProfilePanel state={state} />}
+      {category === 'me' && (
+        <button className="mini-btn menu-btn" onClick={onMenu}>
+          ⏏ Save and go to the start screen
+        </button>
+      )}
+      {category === 'work' && <JobPanel state={state} />}
+      {category === 'crime' && <CrimePanel state={state} />}
+      {category === 'talent' && <TalentPanel state={state} />}
+      {category === 'study' && <StudyPanel state={state} />}
+      {category === 'people' && <PeoplePanel state={state} onInteract={onInteract} />}
+      {category === 'money' && <MoneyPanel state={state} onMove={onMove} />}
+      {category === 'home' && (
+        <>
+          <LifestyleBar state={state} onChange={onLifestyle} />
+          <div className="owned">
+            <span className="chip bill">
+              Weekly costs: ${weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0)}
+            </span>
+          </div>
+        </>
+      )}
+      {category === 'home' && state.bills.length > 0 && (
+        <div className="owned">
+          {state.bills.map((bill) => (
+            <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
+              {bill.label} ${bill.amount} · due {shortDate(bill.nextDueDay)}
+            </span>
+          ))}
+        </div>
+      )}
+      {category === 'shop' && state.inventory.length > 0 && (
+        <div className="owned">
+          You own:{' '}
+          {state.inventory.map((id) => (
+            <span key={id} className="chip">
+              {id.replaceAll('_', ' ')}
+            </span>
+          ))}
+        </div>
+      )}
+      {actions.map((action) => {
+        const reason = action.unavailableReason(state);
+        return (
+          <button
+            key={action.id}
+            className={`card ${reason ? 'locked' : ''}`}
+            disabled={reason !== null}
+            onClick={() => onAction(action.id)}
+          >
+            <span className="card-icon" aria-hidden>
+              {action.icon}
+            </span>
+            <span className="card-label">{action.label}</span>
+            <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

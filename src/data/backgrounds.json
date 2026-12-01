@@ -1,0 +1,73 @@
+[
+  {
+    "id": "laid_off",
+    "name": "Laid off",
+    "intro": "Two weeks ago the call centre let you go. No warning, no severance.",
+    "start": {}
+  },
+  {
+    "id": "ex_cook",
+    "name": "Ex-line cook",
+    "intro": "You cooked burgers for three years until the restaurant burned down. The insurance money went to the owner.",
+    "start": {
+      "skills": {
+        "cooking": 250
+      },
+      "items": [
+        "food_handler_cert"
+      ]
+    }
+  },
+  {
+    "id": "ex_courier",
+    "name": "Former courier",
+    "intro": "You rode for a delivery app until they 'deactivated' you over a one-star review. You kept the bike.",
+    "start": {
+      "skills": {
+        "navigation": 200,
+        "fitness": 100
+      },
+      "items": [
+        "bike"
+      ],
+      "money": -10
+    }
+  },
+  {
+    "id": "dropout",
+    "name": "College dropout",
+    "intro": "You dropped out of college in your second year. The loans didn't drop out with you.",
+    "start": {
+      "skills": {
+        "discipline": 150
+      },
+      "needs": {
+        "mood": -10
+      }
+    }
+  },
+  {
+    "id": "gym_rat",
+    "name": "Gym rat",
+    "intro": "You spent your last paycheck on a gym membership you can't use anymore. At least you're strong.",
+    "start": {
+      "skills": {
+        "fitness": 300
+      },
+      "needs": {
+        "health": 10
+      }
+    }
+  },
+  {
+    "id": "retail_vet",
+    "name": "Retail veteran",
+    "intro": "Six years stacking shelves at a store that just closed for good.",
+    "start": {
+      "skills": {
+        "people": 250,
+        "discipline": 100
+      }
+    }
+  }
+]
