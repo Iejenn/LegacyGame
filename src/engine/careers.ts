@@ -13,6 +13,7 @@
 
 import { isFriday, isSaturday, isWorkday } from './calendar';
 import { CAREERS, getCareer } from './content';
+import { skillShort } from './skills';
 import { incomeTax, lifestyleOf, lifestyleSpend, payFor } from './economy';
 import { dayRoll } from './rng';
 import { worldMod } from './world';
@@ -73,7 +74,7 @@ export function promotionBlockers(state: GameState): string[] | null {
     blockers.push(`performance ${next.minPerformance}+`);
   }
   for (const [skill, lvl] of Object.entries(next.requiresSkills ?? {})) {
-    if (skillLevel(state, skill) < lvl) blockers.push(`${skill} level ${lvl}`);
+    if (skillLevel(state, skill) < lvl) blockers.push(skillShort(state, skill, lvl));
   }
   for (const tag of next.requiresTags ?? []) {
     if (!state.tags.includes(tag)) blockers.push(TAG_NAMES[tag] ?? tag);

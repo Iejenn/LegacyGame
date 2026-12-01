@@ -1,13 +1,17 @@
 // The "You" tab: who you were before the streets, your traits and skills.
 
-import { skillLevel } from '../engine/careers';
 import { ageOn, birthdayLabel } from '../engine/age';
 import { getBackground, getTrait } from '../engine/content';
+import { SKILL_INFO, skillProgress } from '../engine/skills';
 import type { GameState } from '../engine/types';
 
 export function ProfilePanel({ state }: { state: GameState }) {
   const background = getBackground(state.backgroundId);
-  const skills = Object.keys(state.skills).sort((a, b) => state.skills[b] - state.skills[a]);
+  // Skills you've started, strongest first; the rest are listed with how to learn them.
+  const started = Object.keys(state.skills)
+    .filter((k) => state.skills[k] > 0)
+    .sort((a, b) => state.skills[b] - state.skills[a]);
+  const others = Object.keys(SKILL_INFO).filter((k) => !started.includes(k));
 
   return (
     <div className="profile">
@@ -58,16 +62,34 @@ export function ProfilePanel({ state }: { state: GameState }) {
 
       <div className="profile-block">
         <div className="profile-label">Skills</div>
-        {skills.length === 0 ? (
-          <p className="profile-text">Nothing yet. Work builds skills.</p>
-        ) : (
-          <div className="owned">
-            {skills.map((skill) => (
-              <span key={skill} className="chip">
-                {skill} {skillLevel(state, skill)}
-              </span>
+        {started.length === 0 && <p className="profile-text">Nothing yet. Work, study and practice build skills.</p>}
+        {started.map((id) => {
+          const p = skillProgress(state, id);
+          const info = SKILL_INFO[id];
+          return (
+            <div key={id} className="skill-row">
+              <div className="skill-top">
+                <span>
+                  {info?.icon} {info?.name ?? id} <strong>{p.level}</strong>
+                </span>
+                <small>{p.pct}% to {p.level + 1}</small>
+              </div>
+              <div className="bar">
+                <div className="bar-fill" style={{ width: `${p.pct}%` }} />
+              </div>
+              {info && <div className="skill-how">{info.how}</div>}
+            </div>
+          );
+        })}
+        {others.length > 0 && (
+          <details className="skill-more">
+            <summary>Other skills you can learn ({others.length})</summary>
+            {others.map((id) => (
+              <div key={id} className="skill-how">
+                {SKILL_INFO[id].icon} <strong>{SKILL_INFO[id].name}:</strong> {SKILL_INFO[id].how}
+              </div>
             ))}
-          </div>
+          </details>
         )}
       </div>
     </div>

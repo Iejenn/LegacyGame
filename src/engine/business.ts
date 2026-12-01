@@ -8,6 +8,7 @@
 // cover the loss, the business goes bankrupt (and so does your credit).
 
 import { skillLevel } from './careers';
+import { needsSkillText } from './skills';
 import { BUSINESSES } from './content';
 import { dayRoll } from './rng';
 import { worldMod } from './world';
@@ -38,7 +39,12 @@ function buyBlocker(s: GameState, def: BusinessDef): string | null {
   const skillsOk = Object.entries(def.requiresSkills ?? {}).every(([k, v]) => skillLevel(s, k) >= v);
   const anyOk =
     !def.requiresAnySkill || Object.entries(def.requiresAnySkill).some(([k, v]) => skillLevel(s, k) >= v);
-  if (!tagsOk || !skillsOk || !anyOk) return def.requiresText;
+  if (!tagsOk) return def.requiresText;
+  for (const [k, v] of Object.entries(def.requiresSkills ?? {})) {
+    if (skillLevel(s, k) < v) return needsSkillText(s, k, v);
+  }
+  if (!anyOk) return def.requiresText;
+  if (!skillsOk) return def.requiresText;
   if (s.money < def.price) return `You need $${def.price.toLocaleString()}.`;
   if (s.tags.includes('bad_credit') && def.price >= 25000) return 'No supplier will deal with your credit history.';
   return null;
