@@ -49,6 +49,9 @@ export function routineAction(s: GameState): string {
     return 'buy_groceries';
   }
   if (can(s, 'work_shift')) return 'work_shift';
+  // Enrolled? The routine goes to class — it's part of your schedule.
+  const lesson = ['class_ged', 'class_coding', 'class_culinary', 'class_degree'].find((id) => can(s, id));
+  if (lesson && n.energy > 25) return lesson;
   if (n.energy < 25 || bedtime) {
     const sleep = bestSleep(s);
     if (sleep) return sleep;

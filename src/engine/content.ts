@@ -4,11 +4,12 @@
 import backgroundsJson from '../data/backgrounds.json';
 import careersJson from '../data/careers.json';
 import crimesJson from '../data/crimes.json';
+import educationJson from '../data/education.json';
 import itemsJson from '../data/items.json';
 import storyletsJson from '../data/storylets.json';
 import talentsJson from '../data/talents.json';
 import traitsJson from '../data/traits.json';
-import type { BackgroundDef, CareerDef, CrimeDef, ItemDef, StoryletDef, TalentDef, TraitDef } from './types';
+import type { BackgroundDef, CareerDef, CourseDef, CrimeDef, ItemDef, StoryletDef, TalentDef, TraitDef } from './types';
 
 export const ITEMS: ItemDef[] = itemsJson as unknown as ItemDef[];
 export const STORYLETS: StoryletDef[] = storyletsJson as unknown as StoryletDef[];
@@ -31,3 +32,4 @@ export const getBackground = (id: string) => BACKGROUNDS.find((b) => b.id === id
 export const getTrait = (id: string) => TRAITS.find((t) => t.id === id);
 export const CRIMES: CrimeDef[] = crimesJson as unknown as CrimeDef[];
 export const TALENTS: TalentDef[] = talentsJson as unknown as TalentDef[];
+export const COURSES: CourseDef[] = educationJson as unknown as CourseDef[];

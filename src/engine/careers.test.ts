@@ -44,8 +44,8 @@ describe('careers', () => {
     s = tick(s, 'search_newspaper');
     expect(s.leads).toHaveLength(3);
     s = tick(s, 'search_phone');
-    expect(s.leads).toHaveLength(5); // all 5 employers, no duplicates
-    expect(new Set(s.leads.map((l) => l.careerId)).size).toBe(5);
+    expect(s.leads).toHaveLength(6); // 1 + 2 + 3, never the same employer twice
+    expect(new Set(s.leads.map((l) => l.careerId)).size).toBe(6);
   });
 
   it('leads expire after 3 days', () => {

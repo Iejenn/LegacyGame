@@ -8,6 +8,7 @@ import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
 import { ProfilePanel } from './ProfilePanel';
+import { StudyPanel } from './StudyPanel';
 import { TalentPanel } from './TalentPanel';
 
 // "You" first: your profile is the anchor of every life.
@@ -16,6 +17,7 @@ const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'street', icon: '🏙️', label: 'Street' },
   { id: 'home', icon: '🏠', label: 'Home' },
   { id: 'work', icon: '💼', label: 'Work' },
+  { id: 'study', icon: '🎓', label: 'Study' },
   { id: 'talent', icon: '🎨', label: 'Talent' },
   { id: 'crime', icon: '🕶️', label: 'Crime' },
   { id: 'care', icon: '🍽️', label: 'Care' },
@@ -70,6 +72,7 @@ export function ActionPanel({ category, state, onAction }: PanelProps) {
       {category === 'work' && <JobPanel state={state} />}
       {category === 'crime' && <CrimePanel state={state} />}
       {category === 'talent' && <TalentPanel state={state} />}
+      {category === 'study' && <StudyPanel state={state} />}
       {category === 'home' && state.bills.length > 0 && (
         <div className="owned">
           {state.bills.map((bill) => (

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "ged",
+    "name": "High school diploma",
+    "icon": "📜",
+    "school": "Eastside night school",
+    "cost": 300,
+    "sessions": 40,
+    "grants": ["has_diploma"],
+    "skillsPerSession": { "discipline": 4 },
+    "description": "Evening classes. Opens college, and some employers care."
+  },
+  {
+    "id": "coding",
+    "name": "Coding bootcamp",
+    "icon": "💻",
+    "school": "CodeForge bootcamp",
+    "cost": 4000,
+    "sessions": 60,
+    "requiresTags": ["has_laptop"],
+    "grants": ["has_coding_cert"],
+    "skillsPerSession": { "tech": 25 },
+    "description": "Intense. Bring a laptop. Opens IT jobs."
+  },
+  {
+    "id": "culinary",
+    "name": "Culinary diploma",
+    "icon": "👨‍🍳",
+    "school": "City culinary institute",
+    "cost": 3000,
+    "sessions": 80,
+    "requiresTags": ["has_food_handler_cert"],
+    "grants": ["has_culinary_diploma"],
+    "skillsPerSession": { "cooking": 15 },
+    "description": "Knife skills, sauces, kitchen management. The way to executive chef."
+  },
+  {
+    "id": "degree",
+    "name": "College degree (business)",
+    "icon": "🎓",
+    "school": "Riverside community college",
+    "cost": 16000,
+    "sessions": 240,
+    "requiresTags": ["has_diploma"],
+    "grants": ["has_degree"],
+    "skillsPerSession": { "leadership": 4, "discipline": 3 },
+    "description": "Years of evenings. Opens the top of every career ladder."
+  }
+]

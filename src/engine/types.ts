@@ -88,6 +88,12 @@ export interface Bill {
   /** Tags taken away when you default (e.g. rent → lose the room). */
   onDefaultRemoveTags: string[];
   onDefaultText: string;
+  /** Loans: number of payments left; the bill disappears when it hits 0. */
+  remainingPayments?: number;
+  /** Debt doesn't vanish when you can't pay: it stays, with a late fee,
+   *  and you get these tags (e.g. bad_credit). */
+  keepOnDefault?: boolean;
+  onDefaultAddTags?: string[];
 }
 
 /** What doing something costs/gives, applied once by the engine. */
@@ -293,4 +299,17 @@ export interface TalentDef {
   requiresText?: string;
   practice: { label: string; hint: string };
   gigs: GigDef[];
+}
+
+export interface CourseDef {
+  id: string;
+  name: string;
+  icon: string;
+  school: string;
+  cost: number;
+  sessions: number;
+  requiresTags?: string[];
+  grants: string[];
+  skillsPerSession: Record<string, number>;
+  description: string;
 }

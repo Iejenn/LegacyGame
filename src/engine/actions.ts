@@ -7,6 +7,7 @@
 import { ITEMS } from './content';
 import { CAREER_ACTIONS } from './careers';
 import { CRIME_ACTIONS } from './crime';
+import { EDUCATION_ACTIONS } from './education';
 import { FOOD_ACTIONS } from './food';
 import { TALENT_ACTIONS } from './talents';
 import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
@@ -24,7 +25,7 @@ export interface ActionOutcome {
 }
 
 /** Which menu tab an action lives under. */
-export type ActionCategory = 'me' | 'street' | 'home' | 'work' | 'talent' | 'crime' | 'care' | 'shop';
+export type ActionCategory = 'me' | 'street' | 'home' | 'work' | 'study' | 'talent' | 'crime' | 'people' | 'care' | 'shop';
 
 export interface ActionDef {
   id: string;
@@ -84,7 +85,7 @@ const BASE_ACTIONS: ActionDef[] = [
   },
   {
     id: 'library',
-    category: 'street',
+    category: 'study',
     icon: '📚',
     label: 'Study at the public library',
     hint: '3 hours · free · warm · builds tech skill (faster with a laptop)',
@@ -212,7 +213,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);

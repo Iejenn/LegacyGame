@@ -220,6 +220,7 @@ button { font: inherit; color: inherit; }
 .job-perf strong { color: var(--ink); text-align: right; }
 .job-perf .bar-fill.danger { background: var(--critical); }
 .job-line { color: var(--muted); line-height: 1.4; }
+.study-name { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .job-line strong { color: var(--ink); }
 
 /* ---------- Choice event ---------- */

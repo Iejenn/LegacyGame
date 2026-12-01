@@ -20,15 +20,40 @@ export function processBills(state: GameState): GameState {
 
     if (s.money >= bill.amount) {
       s = { ...s, money: s.money - bill.amount };
-      s = log(s, `${bill.label}: $${bill.amount} paid.`, 'event');
-      kept.push({ ...bill, nextDueDay: bill.nextDueDay + bill.everyDays, missed: 0 });
+      const left = bill.remainingPayments !== undefined ? bill.remainingPayments - 1 : undefined;
+      if (left === 0) {
+        s = log(s, `${bill.label}: final payment made. It's paid off!`, 'event');
+        continue;
+      }
+      // Routine payments are 'action' lines: visible when playing by hand,
+      // filtered out of skip summaries so the story isn't all receipts.
+      s = log(s, `${bill.label}: $${bill.amount} paid.${left !== undefined ? ` ${left} to go.` : ''}`, 'action');
+      kept.push({ ...bill, nextDueDay: bill.nextDueDay + bill.everyDays, missed: 0, remainingPayments: left });
       continue;
     }
 
     const missed = bill.missed + 1;
+    if (missed > bill.graceDays && bill.keepOnDefault) {
+      // Debt collectors: the debt stays, gets a late fee, and hurts your credit.
+      s = {
+        ...s,
+        tags: [...new Set([...s.tags, ...(bill.onDefaultAddTags ?? [])])],
+      };
+      s = log(s, bill.onDefaultText, 'warning');
+      kept.push({
+        ...bill,
+        missed: 0,
+        amount: Math.round(bill.amount * 1.1),
+        nextDueDay: bill.nextDueDay + bill.everyDays,
+      });
+      continue;
+    }
     if (missed > bill.graceDays) {
       // Default: the bill disappears and its consequence hits.
-      s = { ...s, tags: s.tags.filter((t) => !bill.onDefaultRemoveTags.includes(t)) };
+      s = {
+        ...s,
+        tags: [...new Set([...s.tags.filter((t) => !bill.onDefaultRemoveTags.includes(t)), ...(bill.onDefaultAddTags ?? [])])],
+      };
       s = log(s, bill.onDefaultText, 'warning');
       continue;
     }
