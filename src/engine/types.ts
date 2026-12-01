@@ -47,6 +47,8 @@ export interface GameState {
   /** Age on day 1, and the birthday as day of year (0 = 1 Jan). */
   startAge: number;
   birthdayDoy: number;
+  /** The game day startAge refers to (1 for a new life, later for an heir). */
+  startDay: number;
   traitIds: string[];
   /** Friends, partners, children, exes. */
   people: Person[];

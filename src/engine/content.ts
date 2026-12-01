@@ -28,7 +28,9 @@ export const BACKGROUNDS: BackgroundDef[] = backgroundsJson as unknown as Backgr
 export const TRAITS: TraitDef[] = traitsJson as unknown as TraitDef[];
 
 export const getStorylet = (id: string) => STORYLETS.find((s) => s.id === id);
-export const getBackground = (id: string) => BACKGROUNDS.find((b) => b.id === id);
+export const getBackground = (id: string) =>
+  BACKGROUNDS.find((b) => b.id === id) ??
+  (id === 'heir' ? { id: 'heir', name: 'Heir', intro: 'You grew up in the family your parent built. Now it is your turn.', start: {} } : undefined);
 export const getTrait = (id: string) => TRAITS.find((t) => t.id === id);
 export const CRIMES: CrimeDef[] = crimesJson as unknown as CrimeDef[];
 export const TALENTS: TalentDef[] = talentsJson as unknown as TalentDef[];

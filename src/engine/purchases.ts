@@ -18,7 +18,7 @@ export const CAR_PRICE = 3500;
 const DOWN_PAYMENT = 0.2;
 
 const APT_TAGS = [...ROOM_TAGS, 'has_apartment', 'has_space'];
-const HOUSE_TAGS = [...ROOM_TAGS, 'owns_house', 'has_space', 'has_garden'];
+export const HOUSE_TAGS = [...ROOM_TAGS, 'owns_house', 'has_space', 'has_garden'];
 
 /** Leaving a rental: its bill ends and the deposit comes back. */
 function endLeases(s: GameState): { removeBills: string[]; refund: number; removeTags: string[] } {

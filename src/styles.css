@@ -292,6 +292,10 @@ button { font: inherit; color: inherit; }
 .death-kicker { color: var(--gold); font-size: 13px; font-weight: 700; }
 .death h2 { font-family: var(--serif); font-size: 36px; margin: 6px 0 8px; line-height: 1.05; }
 .death p { margin: 0 0 6px; font-family: var(--serif); font-size: 18px; color: #d9d0bd; }
+.death-legacy { font-family: var(--serif); font-size: 16px; color: var(--gold-hi); margin: 0 0 14px; }
+.heirs { display: grid; gap: 8px; }
+.heirs .primary { font-size: 18px; padding: 12px; }
+.link-btn { margin-top: 12px; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 13px; }
 .death .death-stats { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-bottom: 18px; }
 .primary {
   width: 100%;

@@ -15,7 +15,7 @@ export const INTRO_TEXT = [
   'You have $25, the clothes you are wearing, and nowhere to go.',
 ];
 
-function applyStart(state: GameState, start: StartEffects | undefined): GameState {
+export function applyStart(state: GameState, start: StartEffects | undefined): GameState {
   if (!start) return state;
   const tags = [...state.tags, ...(start.tags ?? [])];
   for (const id of start.items ?? []) tags.push(...(getItem(id)?.grants ?? []));
@@ -35,7 +35,7 @@ function applyStart(state: GameState, start: StartEffects | undefined): GameStat
 }
 
 /** Two traits that don't exclude each other. */
-function rollTraits(rng: Rng): TraitDef[] {
+export function rollTraits(rng: Rng): TraitDef[] {
   const pool = [...TRAITS];
   const picked: TraitDef[] = [];
   while (picked.length < 2 && pool.length > 0) {
@@ -70,6 +70,7 @@ export function newGame(seed: number = Date.now()): GameState {
     backgroundId: background.id,
     startAge,
     birthdayDoy,
+    startDay: 1,
     traitIds: traits.map((t) => t.id),
     pendingChoice: null,
     people: [],

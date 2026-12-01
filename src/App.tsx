@@ -4,14 +4,15 @@
 import { useEffect, useState } from 'react';
 import { newGame } from './engine/newGame';
 import { skip, type SkipLength } from './engine/autopilot';
+import { continueAsHeir } from './engine/legacy';
 import { interact, type InteractionKind } from './engine/people';
 import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { isJailed } from './engine/crime';
-import { ageOn } from './engine/age';
 import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
+import { DeathScreen } from './ui/DeathScreen';
 import { SkipBar } from './ui/SkipBar';
 import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
@@ -50,6 +51,7 @@ export default function App() {
     setState((prev) => interact(prev, personId, kind));
   const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
+  const handleHeir = (childId: number) => setState((prev) => continueAsHeir(prev, childId));
   const startNewLife = () => setState(newGame());
 
   // Layout: header across the top; menu column on the left; story, then
@@ -64,20 +66,7 @@ export default function App() {
         <div className="main-col">
           <LifeLog entries={state.log} />
 
-          {!state.alive && (
-            <section className="death">
-              <div className="death-kicker">The end</div>
-              <h2>{state.name}</h2>
-              <p>{state.causeOfDeath}</p>
-              <p className="death-stats">
-                Died at {ageOn(state, state.day)} · survived {state.day} {state.day === 1 ? 'day' : 'days'} on their own ·
-                left ${state.money}
-              </p>
-              <button className="primary" onClick={startNewLife}>
-                Start a new life →
-              </button>
-            </section>
-          )}
+          {!state.alive && <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} />}
 
           {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
           {state.alive && !state.pendingChoice && (

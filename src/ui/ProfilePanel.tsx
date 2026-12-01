@@ -21,9 +21,11 @@ export function ProfilePanel({ state }: { state: GameState }) {
           <div className="profile-big">{birthdayLabel(state)}</div>
         </div>
         <div>
-          <div className="profile-label">On your own</div>
+          <div className="profile-label">{state.generation > 1 ? 'Generation' : 'On your own'}</div>
           <div className="profile-big">
-            {state.day} {state.day === 1 ? 'day' : 'days'}
+            {state.generation > 1
+              ? state.generation
+              : `${state.day} ${state.day === 1 ? 'day' : 'days'}`}
           </div>
         </div>
       </div>

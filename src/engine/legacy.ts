@@ -1,0 +1,117 @@
+// Legacy: death isn't game over if you have children. Pick an heir and
+// continue as them, with what you leave behind:
+//
+//   - 70% of your money (the rest goes to the funeral and taxes)
+//   - the house, if you own it (and its mortgage, if any)
+//   - your things (car, laptop, guitar...)
+//   - 20% of your skills, the way kids pick things up from their parents
+//
+// Your heir starts their own life: new traits, no job, their own story.
+// A child under 18 is raised by relatives and takes over at 18.
+
+import { ageOn } from './age';
+import { getItem } from './content';
+import { applyStart, rollTraits } from './newGame';
+import { personAge } from './people';
+import { HOUSE_TAGS } from './purchases';
+import { Rng } from './rng';
+import type { GameState, Person } from './types';
+
+const INHERIT_MONEY = 0.7;
+const INHERIT_SKILLS = 0.2;
+
+export function heirs(s: GameState): Person[] {
+  return s.people.filter((p) => p.role === 'child');
+}
+
+export function inheritanceSummary(s: GameState) {
+  return {
+    money: Math.floor(s.money * INHERIT_MONEY),
+    house: s.tags.includes('owns_house'),
+    items: s.inventory.map((id) => getItem(id)?.name ?? id),
+    car: s.tags.includes('has_car'),
+  };
+}
+
+export function continueAsHeir(parent: GameState, childId: number): GameState {
+  const child = parent.people.find((p) => p.id === childId && p.role === 'child');
+  if (parent.alive || !child) return parent;
+
+  const rng = new Rng(parent.rngState ^ (childId * 2654435761));
+  const traits = rollTraits(rng);
+  const childAge = personAge(parent, child);
+  // Too young to live alone: relatives raise them, and the story resumes at 18.
+  const yearsLater = Math.max(0, 18 - childAge);
+  const day = parent.day + yearsLater * 365;
+  const age = childAge + yearsLater;
+  const familyName = parent.name.split(' ').slice(1).join(' ') || parent.name;
+  const inherit = inheritanceSummary(parent);
+
+  // What carries over.
+  const keepTags = new Set<string>([
+    ...(inherit.house ? HOUSE_TAGS : []),
+    ...(inherit.car ? ['has_car', 'has_vehicle'] : []),
+  ]);
+  for (const id of parent.inventory) for (const t of getItem(id)?.grants ?? []) keepTags.add(t);
+  const bills = parent.bills.filter((b) =>
+    inherit.house ? ['property_tax', 'mortgage'].includes(b.id) || (inherit.car && b.id === 'car_insurance') : inherit.car && b.id === 'car_insurance',
+  );
+  const skills: Record<string, number> = {};
+  for (const [k, v] of Object.entries(parent.skills)) {
+    const xp = Math.floor(v * INHERIT_SKILLS);
+    if (xp > 0) skills[k] = xp;
+  }
+
+  // Family and friends: siblings and the other parent stay in your life.
+  const otherParent = parent.people.find((p) => p.id === parent.counters.baby_parent) ??
+    parent.people.find((p) => p.role === 'spouse' || p.role === 'partner');
+  const people: Person[] = [
+    ...parent.people
+      .filter((p) => p.role === 'child' && p.id !== childId)
+      .map((p) => ({ ...p, role: 'friend' as const, closeness: 55, metAt: 'home (your sibling)', livesWithYou: false, lastSeenDay: day })),
+    ...(otherParent
+      ? [{ ...otherParent, role: 'friend' as const, closeness: 60, metAt: 'birth (your parent)', livesWithYou: false, weeklyIncome: 0, lastSeenDay: day }]
+      : []),
+  ];
+
+  const firstName = child.name;
+  let state: GameState = {
+    ...parent,
+    name: `${firstName} ${familyName}`,
+    day,
+    hour: 9,
+    money: inherit.money,
+    needs: { food: 70, energy: 80, hygiene: 80, health: 95, mood: 35 },
+    tags: [...keepTags, ...traits.map((t) => `trait_${t.id}`)],
+    inventory: [...parent.inventory],
+    bills: bills.map((b) => ({ ...b, nextDueDay: day + (b.everyDays ?? 7), missed: 0 })),
+    skills,
+    job: null,
+    leads: [],
+    lastJobSearch: {},
+    counters: { next_person: parent.counters.next_person ?? 0 },
+    backgroundId: 'heir',
+    traitIds: traits.map((t) => t.id),
+    startAge: age,
+    startDay: day,
+    // Birthday: the day of year the child was born.
+    birthdayDoy: ((child.bornDay - 1 + 59) % 365 + 365) % 365,
+    pendingChoice: null,
+    people,
+    generation: parent.generation + 1,
+    log: [],
+    alive: true,
+    causeOfDeath: null,
+    rngState: rng.state,
+  };
+  for (const t of traits) state = applyStart(state, t.start);
+
+  const parentAge = ageOn(parent, parent.day);
+  const lines = [
+    `${parent.name} died at ${parentAge}. ${yearsLater ? `Relatives raised you until you turned 18.` : ''}`,
+    `You inherit $${inherit.money.toLocaleString()}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ` and their things` : ''}.`,
+    `You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
+    `Your traits: ${traits.map((t) => t.name).join(' and ')}.`,
+  ];
+  return { ...state, log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };
+}

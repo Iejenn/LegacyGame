@@ -2,7 +2,7 @@
 // Kept in one place so balancing (how fast you starve, tire, etc.) is
 // just tweaking the numbers in HOURLY_DRAIN.
 
-import { processBirthdayAtMidnight } from './age';
+import { processAgingAtMidnight, processBirthdayAtMidnight } from './age';
 import { processBills } from './bills';
 import { processJobAtMidnight } from './careers';
 import { processCrimeAtMidnight } from './crime';
@@ -79,9 +79,10 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
       s = processBirthdayAtMidnight(s);
       s = processPetsAtMidnight(s);
       s = processPeopleAtMidnight(s);
+      s = processAgingAtMidnight(s);
     }
 
-    if (needs.health === 0) {
+    if (s.alive && needs.health === 0) {
       s = killPlayer(s, deathCause(needs));
     }
   }

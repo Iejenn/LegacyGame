@@ -7,9 +7,9 @@ import type { GameState, LogEntry } from './types';
 
 /** Your age on a given game day. */
 export function ageOn(s: GameState, day: number): number {
-  // Days from day 1 until the first birthday (day 1 itself never is one).
-  const first = ((s.birthdayDoy - dayOfYear(1) + 365) % 365) || 365;
-  const passed = day - 1 - first;
+  // Days from the start until the first birthday (the start day itself never is one).
+  const first = ((s.birthdayDoy - dayOfYear(s.startDay) + 365) % 365) || 365;
+  const passed = day - s.startDay - first;
   return passed < 0 ? s.startAge : s.startAge + 1 + Math.floor(passed / 365);
 }
 
@@ -43,4 +43,40 @@ export function processBirthdayAtMidnight(s: GameState): GameState {
     needs: { ...s.needs, mood: Math.max(0, Math.min(100, s.needs.mood + mood)) },
     log: [...s.log, entry],
   };
+}
+
+// ---------- Getting old ----------
+
+/** Your body's ceiling: health can't go above this as you age. */
+export function maxHealth(age: number): number {
+  return age < 45 ? 100 : Math.max(30, Math.round(100 - (age - 45) * 1.4));
+}
+
+/** Yearly chance of dying of old age: ~2% at 70, ~6% at 80, ~18% at 90. */
+export function yearlyDeathChance(age: number): number {
+  if (age < 50) return 0;
+  return Math.min(0.9, 0.02 * Math.exp(0.11 * (age - 70)));
+}
+
+/** Midnight: the body ages; one night it doesn't wake up. */
+export function processAgingAtMidnight(s: GameState): GameState {
+  const age = ageOn(s, s.day);
+  const cap = maxHealth(age);
+  let state = s.needs.health > cap ? { ...s, needs: { ...s.needs, health: cap } } : s;
+
+  const daily = yearlyDeathChance(age) / 365;
+  if (daily > 0) {
+    // Deterministic per day (no RNG draw), so replays stay identical.
+    const hash = Math.imul(s.day + s.birthdayDoy * 1000, 0x9e3779b1) ^ Math.imul(s.startAge, 0x85ebca6b);
+    if (((hash >>> 0) % 1_000_000) / 1_000_000 < daily) {
+      const cause = `${s.name} died peacefully in their sleep, aged ${age}.`;
+      state = {
+        ...state,
+        alive: false,
+        causeOfDeath: cause,
+        log: [...state.log, { day: s.day, hour: s.hour, text: cause, kind: 'death' }],
+      };
+    }
+  }
+  return state;
 }
