@@ -21,6 +21,8 @@ import { TalentPanel } from './TalentPanel';
 // "You" first: your profile is the anchor of every life.
 const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'me', icon: '👤', label: 'You' },
+  // Your finances right under your profile: net worth, savings, businesses.
+  { id: 'money', icon: '💰', label: 'Money' },
   // Daily survival: money, food, a place to sleep.
   { id: 'street', icon: '🏙️', label: 'Street' },
   { id: 'care', icon: '🍽️', label: 'Care' },
@@ -29,7 +31,6 @@ const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'work', icon: '💼', label: 'Work' },
   { id: 'study', icon: '🎓', label: 'Study' },
   { id: 'talent', icon: '🎨', label: 'Talent' },
-  { id: 'money', icon: '💰', label: 'Money' },
   { id: 'people', icon: '❤️', label: 'People' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
   // The other way.
