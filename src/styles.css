@@ -144,7 +144,18 @@ button { font: inherit; color: inherit; }
 /* Left menu column runs the full height under the header. */
 .layout { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: start; }
 .main-col { display: flex; flex-direction: column; gap: 12px; }
-.rail { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 84px; }
+.rail {
+  display: flex; flex-direction: column; gap: 8px;
+  position: -webkit-sticky;
+  position: sticky;
+  align-self: start;
+  top: calc(var(--hud-h, 84px) + 10px);
+  /* If the menu is ever taller than the screen, let it scroll on its own. */
+  max-height: calc(100vh - var(--hud-h, 84px) - 20px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar { display: none; }
 .rail-tab {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 4px;

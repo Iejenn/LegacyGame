@@ -256,3 +256,38 @@ export interface CrimeDef {
   /** Health lost when it goes wrong (dogs, broken glass, a fight). */
   injuryOnFail?: number;
 }
+
+export interface GigDef {
+  id: string;
+  icon: string;
+  label: string;
+  hint: string;
+  minSkill: number;
+  minFame: number;
+  hours: number;
+  /** Start window, e.g. bar gigs 19–22. */
+  fromHour: number;
+  toHour: number;
+  weekendOnly?: boolean;
+  weekdaysOnly?: boolean;
+  requiresTags?: string[];
+  payout: [number, number];
+  fame: number;
+  /** This kind of gig can't make you more famous than this (busking = local fame). */
+  fameCap?: number;
+  /** Days before you can do this gig again (default 1 = once a day). */
+  cooldownDays?: number;
+  /** Street performance: looking clean earns more. */
+  busking?: boolean;
+}
+
+export interface TalentDef {
+  id: string;
+  name: string;
+  icon: string;
+  skill: string;
+  requiresTags?: string[];
+  requiresText?: string;
+  practice: { label: string; hint: string };
+  gigs: GigDef[];
+}

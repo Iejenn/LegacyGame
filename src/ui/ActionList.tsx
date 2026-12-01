@@ -7,6 +7,7 @@ import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
 import { ProfilePanel } from './ProfilePanel';
+import { TalentPanel } from './TalentPanel';
 
 // "You" first: your profile is the anchor of every life.
 const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
@@ -14,6 +15,7 @@ const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'street', icon: '🏙️', label: 'Street' },
   { id: 'home', icon: '🏠', label: 'Home' },
   { id: 'work', icon: '💼', label: 'Work' },
+  { id: 'talent', icon: '🎨', label: 'Talent' },
   { id: 'crime', icon: '🕶️', label: 'Crime' },
   { id: 'care', icon: '🍽️', label: 'Care' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
@@ -66,6 +68,7 @@ export function ActionPanel({ category, state, onAction }: PanelProps) {
       {category === 'me' && <ProfilePanel state={state} />}
       {category === 'work' && <JobPanel state={state} />}
       {category === 'crime' && <CrimePanel state={state} />}
+      {category === 'talent' && <TalentPanel state={state} />}
       {category === 'home' && state.bills.length > 0 && (
         <div className="owned">
           {state.bills.map((bill) => (

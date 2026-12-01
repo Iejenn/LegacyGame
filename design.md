@@ -147,6 +147,8 @@ After v0.2 the engine should barely change — most work becomes content.
   - *Cybercrime* — scams → card fraud → hacking crew. Needs a phone/laptop and skill; low violence, long sentences when caught.
   - A criminal record closes some legal careers (security, retail management) — paths genuinely diverge.
 
+- **Talents: freelance creative work.** (Built 2026-12-01.) Singing (free), guitar, drums, painting, writing, photography — each needs its own gear. Practise anytime (diminishing returns after 2 sessions a day; best mood boost in the game). Gigs unlock by skill + fame, have cooldowns (bars every 3 days, festivals monthly) and fame caps per gig type (busking = local fame only). Fame fades if you stop performing. Breakthrough choice events: talent scout, viral video, gallery owner. Balance: a perfect full-time singer plays bars after ~2 months, festivals after ~7–8 months, ~$35k year one.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

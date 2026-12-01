@@ -57,6 +57,7 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
   const counters = { ...state.counters };
   for (const [key, delta] of Object.entries(effects.counters ?? {})) {
     counters[key] = Math.max(0, (counters[key] ?? 0) + delta);
+    if (key.startsWith('fame_')) counters[key] = Math.min(100, counters[key]);
   }
 
   return {

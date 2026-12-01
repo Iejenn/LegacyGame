@@ -950,5 +950,187 @@
         }
       }
     ]
+  },
+  {
+    "id": "choice_talent_scout",
+    "text": "After your set, a man in a leather jacket hands you a card. \"I run a small label. You've got something. Want to record an EP? I'll front the studio, we split the money.\"",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "gig_singing_bar",
+        "gig_guitar_bar",
+        "gig_drums_band"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign the deal",
+        "chance": 0.6,
+        "success": {
+          "text": "The EP gets picked up by a playlist. Strangers start singing your songs back to you.",
+          "effects": {
+            "money": 1500,
+            "counters": {
+              "fame_singing": 20,
+              "fame_guitar": 20,
+              "fame_drums": 20
+            },
+            "addTags": [
+              "record_deal"
+            ],
+            "needs": {
+              "mood": 30
+            }
+          }
+        },
+        "fail": {
+          "text": "The EP sinks without a trace and the label 'restructures'. You never see a cent.",
+          "effects": {
+            "needs": {
+              "mood": -20
+            }
+          }
+        }
+      },
+      {
+        "label": "Stay independent",
+        "success": {
+          "text": "You keep your songs. Some nights you wonder.",
+          "effects": {
+            "counters": {
+              "fame_singing": 3,
+              "fame_guitar": 3,
+              "fame_drums": 3
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_viral_video",
+    "text": "Someone filmed you performing and the video is blowing up online. Your phone won't stop buzzing.",
+    "chance": 0.04,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "gig_singing_busk",
+        "gig_guitar_busk",
+        "gig_drums_busk",
+        "gig_painting_portraits"
+      ],
+      "hasTags": [
+        "has_phone"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Ride the wave: post every day",
+        "success": {
+          "text": "You post, reply, post again. Thousands of new followers. Tired, but it's working.",
+          "effects": {
+            "counters": {
+              "fame_singing": 15,
+              "fame_guitar": 15,
+              "fame_drums": 15,
+              "fame_painting": 15
+            },
+            "needs": {
+              "energy": -25,
+              "mood": 15
+            }
+          }
+        }
+      },
+      {
+        "label": "Ignore it, keep doing your thing",
+        "success": {
+          "text": "The buzz fades in a week, but a few loyal fans keep coming back.",
+          "effects": {
+            "counters": {
+              "fame_singing": 5,
+              "fame_guitar": 5,
+              "fame_drums": 5,
+              "fame_painting": 5
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_gallery_owner",
+    "text": "A sharply dressed woman studies your paintings for a long time. \"I own a gallery uptown. I'd like to show these. 40% commission.\"",
+    "chance": 0.06,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "gig_painting_market"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Accept",
+        "success": {
+          "text": "Your first show sells four pieces. Your name is on a wall in a gallery.",
+          "effects": {
+            "money": 900,
+            "counters": {
+              "fame_painting": 30
+            },
+            "needs": {
+              "mood": 30
+            }
+          }
+        }
+      },
+      {
+        "label": "\"40% is too much.\"",
+        "chance": 0.4,
+        "success": {
+          "text": "She laughs. \"30, then.\" The show is a success.",
+          "effects": {
+            "money": 1200,
+            "counters": {
+              "fame_painting": 30
+            },
+            "needs": {
+              "mood": 30
+            }
+          }
+        },
+        "fail": {
+          "text": "\"Then good luck.\" She walks away.",
+          "effects": {
+            "needs": {
+              "mood": -10
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "drum_kit_complaint",
+    "text": "A neighbour pounds on your wall. \"Some of us work nights!\"",
+    "chance": 0.2,
+    "when": {
+      "afterAction": [
+        "practice_drums"
+      ],
+      "hasTags": [
+        "has_drum_kit",
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -4
+      }
+    }
   }
 ]

@@ -93,5 +93,65 @@
     "grants": [
       "has_laptop"
     ]
+  },
+  {
+    "id": "notebook",
+    "name": "Notebook and pen",
+    "icon": "📓",
+    "price": 3,
+    "description": "Write anywhere. The cheapest dream there is.",
+    "grants": [
+      "has_notebook"
+    ]
+  },
+  {
+    "id": "drumsticks",
+    "name": "Drumsticks",
+    "icon": "🥢",
+    "price": 15,
+    "description": "Add an upturned bucket and you're a street drummer.",
+    "grants": [
+      "has_drumsticks"
+    ]
+  },
+  {
+    "id": "paints",
+    "name": "Paint set",
+    "icon": "🎨",
+    "price": 40,
+    "description": "Brushes, paints and a few cheap canvases.",
+    "grants": [
+      "has_paints"
+    ]
+  },
+  {
+    "id": "guitar",
+    "name": "Second-hand guitar",
+    "icon": "🎸",
+    "price": 120,
+    "description": "Slightly warped neck, still sounds sweet.",
+    "grants": [
+      "has_guitar"
+    ]
+  },
+  {
+    "id": "camera",
+    "name": "Used camera",
+    "icon": "📷",
+    "price": 250,
+    "description": "A real camera. Weekend event work pays.",
+    "grants": [
+      "has_camera"
+    ]
+  },
+  {
+    "id": "drum_kit",
+    "name": "Drum kit",
+    "icon": "🥁",
+    "price": 800,
+    "description": "Needed for band work. Practising on it needs a room; the neighbours will hate you.",
+    "grants": [
+      "has_drum_kit"
+    ]
   }
 ]

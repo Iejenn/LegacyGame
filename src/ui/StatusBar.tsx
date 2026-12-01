@@ -1,5 +1,6 @@
 // Top card: who you are, the clock, your cash and every need at a glance.
 
+import { useEffect, useRef } from 'react';
 import type { GameState, NeedKey } from '../engine/types';
 import { formatTime } from './format';
 
@@ -19,8 +20,21 @@ function needLevel(value: number): 'ok' | 'low' | 'critical' {
 // Compact on purpose: one line for identity + cash, one line for all needs,
 // so the screen stays free for the story and actions (and future stats).
 export function StatusBar({ state }: { state: GameState }) {
+  // Publish the header's real height as --hud-h, so the side menu can lock
+  // exactly underneath it on every phone (fonts and widths vary).
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => document.documentElement.style.setProperty('--hud-h', `${el.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <header className="hud">
+    <header className="hud" ref={ref}>
       <div className="hud-top">
         <div className="avatar" aria-hidden>
           {state.name.charAt(0)}

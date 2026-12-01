@@ -7,6 +7,7 @@
 import { ITEMS } from './content';
 import { CAREER_ACTIONS } from './careers';
 import { CRIME_ACTIONS } from './crime';
+import { TALENT_ACTIONS } from './talents';
 import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
 import type { Rng } from './rng';
 import type { ActivityMode, Effects, GameState } from './types';
@@ -22,7 +23,7 @@ export interface ActionOutcome {
 }
 
 /** Which menu tab an action lives under. */
-export type ActionCategory = 'me' | 'street' | 'home' | 'work' | 'crime' | 'care' | 'shop';
+export type ActionCategory = 'me' | 'street' | 'home' | 'work' | 'talent' | 'crime' | 'care' | 'shop';
 
 export interface ActionDef {
   id: string;
@@ -210,7 +211,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);

@@ -1,0 +1,446 @@
+[
+  {
+    "id": "singing",
+    "name": "Singing",
+    "icon": "🎤",
+    "skill": "singing",
+    "practice": {
+      "label": "Practise singing",
+      "hint": "2 hours · free · just your voice"
+    },
+    "gigs": [
+      {
+        "id": "busk",
+        "icon": "🎶",
+        "label": "Sing for change on the street",
+        "hint": "2 hours · daytime · better when you look clean",
+        "minSkill": 0,
+        "minFame": 0,
+        "hours": 2,
+        "fromHour": 9,
+        "toHour": 20,
+        "payout": [
+          0,
+          18
+        ],
+        "fame": 1,
+        "busking": true,
+        "fameCap": 15
+      },
+      {
+        "id": "open_mic",
+        "icon": "🎙️",
+        "label": "Open mic night",
+        "hint": "3 hours · evenings · builds fame",
+        "minSkill": 3,
+        "minFame": 0,
+        "hours": 3,
+        "fromHour": 19,
+        "toHour": 22,
+        "payout": [
+          0,
+          20
+        ],
+        "fame": 3,
+        "cooldownDays": 3,
+        "fameCap": 40
+      },
+      {
+        "id": "bar",
+        "icon": "🍺",
+        "label": "Paid gig at a bar",
+        "hint": "4 hours · evenings · fame 20+",
+        "minSkill": 6,
+        "minFame": 20,
+        "hours": 4,
+        "fromHour": 19,
+        "toHour": 22,
+        "payout": [
+          60,
+          160
+        ],
+        "fame": 4,
+        "cooldownDays": 3
+      },
+      {
+        "id": "festival",
+        "icon": "🎪",
+        "label": "Play a festival",
+        "hint": "Weekend · fame 80+ · the big stage",
+        "minSkill": 12,
+        "minFame": 80,
+        "hours": 8,
+        "fromHour": 12,
+        "toHour": 18,
+        "weekendOnly": true,
+        "payout": [
+          450,
+          1500
+        ],
+        "fame": 9,
+        "cooldownDays": 30
+      }
+    ]
+  },
+  {
+    "id": "guitar",
+    "name": "Guitar",
+    "icon": "🎸",
+    "skill": "guitar",
+    "requiresTags": [
+      "has_guitar"
+    ],
+    "requiresText": "You need a guitar.",
+    "practice": {
+      "label": "Practise guitar",
+      "hint": "2 hours · needs a guitar"
+    },
+    "gigs": [
+      {
+        "id": "busk",
+        "icon": "🎸",
+        "label": "Busk with your guitar",
+        "hint": "2 hours · daytime",
+        "minSkill": 1,
+        "minFame": 0,
+        "hours": 2,
+        "fromHour": 9,
+        "toHour": 20,
+        "payout": [
+          0,
+          28
+        ],
+        "fame": 1,
+        "busking": true,
+        "fameCap": 15
+      },
+      {
+        "id": "bar",
+        "icon": "🍺",
+        "label": "Guitar gig at a bar",
+        "hint": "4 hours · evenings · fame 15+",
+        "minSkill": 5,
+        "minFame": 15,
+        "hours": 4,
+        "fromHour": 19,
+        "toHour": 22,
+        "payout": [
+          50,
+          140
+        ],
+        "fame": 3,
+        "cooldownDays": 3
+      },
+      {
+        "id": "session",
+        "icon": "🎧",
+        "label": "Studio session work",
+        "hint": "6 hours · weekdays · skill pays, not fame",
+        "minSkill": 8,
+        "minFame": 0,
+        "hours": 6,
+        "fromHour": 10,
+        "toHour": 14,
+        "weekdaysOnly": true,
+        "payout": [
+          125,
+          225
+        ],
+        "fame": 1,
+        "cooldownDays": 2,
+        "fameCap": 30
+      }
+    ]
+  },
+  {
+    "id": "drums",
+    "name": "Drums",
+    "icon": "🥁",
+    "skill": "drums",
+    "requiresTags": [
+      "has_drumsticks"
+    ],
+    "requiresText": "You need drumsticks.",
+    "practice": {
+      "label": "Practise drums",
+      "hint": "2 hours · sticks and a bucket work · a kit is better"
+    },
+    "gigs": [
+      {
+        "id": "busk",
+        "icon": "🪣",
+        "label": "Bucket drumming downtown",
+        "hint": "2 hours · daytime · crowds love it",
+        "minSkill": 1,
+        "minFame": 0,
+        "hours": 2,
+        "fromHour": 10,
+        "toHour": 20,
+        "payout": [
+          0,
+          35
+        ],
+        "fame": 2,
+        "busking": true,
+        "fameCap": 15
+      },
+      {
+        "id": "band",
+        "icon": "🤘",
+        "label": "Drum for a local band",
+        "hint": "4 hours · evenings · needs your own kit, fame 15+",
+        "minSkill": 5,
+        "minFame": 15,
+        "hours": 4,
+        "fromHour": 19,
+        "toHour": 22,
+        "requiresTags": [
+          "has_drum_kit"
+        ],
+        "payout": [
+          45,
+          125
+        ],
+        "fame": 3,
+        "cooldownDays": 3
+      },
+      {
+        "id": "tour",
+        "icon": "🚐",
+        "label": "Weekend tour slot",
+        "hint": "Weekend · fame 80+ · long drive, big crowds",
+        "minSkill": 11,
+        "minFame": 80,
+        "hours": 12,
+        "fromHour": 8,
+        "toHour": 14,
+        "weekendOnly": true,
+        "requiresTags": [
+          "has_drum_kit"
+        ],
+        "payout": [
+          350,
+          1000
+        ],
+        "fame": 8,
+        "cooldownDays": 30
+      }
+    ]
+  },
+  {
+    "id": "painting",
+    "name": "Painting",
+    "icon": "🎨",
+    "skill": "painting",
+    "requiresTags": [
+      "has_paints"
+    ],
+    "requiresText": "You need a paint set.",
+    "practice": {
+      "label": "Paint",
+      "hint": "3 hours · needs paints"
+    },
+    "gigs": [
+      {
+        "id": "portraits",
+        "icon": "🖍️",
+        "label": "Draw portraits of tourists",
+        "hint": "3 hours · daytime",
+        "minSkill": 2,
+        "minFame": 0,
+        "hours": 3,
+        "fromHour": 10,
+        "toHour": 18,
+        "payout": [
+          5,
+          55
+        ],
+        "fame": 1,
+        "busking": true,
+        "fameCap": 15
+      },
+      {
+        "id": "market",
+        "icon": "🖼️",
+        "label": "Sell paintings at the weekend market",
+        "hint": "Weekend · 6 hours",
+        "minSkill": 4,
+        "minFame": 0,
+        "hours": 6,
+        "fromHour": 8,
+        "toHour": 11,
+        "weekendOnly": true,
+        "payout": [
+          0,
+          160
+        ],
+        "fame": 3,
+        "cooldownDays": 7,
+        "fameCap": 50
+      },
+      {
+        "id": "gallery",
+        "icon": "🏛️",
+        "label": "Gallery show",
+        "hint": "Evening · fame 80+ · one night can change everything",
+        "minSkill": 11,
+        "minFame": 80,
+        "hours": 5,
+        "fromHour": 18,
+        "toHour": 20,
+        "payout": [
+          400,
+          3000
+        ],
+        "fame": 9,
+        "cooldownDays": 30
+      }
+    ]
+  },
+  {
+    "id": "writing",
+    "name": "Writing",
+    "icon": "✍️",
+    "skill": "writing",
+    "requiresTags": [
+      "has_notebook"
+    ],
+    "requiresText": "You need a notebook.",
+    "practice": {
+      "label": "Write",
+      "hint": "2 hours · a $3 notebook will do"
+    },
+    "gigs": [
+      {
+        "id": "articles",
+        "icon": "📰",
+        "label": "Freelance articles",
+        "hint": "4 hours · needs a laptop",
+        "minSkill": 3,
+        "minFame": 0,
+        "hours": 4,
+        "fromHour": 8,
+        "toHour": 20,
+        "requiresTags": [
+          "has_laptop"
+        ],
+        "payout": [
+          15,
+          65
+        ],
+        "fame": 2,
+        "cooldownDays": 2,
+        "fameCap": 30
+      },
+      {
+        "id": "ghostwriting",
+        "icon": "👻",
+        "label": "Ghostwriting job",
+        "hint": "8 hours · needs a laptop · good pay, no credit",
+        "minSkill": 6,
+        "minFame": 0,
+        "hours": 8,
+        "fromHour": 8,
+        "toHour": 12,
+        "requiresTags": [
+          "has_laptop"
+        ],
+        "payout": [
+          110,
+          260
+        ],
+        "fame": 1,
+        "cooldownDays": 7,
+        "fameCap": 0
+      },
+      {
+        "id": "reading",
+        "icon": "📖",
+        "label": "Book reading and signing",
+        "hint": "Evening · fame 50+",
+        "minSkill": 8,
+        "minFame": 50,
+        "hours": 3,
+        "fromHour": 18,
+        "toHour": 20,
+        "payout": [
+          150,
+          600
+        ],
+        "fame": 5,
+        "cooldownDays": 14
+      }
+    ]
+  },
+  {
+    "id": "photography",
+    "name": "Photography",
+    "icon": "📷",
+    "skill": "photography",
+    "requiresTags": [
+      "has_camera"
+    ],
+    "requiresText": "You need a camera.",
+    "practice": {
+      "label": "Go out shooting photos",
+      "hint": "3 hours · needs a camera"
+    },
+    "gigs": [
+      {
+        "id": "events",
+        "icon": "🎉",
+        "label": "Shoot a party or event",
+        "hint": "Weekend evening · 5 hours",
+        "minSkill": 3,
+        "minFame": 0,
+        "hours": 5,
+        "fromHour": 17,
+        "toHour": 20,
+        "weekendOnly": true,
+        "payout": [
+          30,
+          100
+        ],
+        "fame": 2,
+        "cooldownDays": 7,
+        "fameCap": 40
+      },
+      {
+        "id": "wedding",
+        "icon": "💍",
+        "label": "Wedding photographer",
+        "hint": "Saturday · 10 hours · fame 20+",
+        "minSkill": 7,
+        "minFame": 20,
+        "hours": 10,
+        "fromHour": 9,
+        "toHour": 12,
+        "weekendOnly": true,
+        "payout": [
+          200,
+          550
+        ],
+        "fame": 3,
+        "cooldownDays": 7
+      },
+      {
+        "id": "magazine",
+        "icon": "📸",
+        "label": "Magazine assignment",
+        "hint": "Weekdays · fame 80+",
+        "minSkill": 12,
+        "minFame": 80,
+        "hours": 8,
+        "fromHour": 8,
+        "toHour": 12,
+        "weekdaysOnly": true,
+        "payout": [
+          450,
+          1250
+        ],
+        "fame": 6,
+        "cooldownDays": 30
+      }
+    ]
+  }
+]
