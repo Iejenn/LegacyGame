@@ -105,6 +105,11 @@ export function routineAction(s: GameState): string {
 export function pauseReason(entries: LogEntry[], s: GameState): string | null {
   if (!s.alive) return 'You died.';
   if (s.pendingChoice) return 'Something needs your decision.';
+  // Out of jail: stop so you can pick up your life again.
+  if (entries.some((e) => e.text.startsWith('Released.'))) return "You're out of jail.";
+  // Inside, bill notices can't be acted on, so they don't stop the skip.
+  // You'll see the consequences in the log when you get out.
+  if (isJailed(s)) return s.needs.health < 25 ? 'Your health is getting dangerously low.' : null;
   // Hungry/tired/smelly/sad warnings are the routine's job to handle; anything
   // else (overdue rent, no-shows, getting fired, illness) needs you. Starving
   // with no money is checked separately below.

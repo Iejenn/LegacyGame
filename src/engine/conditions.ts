@@ -3,11 +3,14 @@
 // same "language" of requirements.
 
 import { ageOn } from './age';
+import { isJailed } from './crime';
 import { personAge } from './people';
 import { currentWorldEvent } from './world';
 import type { Conditions, GameState, NeedKey } from './types';
 
 export function conditionsPass(state: GameState, when: Conditions, actionId?: string): boolean {
+  // Jail is its own world: only jail events inside, never jail events outside.
+  if (isJailed(state) !== !!when.inJail) return false;
   if (when.minHour !== undefined && state.hour < when.minHour) return false;
   if (when.maxHour !== undefined && state.hour > when.maxHour) return false;
   if (when.afterAction && (!actionId || !when.afterAction.includes(actionId))) return false;

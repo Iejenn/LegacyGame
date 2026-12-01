@@ -7,7 +7,7 @@
 import { ITEMS } from './content';
 import { worldMod } from './world';
 import { CAREER_ACTIONS } from './careers';
-import { CRIME_ACTIONS } from './crime';
+import { isJailed, CRIME_ACTIONS } from './crime';
 import { EDUCATION_ACTIONS } from './education';
 import { ECONOMY_ACTIONS } from './economy';
 import { FOOD_ACTIONS } from './food';
@@ -237,7 +237,18 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...ECONOMY_ACTIONS, ...MONEY_ACTIONS, ...BUSINESS_ACTIONS, ...itemActions()];
+// In jail you can only serve your time: every other action is hidden and blocked,
+// so no tiles (or "something to do" dots) show up while you're inside.
+const jailLock = (a: ActionDef): ActionDef =>
+  a.id === 'serve_time'
+    ? a
+    : {
+        ...a,
+        hidden: (s) => isJailed(s) || !!a.hidden?.(s),
+        unavailableReason: (s) => (isJailed(s) ? "You're in jail." : a.unavailableReason(s)),
+      };
+
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...ECONOMY_ACTIONS, ...MONEY_ACTIONS, ...BUSINESS_ACTIONS, ...itemActions()].map(jailLock);
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);
