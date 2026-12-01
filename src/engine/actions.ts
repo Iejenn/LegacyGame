@@ -5,6 +5,7 @@
 // hand-written actions are enough to test the core loop.
 
 import { ITEMS } from './content';
+import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
 import type { Rng } from './rng';
 import type { ActivityMode, Effects, GameState } from './types';
 
@@ -16,7 +17,7 @@ export interface ActionOutcome {
 }
 
 /** Which menu tab an action lives under. */
-export type ActionCategory = 'street' | 'work' | 'care' | 'shop';
+export type ActionCategory = 'street' | 'home' | 'work' | 'care' | 'shop';
 
 export interface ActionDef {
   id: string;
@@ -117,11 +118,11 @@ const BASE_ACTIONS: ActionDef[] = [
   },
   {
     id: 'sleep_rough',
-    category: 'street',
+    category: 'home',
     icon: '📦',
     label: 'Sleep on the street',
     hint: '8 hours · restores energy · hard on health',
-    unavailableReason: (s) => (s.needs.energy > 85 ? "You're not tired enough to sleep." : null),
+    unavailableReason: tooAwakeToSleep,
     resolve: (state) => {
       // The sleeping bag tag softens the damage: items work through tags.
       const hasBag = state.tags.includes('has_sleeping_bag');
@@ -164,7 +165,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...BASE_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...BASE_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);

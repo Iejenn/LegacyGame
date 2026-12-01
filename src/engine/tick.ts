@@ -41,12 +41,18 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
   for (const tag of effects.addTags ?? []) if (!tags.includes(tag)) tags.push(tag);
   tags = tags.filter((t) => !(effects.removeTags ?? []).includes(t));
 
+  const bills = [
+    ...state.bills.filter((b) => !(effects.removeBills ?? []).includes(b.id)),
+    ...(effects.addBills ?? []),
+  ];
+
   return {
     ...state,
     money: Math.max(0, state.money + (effects.money ?? 0)),
     needs: addNeeds(state.needs, effects.needs ?? {}),
     tags,
     inventory,
+    bills,
   };
 }
 

@@ -91,6 +91,8 @@ button { font: inherit; color: inherit; }
 .need.critical .bar-fill { background: var(--critical); }
 .need.critical .need-value { color: var(--critical); }
 
+.chip.bill { text-transform: none; }
+.chip.overdue { border-color: var(--critical); color: var(--critical); }
 .owned { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .chip {
   font-size: 12px; padding: 3px 10px; border-radius: 99px;

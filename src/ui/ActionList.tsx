@@ -8,6 +8,7 @@ import type { GameState } from '../engine/types';
 
 const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'street', icon: '🏙️', label: 'Street' },
+  { id: 'home', icon: '🏠', label: 'Home' },
   { id: 'work', icon: '💼', label: 'Work' },
   { id: 'care', icon: '🍽️', label: 'Care' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
@@ -51,6 +52,15 @@ export function ActionList({ state, onAction }: Props) {
     <div className="play">
       <CategoryRail active={category} onSelect={setCategory} state={state} />
       <div className="cards">
+        {category === 'home' && state.bills.length > 0 && (
+          <div className="owned">
+            {state.bills.map((bill) => (
+              <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
+                {bill.label} ${bill.amount} · due day {bill.nextDueDay}
+              </span>
+            ))}
+          </div>
+        )}
         {category === 'shop' && state.inventory.length > 0 && (
           <div className="owned">
             You own:{' '}

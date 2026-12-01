@@ -2,6 +2,7 @@
 // Kept in one place so balancing (how fast you starve, tire, etc.) is
 // just tweaking the numbers in HOURLY_DRAIN.
 
+import { processBills } from './bills';
 import type { ActivityMode, GameState, NeedKey, Needs } from './types';
 
 /** Change per hour for each activity. Negative = drains. */
@@ -54,12 +55,15 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
 
     let { day, hour } = s;
     hour += 1;
-    if (hour >= 24) {
+    const newDay = hour >= 24;
+    if (newDay) {
       hour = 0;
       day += 1;
     }
 
     s = { ...s, needs, day, hour };
+    // Bills (rent etc.) are charged at midnight.
+    if (newDay) s = processBills(s);
 
     if (needs.health === 0) {
       s = killPlayer(s, deathCause(needs));

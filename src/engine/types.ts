@@ -31,11 +31,30 @@ export interface GameState {
    *  Pillar 2: systems check tags, never specific items. */
   tags: string[];
   inventory: string[]; // item ids
+  /** Recurring costs like rent. Charged automatically when their day comes. */
+  bills: Bill[];
   log: LogEntry[];
   alive: boolean;
   causeOfDeath: string | null;
   /** RNG state lives in the save, so a run can be replayed exactly. */
   rngState: number;
+}
+
+/** A recurring payment. Generic on purpose: rent now, later phone plans,
+ *  loans, pet food, a car lease — all the same shape. */
+export interface Bill {
+  id: string;
+  label: string;
+  amount: number;
+  everyDays: number;
+  nextDueDay: number;
+  /** Days in a row this bill couldn't be paid. */
+  missed: number;
+  /** After this many missed days, the bill's consequence hits. */
+  graceDays: number;
+  /** Tags taken away when you default (e.g. rent → lose the room). */
+  onDefaultRemoveTags: string[];
+  onDefaultText: string;
 }
 
 /** What doing something costs/gives, applied once by the engine. */
@@ -46,6 +65,8 @@ export interface Effects {
   removeTags?: string[];
   addItems?: string[];
   removeItems?: string[];
+  addBills?: Bill[];
+  removeBills?: string[];
 }
 
 /** How hours spent on an action affect needs (per hour, before effects). */

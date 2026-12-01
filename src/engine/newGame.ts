@@ -20,6 +20,7 @@ export function newGame(seed: number = Date.now()): GameState {
     needs: { food: 60, energy: 70, hygiene: 70, health: 90, mood: 30 },
     tags: [],
     inventory: [],
+    bills: [],
     log: INTRO_TEXT.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })),
     alive: true,
     causeOfDeath: null,

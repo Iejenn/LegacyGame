@@ -9,8 +9,9 @@ import { ActionList } from './ui/ActionList';
 import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 
-// v2: saves now include a character name; old v1 saves are simply ignored.
-const SAVE_KEY = 'legacy-save-v2';
+// Bumped whenever GameState changes shape; older saves are simply ignored.
+// v3: added bills (rent).
+const SAVE_KEY = 'legacy-save-v3';
 
 // Browser storage can be unavailable (private mode etc.), so never let it crash the game.
 function loadSave(): GameState | null {
