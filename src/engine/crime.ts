@@ -12,6 +12,7 @@
 
 import { CRIMES } from './content';
 import { skillLevel } from './careers';
+import { worldMod } from './world';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { CrimeDef, GameState, LogEntry } from './types';
 import type { Rng } from './rng';
@@ -23,6 +24,7 @@ const isNight = (hour: number) => hour >= 22 || hour < 5;
 export function catchChance(s: GameState, crime: CrimeDef): number {
   let chance = crime.catchChance;
   chance += (s.counters.heat ?? 0) / 250; // hot = watched
+  chance += worldMod(s, 'catch');
   chance -= skillLevel(s, 'stealth') * 0.015; // practice makes you careful
   if (s.tags.includes('trait_clumsy')) chance += 0.05;
   if (s.tags.includes('known_thief')) chance += 0.04; // the street knows your face
@@ -136,7 +138,7 @@ export const CRIME_ACTIONS: ActionDef[] = [serveTime, ...CRIMES.map(crimeAction)
 export function processCrimeAtMidnight(s: GameState): GameState {
   let state = s;
   const heat = state.counters.heat ?? 0;
-  if (heat > 0) state = { ...state, counters: { ...state.counters, heat: Math.max(0, heat - 3) } };
+  if (heat > 0) state = { ...state, counters: { ...state.counters, heat: Math.max(0, heat - worldMod(s, 'heatDecay')) } };
   if ((state.counters.jail_until ?? 0) === state.day) {
     const entry: LogEntry = {
       day: state.day,

@@ -10,6 +10,7 @@
 import { isWorkday } from './calendar';
 import { skillLevel, TAG_NAMES } from './careers';
 import { TALENTS } from './content';
+import { worldMod } from './world';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { GameState, GigDef, TalentDef } from './types';
 import type { Rng } from './rng';
@@ -106,6 +107,7 @@ function gigAction(talent: TalentDef, gig: GigDef): ActionDef {
       // Better and better known = more money, within limits.
       pay *= 1 + Math.min(lvl - gig.minSkill, 10) * 0.05 + f / 200;
       if (gig.busking) pay *= 0.5 + s.needs.hygiene / 100;
+      pay *= worldMod(s, 'gigPay');
       pay = Math.max(0, Math.round(pay));
       const good = pay >= (gig.payout[0] + gig.payout[1]) / 2;
       return {

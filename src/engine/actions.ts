@@ -5,6 +5,7 @@
 // hand-written actions are enough to test the core loop.
 
 import { ITEMS } from './content';
+import { worldMod } from './world';
 import { CAREER_ACTIONS } from './careers';
 import { CRIME_ACTIONS } from './crime';
 import { EDUCATION_ACTIONS } from './education';
@@ -73,7 +74,8 @@ const BASE_ACTIONS: ActionDef[] = [
     unavailableReason: () => null,
     resolve: (state, rng) => {
       // Clean, daytime begging earns more: cause and effect players can learn.
-      const hygieneFactor = (0.5 + state.needs.hygiene / 200) * (state.tags.includes('has_dog') ? 1.3 : 1);
+      const hygieneFactor =
+        (0.5 + state.needs.hygiene / 200) * (state.tags.includes('has_dog') ? 1.3 : 1) * worldMod(state, 'begPay');
       const max = isDaytime(state.hour) ? 8 : 2;
       const earned = Math.round(rng.int(0, max) * hygieneFactor);
       return {
@@ -183,8 +185,8 @@ const BASE_ACTIONS: ActionDef[] = [
         mode: 'sleeping',
         effects: {
           needs: hasBag
-            ? { health: -2 + lungs, mood: -3, hygiene: -5 }
-            : { health: -6 + lungs, mood: -8, hygiene: -10 },
+            ? { health: -2 + lungs + worldMod(state, 'roughHealth'), mood: -3, hygiene: -5 }
+            : { health: -6 + lungs + worldMod(state, 'roughHealth'), mood: -8, hygiene: -10 },
         },
         text: hasBag
           ? 'You curl up in your sleeping bag in a doorway.'

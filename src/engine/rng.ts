@@ -33,3 +33,11 @@ export class Rng {
     return this.next() < probability;
   }
 }
+
+/** Deterministic 0–1 roll for a day + salt, without touching the RNG
+ *  stream. Used for background events (illness, markets, world events)
+ *  so replays stay identical no matter what the player does. */
+export function dayRoll(day: number, salt: number): number {
+  const h = Math.imul(day ^ Math.imul(salt, 0x45d9f3b), 0x9e3779b1) ^ Math.imul(salt + 13, 0x85ebca6b);
+  return ((h >>> 0) % 1_000_000) / 1_000_000;
+}

@@ -64,7 +64,8 @@ button { font: inherit; color: inherit; }
 }
 .who { flex: 1; }
 .name { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sub { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.sub { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.world-chip { color: var(--gold); font-weight: 700; }
 .cash-value {
   font-family: var(--serif);
   font-size: 26px;

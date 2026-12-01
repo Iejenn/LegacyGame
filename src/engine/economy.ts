@@ -13,6 +13,8 @@
 
 import { ageOn } from './age';
 import { getItem } from './content';
+import { dayRoll } from './rng';
+import { worldMod } from './world';
 import type { ActionDef } from './actions';
 import type { Bill, GameState, LogEntry } from './types';
 
@@ -21,11 +23,7 @@ const log = (s: GameState, text: string, kind: LogEntry['kind'] = 'action'): Gam
   log: [...s.log, { day: s.day, hour: s.hour, text, kind }],
 });
 
-/** Deterministic 0–1 roll per day + salt, so replays stay identical. */
-function roll(day: number, salt: number): number {
-  const h = Math.imul(day ^ (salt * 0x45d9f3b), 0x9e3779b1) ^ Math.imul(salt + 13, 0x85ebca6b);
-  return ((h >>> 0) % 1_000_000) / 1_000_000;
-}
+const roll = dayRoll;
 
 // ---------- 1. Income tax ----------
 
@@ -107,7 +105,7 @@ export const INSURANCE_WEEKLY = 35;
 function medicalEvent(s: GameState): GameState {
   const age = ageOn(s, s.day);
   // Base risk, higher with age and when you're in bad shape.
-  const daily = 0.0012 + Math.max(0, age - 40) * 0.00012 + (s.needs.health < 40 ? 0.002 : 0);
+  const daily = (0.0012 + Math.max(0, age - 40) * 0.00012 + (s.needs.health < 40 ? 0.002 : 0)) * worldMod(s, 'medical');
   if (roll(s.day, 7) >= daily) return s;
 
   const severity = roll(s.day, 11);
@@ -183,7 +181,7 @@ function wearAndTear(s: GameState): GameState {
 
 export function processEconomyAtMidnight(s: GameState): GameState {
   let st = s;
-  const mood = lifestyleOf(st).moodPerDay;
+  const mood = lifestyleOf(st).moodPerDay + worldMod(st, 'mood');
   if (mood) st = { ...st, needs: { ...st.needs, mood: Math.max(0, Math.min(100, st.needs.mood + mood)) } };
   if ((st.day - 1) % 7 === 0) st = chargeLivingCosts(st); // Mondays
   st = medicalEvent(st);

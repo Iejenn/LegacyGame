@@ -14,6 +14,8 @@
 import { isFriday, isSaturday, isWorkday } from './calendar';
 import { CAREERS, getCareer } from './content';
 import { incomeTax, lifestyleOf, lifestyleSpend, payFor } from './economy';
+import { dayRoll } from './rng';
+import { worldMod } from './world';
 import type { Rng } from './rng';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { CareerDef, Effects, GameState, Job, Lead, LogEntry } from './types';
@@ -109,6 +111,11 @@ export function processJobAtMidnight(state: GameState): GameState {
     s = { ...s, job: { ...s.job, missedShifts: missed, performance: Math.max(0, s.job.performance - 12) } };
     if (missed >= FIRE_AFTER_MISSED) return fire(s, 'You missed too many shifts.');
     s = log(s, `You didn't show up for your shift. (${missed}/${FIRE_AFTER_MISSED - 1} warnings)`, 'warning');
+  }
+
+  // Recessions: some Saturdays, people get laid off.
+  if (isSaturday(s.day) && s.job && dayRoll(s.day, 201) < worldMod(s, 'layoffs')) {
+    return fire(s, 'The company is cutting staff. Your name is on the list.');
   }
 
   // Wages for the week land on Friday night.
@@ -264,6 +271,7 @@ function applyActions(): ActionDef[] {
         let chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
         if (state.tags.includes('trait_smooth_talker')) chance += 0.2;
         if (state.tags.includes('worn_clothes')) chance -= 0.15;
+        chance += worldMod(state, 'hire');
         if (!rng.chance(chance)) {
           return {
             hours: 2,

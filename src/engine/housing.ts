@@ -7,6 +7,7 @@
 //   room     $150/week + $150 deposit, gives you an address (unlocks more later)
 
 import type { ActionDef } from './actions';
+import { worldMod } from './world';
 import type { Bill, GameState } from './types';
 
 export const ROOM_RENT = 150;
@@ -80,7 +81,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     },
     resolve: (state, rng) => {
       // Arriving early gives a much better chance at a bed.
-      const fullChance = state.hour <= 19 ? 0.15 : state.hour <= 21 ? 0.4 : 0.7;
+      const fullChance = (state.hour <= 19 ? 0.15 : state.hour <= 21 ? 0.4 : 0.7) + worldMod(state, 'shelterFull');
       if (rng.chance(fullChance)) {
         return {
           hours: 1,

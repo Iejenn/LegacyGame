@@ -10,6 +10,7 @@ import { processEconomyAtMidnight } from './economy';
 import { processPeopleAtMidnight } from './people';
 import { processPetsAtMidnight } from './pets';
 import { processTalentsAtMidnight } from './talents';
+import { processWorldAtMidnight } from './world';
 import type { ActivityMode, GameState, NeedKey, Needs } from './types';
 
 /** Change per hour for each activity. Negative = drains. */
@@ -73,6 +74,7 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
     s = { ...s, needs, day, hour };
     // Midnight: payday/no-shows first (so wages can cover rent), then bills.
     if (newDay) {
+      s = processWorldAtMidnight(s);
       s = processJobAtMidnight(s);
       s = processBills(s);
       s = processEconomyAtMidnight(s);

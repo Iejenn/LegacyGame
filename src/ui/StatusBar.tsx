@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { GameState, NeedKey } from '../engine/types';
+import { currentWorldEvent } from '../engine/world';
 import { formatTime } from './format';
 
 const NEEDS: { key: NeedKey; icon: string; label: string }[] = [
@@ -20,6 +21,7 @@ function needLevel(value: number): 'ok' | 'low' | 'critical' {
 // Compact on purpose: one line for identity + cash, one line for all needs,
 // so the screen stays free for the story and actions (and future stats).
 export function StatusBar({ state }: { state: GameState }) {
+  const world = currentWorldEvent(state);
   // Publish the header's real height as --hud-h, so the side menu can lock
   // exactly underneath it on every phone (fonts and widths vary).
   const ref = useRef<HTMLElement>(null);
@@ -44,6 +46,12 @@ export function StatusBar({ state }: { state: GameState }) {
           <div className="sub">
             {formatTime(state.day, state.hour)} · {state.tags.includes('has_address') ? 'Housed' : 'Homeless'}
             {state.job ? ' · Employed' : ''}
+            {world && (
+              <span className="world-chip" title={world.start}>
+                {' '}
+                · {world.icon} {world.name}
+              </span>
+            )}
           </div>
         </div>
         <div className="cash-value">${state.money.toLocaleString()}</div>
