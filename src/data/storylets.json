@@ -1,0 +1,45 @@
+[
+  {
+    "id": "robbed_while_sleeping",
+    "text": "You wake up and your pockets feel lighter. Someone went through your things while you slept.",
+    "chance": 0.25,
+    "when": { "afterAction": ["sleep_rough"], "minMoney": 5, "lacksTags": ["has_lock"] },
+    "effects": { "needs": { "mood": -15 } },
+    "loseMoneyFraction": 0.5
+  },
+  {
+    "id": "kind_stranger_coffee",
+    "text": "A woman in a nurse's uniform hands you a coffee and a sandwich without a word.",
+    "chance": 0.12,
+    "when": { "afterAction": ["beg"], "minHour": 6, "maxHour": 10 },
+    "effects": { "needs": { "food": 20, "mood": 10 } }
+  },
+  {
+    "id": "security_moves_you_on",
+    "text": "A security guard tells you to move along. People stare as you pack up.",
+    "chance": 0.2,
+    "when": { "afterAction": ["beg"], "needsBelow": { "hygiene": 40 } },
+    "effects": { "needs": { "mood": -10 } }
+  },
+  {
+    "id": "found_coins",
+    "text": "You spot a few coins under a bench.",
+    "chance": 0.08,
+    "when": { "afterAction": ["beg", "wash"] },
+    "effects": { "money": 2 }
+  },
+  {
+    "id": "foreman_compliment",
+    "text": "The foreman nods at you. \"Show up tomorrow, I'll pick you first.\"",
+    "chance": 0.3,
+    "when": { "afterAction": ["day_labour"], "needsAbove": { "energy": 20 } },
+    "effects": { "needs": { "mood": 15 }, "addTags": ["foreman_knows_you"] }
+  },
+  {
+    "id": "cold_night",
+    "text": "The night is bitterly cold. You barely slept.",
+    "chance": 0.3,
+    "when": { "afterAction": ["sleep_rough"], "lacksTags": ["has_sleeping_bag"] },
+    "effects": { "needs": { "energy": -20, "health": -8 } }
+  }
+]

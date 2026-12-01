@@ -1,0 +1,154 @@
+// Everything the player can do on Day 1.
+// Each action says (a) why it's unavailable, if it is, so the UI can show
+// the reason instead of a silently disabled button, and (b) what happens.
+// Later most of this moves to data (careers, locations); for now a few
+// hand-written actions are enough to test the core loop.
+
+import { ITEMS } from './content';
+import type { Rng } from './rng';
+import type { ActivityMode, Effects, GameState } from './types';
+
+export interface ActionOutcome {
+  hours: number;
+  mode: ActivityMode;
+  effects: Effects;
+  text: string;
+}
+
+export interface ActionDef {
+  id: string;
+  label: string;
+  /** Short hint shown under the button. */
+  hint: string;
+  /** null = available. Otherwise a human-readable reason. */
+  unavailableReason: (state: GameState) => string | null;
+  resolve: (state: GameState, rng: Rng) => ActionOutcome;
+}
+
+const isDaytime = (hour: number) => hour >= 7 && hour < 21;
+
+const BASE_ACTIONS: ActionDef[] = [
+  {
+    id: 'beg',
+    label: 'Beg for change',
+    hint: '2 hours · better by day and when you look clean',
+    unavailableReason: () => null,
+    resolve: (state, rng) => {
+      // Clean, daytime begging earns more: cause and effect players can learn.
+      const hygieneFactor = 0.5 + state.needs.hygiene / 200;
+      const max = isDaytime(state.hour) ? 8 : 2;
+      const earned = Math.round(rng.int(0, max) * hygieneFactor);
+      return {
+        hours: 2,
+        mode: 'awake',
+        effects: { money: earned, needs: { mood: earned === 0 ? -5 : -2 } },
+        text:
+          earned === 0
+            ? 'You sit with your hand out for two hours. Nobody stops.'
+            : `You beg for two hours and collect $${earned}.`,
+      };
+    },
+  },
+  {
+    id: 'eat_cheap',
+    label: 'Buy a cheap meal ($6)',
+    hint: '1 hour · food +45',
+    unavailableReason: (s) => (s.money < 6 ? 'You need $6.' : null),
+    resolve: () => ({
+      hours: 1,
+      mode: 'awake',
+      effects: { money: -6, needs: { food: 45, mood: 5 } },
+      text: 'You buy a greasy burger and fries. It helps.',
+    }),
+  },
+  {
+    id: 'wash',
+    label: 'Wash up in a public restroom',
+    hint: '1 hour · hygiene +35 · open 7:00–21:00',
+    unavailableReason: (s) => (isDaytime(s.hour) ? null : 'The restrooms are closed at night.'),
+    resolve: () => ({
+      hours: 1,
+      mode: 'awake',
+      effects: { needs: { hygiene: 35, mood: 3 } },
+      text: 'You wash your face and arms in a station restroom sink.',
+    }),
+  },
+  {
+    id: 'day_labour',
+    label: 'Wait for day labour',
+    hint: 'Pickup 6:00–9:00 · 8 hours work · $60',
+    unavailableReason: (s) => {
+      if (s.hour < 6 || s.hour > 9) return 'The pickup spot is only busy from 6:00 to 9:00.';
+      if (s.needs.energy < 40) return 'You are too tired to do physical work (energy 40+).';
+      return null;
+    },
+    resolve: (state, rng) => {
+      // Hiring odds depend on how you look and whether the foreman knows you.
+      let chance = 0.35 + 0.3 * (state.needs.hygiene / 100);
+      if (state.tags.includes('foreman_knows_you')) chance += 0.3;
+      if (!rng.chance(chance)) {
+        return {
+          hours: 1,
+          mode: 'awake',
+          effects: { needs: { mood: -8 } },
+          text: 'The van fills up before you get picked. No work today.',
+        };
+      }
+      return {
+        hours: 8,
+        mode: 'working',
+        effects: { money: 60, needs: { mood: 5 } },
+        text: 'You get picked and haul drywall for eight hours. $60 cash.',
+      };
+    },
+  },
+  {
+    id: 'sleep_rough',
+    label: 'Sleep on the street',
+    hint: '8 hours · restores energy · hard on health',
+    unavailableReason: (s) => (s.needs.energy > 85 ? "You're not tired enough to sleep." : null),
+    resolve: (state) => {
+      // The sleeping bag tag softens the damage: items work through tags.
+      const hasBag = state.tags.includes('has_sleeping_bag');
+      return {
+        hours: 8,
+        mode: 'sleeping',
+        effects: {
+          needs: hasBag
+            ? { health: -2, mood: -3, hygiene: -5 }
+            : { health: -6, mood: -8, hygiene: -10 },
+        },
+        text: hasBag
+          ? 'You curl up in your sleeping bag in a doorway.'
+          : 'You curl up on cardboard in a doorway.',
+      };
+    },
+  },
+];
+
+/** One "buy" action per item, generated from items.json. */
+function itemActions(): ActionDef[] {
+  return ITEMS.map((item) => ({
+    id: `buy_${item.id}`,
+    label: `Buy ${item.name.toLowerCase()} ($${item.price})`,
+    hint: `1 hour · ${item.description}`,
+    unavailableReason: (s: GameState) => {
+      if (s.inventory.includes(item.id)) return 'You already have one.';
+      if (s.hour < 9 || s.hour >= 20) return 'Shops are open 9:00–20:00.';
+      if (s.money < item.price) return `You need $${item.price}.`;
+      return null;
+    },
+    resolve: () => ({
+      hours: 1,
+      mode: 'awake' as const,
+      effects: { money: -item.price, addItems: [item.id] },
+      text: `You buy a ${item.name.toLowerCase()} at a discount store.`,
+    }),
+  }));
+}
+
+export const ACTIONS: ActionDef[] = [...BASE_ACTIONS, ...itemActions()];
+
+export function getAction(id: string): ActionDef | undefined {
+  return ACTIONS.find((a) => a.id === id);
+}

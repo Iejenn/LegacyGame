@@ -1,0 +1,78 @@
+// How time wears on the body. Called once per in-game hour.
+// Kept in one place so balancing (how fast you starve, tire, etc.) is
+// just tweaking the numbers in HOURLY_DRAIN.
+
+import type { ActivityMode, GameState, NeedKey, Needs } from './types';
+
+/** Change per hour for each activity. Negative = drains. */
+const HOURLY_DRAIN: Record<ActivityMode, Partial<Needs>> = {
+  awake: { food: -3, energy: -4, hygiene: -1 },
+  working: { food: -5, energy: -7, hygiene: -3 },
+  sleeping: { food: -2, energy: 10, hygiene: -1 },
+};
+
+export function clampNeed(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+export function addNeeds(needs: Needs, delta: Partial<Needs>): Needs {
+  const next = { ...needs };
+  for (const key of Object.keys(delta) as NeedKey[]) {
+    next[key] = clampNeed(next[key] + (delta[key] ?? 0));
+  }
+  return next;
+}
+
+/** Why the player died, based on what was empty. Readable cause & effect. */
+function deathCause(needs: Needs): string {
+  if (needs.food === 0) return 'You starved on the street.';
+  if (needs.energy === 0) return 'Your body collapsed from exhaustion.';
+  return 'Your body finally gave out.';
+}
+
+/** Advances the clock hour by hour. Stops early if the player dies. */
+export function passHours(state: GameState, hours: number, mode: ActivityMode): GameState {
+  let s = { ...state, needs: { ...state.needs } };
+
+  for (let i = 0; i < hours && s.alive; i++) {
+    let needs = addNeeds(s.needs, HOURLY_DRAIN[mode]);
+
+    // Empty needs start hurting health; this is what eventually kills you.
+    const harm: Partial<Needs> = {};
+    if (needs.food === 0) {
+      harm.health = (harm.health ?? 0) - 3;
+      harm.mood = (harm.mood ?? 0) - 2;
+    }
+    if (needs.energy === 0) {
+      harm.health = (harm.health ?? 0) - 2;
+      harm.mood = (harm.mood ?? 0) - 3;
+    }
+    if (needs.hygiene < 20) harm.mood = (harm.mood ?? 0) - 1;
+    // A fed, rested body slowly heals.
+    if (needs.food > 50 && needs.energy > 30) harm.health = (harm.health ?? 0) + 1;
+    needs = addNeeds(needs, harm);
+
+    let { day, hour } = s;
+    hour += 1;
+    if (hour >= 24) {
+      hour = 0;
+      day += 1;
+    }
+
+    s = { ...s, needs, day, hour };
+
+    if (needs.health === 0) {
+      s = killPlayer(s, deathCause(needs));
+    }
+  }
+  return s;
+}
+
+export function killPlayer(state: GameState, cause: string): GameState {
+  return {
+    ...state,
+    alive: false,
+    causeOfDeath: cause,
+    log: [...state.log, { day: state.day, hour: state.hour, text: cause, kind: 'death' }],
+  };
+}

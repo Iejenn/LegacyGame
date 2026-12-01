@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sleeping_bag",
+    "name": "Sleeping bag",
+    "price": 15,
+    "description": "Sleeping rough hurts your health and mood less.",
+    "grants": ["has_sleeping_bag"]
+  },
+  {
+    "id": "backpack_lock",
+    "name": "Cheap padlock",
+    "price": 4,
+    "description": "Thieves are less likely to grab your stuff while you sleep.",
+    "grants": ["has_lock"]
+  }
+]

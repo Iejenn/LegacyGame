@@ -1,0 +1,50 @@
+/* One small stylesheet for the whole text UI. Mobile-first. */
+
+:root {
+  --bg: #121212;
+  --panel: #1c1c1c;
+  --text: #e6e6e6;
+  --muted: #8a8a8a;
+  --ok: #4caf7d;
+  --low: #d9a441;
+  --critical: #d9534f;
+  --accent: #6aa9ff;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.game { max-width: 640px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh; }
+h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+
+.status { background: var(--panel); border-radius: 8px; padding: 10px; }
+.status-top { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.money { color: var(--ok); font-weight: bold; }
+.needs { display: grid; gap: 4px; }
+.need { display: grid; grid-template-columns: 70px 1fr 32px; align-items: center; gap: 8px; font-size: 0.85rem; }
+.need-value { text-align: right; color: var(--muted); }
+.bar { height: 8px; background: #2c2c2c; border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; transition: width 0.3s; }
+.bar-fill.ok { background: var(--ok); }
+.bar-fill.low { background: var(--low); }
+.bar-fill.critical { background: var(--critical); }
+.inventory { margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+
+.log { background: var(--panel); border-radius: 8px; padding: 10px; height: 40vh; overflow-y: auto; font-size: 0.9rem; line-height: 1.4; }
+.log p { margin: 0 0 6px; }
+.log-time { color: var(--muted); font-size: 0.75rem; }
+.log-event { color: var(--accent); }
+.log-warning { color: var(--low); }
+.log-death { color: var(--critical); font-weight: bold; }
+
+.actions { display: grid; gap: 6px; }
+.action { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; background: var(--panel); color: var(--text); border: 1px solid #2f2f2f; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; }
+.action:hover:not(:disabled) { border-color: var(--accent); }
+.action:disabled { opacity: 0.45; cursor: not-allowed; }
+.action-label { font-weight: bold; }
+.action-hint { font-size: 0.75rem; color: var(--muted); }
+
+.death { text-align: center; }
