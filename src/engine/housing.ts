@@ -20,7 +20,7 @@ export function tooAwakeToSleep(s: GameState): string | null {
 const hasRoom = (s: GameState) => s.tags.includes('has_address');
 
 /** Tags a rented room gives you; all removed again if you're evicted. */
-const ROOM_TAGS = ['has_address', 'has_bed', 'has_power_outlet', 'has_shower', 'has_kitchen'];
+export const ROOM_TAGS = ['has_address', 'has_bed', 'has_power_outlet', 'has_shower', 'has_kitchen'];
 
 function rentBill(state: GameState): Bill {
   return {
@@ -112,6 +112,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'rent_room',
     category: 'home',
+    hidden: (s) => s.tags.includes('has_apartment') || s.tags.includes('owns_house'),
     icon: '🔑',
     label: `Rent a room ($${ROOM_RENT + ROOM_DEPOSIT})`,
     hint: `$${ROOM_RENT}/week + $${ROOM_DEPOSIT} deposit · gives you an address`,
@@ -139,14 +140,30 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     id: 'sleep_room',
     category: 'home',
     icon: '🏠',
-    label: 'Sleep in your room',
-    hint: '8 hours · best rest, costs nothing extra',
-    unavailableReason: (s) => (hasRoom(s) ? tooAwakeToSleep(s) : "You don't have a room."),
-    resolve: () => ({
-      hours: 8,
-      mode: 'sleeping',
-      effects: { needs: { hygiene: 30, health: 5, mood: 6 } },
-      text: 'You sleep in your own bed, door locked.',
-    }),
+    label: 'Sleep at home',
+    hint: '8 hours · best rest · better homes rest better',
+    unavailableReason: (s) => (hasRoom(s) ? tooAwakeToSleep(s) : "You don't have a home."),
+    resolve: (s) => {
+      // Better homes = better nights. A cat on the bed helps too.
+      const house = s.tags.includes('owns_house');
+      const flat = s.tags.includes('has_apartment');
+      const cat = s.tags.includes('has_cat') ? 3 : 0;
+      return {
+        hours: 8,
+        mode: 'sleeping',
+        effects: {
+          needs: house
+            ? { hygiene: 40, health: 8, mood: 12 + cat }
+            : flat
+              ? { hygiene: 35, health: 6, mood: 9 + cat }
+              : { hygiene: 30, health: 5, mood: 6 + cat },
+        },
+        text: house
+          ? 'You sleep in your own house. Nobody can take this away.'
+          : flat
+            ? 'You sleep in your apartment. Quiet, warm, yours.'
+            : 'You sleep in your own bed, door locked.',
+      };
+    },
   },
 ];

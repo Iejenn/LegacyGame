@@ -11,7 +11,7 @@
 
 import { getAction } from './actions';
 import { isJailed } from './crime';
-import { MOTEL_PRICE, ROOM_RENT } from './housing';
+import { MOTEL_PRICE } from './housing';
 import { NEED_WARNINGS, tick } from './tick';
 import type { GameState, LogEntry } from './types';
 
@@ -22,11 +22,16 @@ const WAKE_HOUR = 6;
 
 const can = (s: GameState, id: string) => getAction(id)?.unavailableReason(s) === null;
 
+/** Money to keep aside for bills due in the next week. */
+function billsReserve(s: GameState): number {
+  return s.bills.filter((b) => b.nextDueDay <= s.day + 7).reduce((sum, b) => sum + b.amount, 0);
+}
+
 /** Best place to sleep right now. Never spends rent money on a motel. */
 function bestSleep(s: GameState): string | null {
-  const options = ['sleep_room', 'sleep_couch', 'sleep_shelter'];
+  const options = ['sleep_room', 'sleep_couch', 'sleep_car', 'sleep_shelter'];
   // Motel only when it doesn't put the next rent payment at risk.
-  if (s.money >= MOTEL_PRICE + (s.bills.length ? ROOM_RENT : 0) + 60) options.push('sleep_motel');
+  if (s.money >= MOTEL_PRICE + billsReserve(s) + 60) options.splice(3, 0, 'sleep_motel');
   options.push('sleep_rough');
   return options.find((id) => can(s, id)) ?? null;
 }
@@ -45,7 +50,7 @@ export function routineAction(s: GameState): string {
     if (n.food < 20 && can(s, 'dumpster_dive')) return 'dumpster_dive';
   }
   // Keep groceries stocked when it doesn't put rent at risk.
-  if (!((s.counters.groceries ?? 0) > 0) && s.money >= 25 + (s.bills.length ? ROOM_RENT : 0) + 20 && can(s, 'buy_groceries')) {
+  if (!((s.counters.groceries ?? 0) > 0) && s.money >= 25 + billsReserve(s) + 20 && can(s, 'buy_groceries')) {
     return 'buy_groceries';
   }
   if (can(s, 'work_shift')) return 'work_shift';

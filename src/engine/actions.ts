@@ -9,6 +9,7 @@ import { CAREER_ACTIONS } from './careers';
 import { CRIME_ACTIONS } from './crime';
 import { EDUCATION_ACTIONS } from './education';
 import { FOOD_ACTIONS } from './food';
+import { PURCHASE_ACTIONS } from './purchases';
 import { TALENT_ACTIONS } from './talents';
 import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
 import type { Rng } from './rng';
@@ -213,7 +214,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);
