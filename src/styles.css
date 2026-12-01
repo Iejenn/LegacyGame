@@ -160,6 +160,28 @@ button { font: inherit; color: inherit; }
 .card.locked { cursor: not-allowed; opacity: 0.55; }
 .card.locked .card-icon { filter: grayscale(1); }
 
+/* ---------- Job panel ---------- */
+.job {
+  grid-column: 1 / -1;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--gold-deep);
+  background: linear-gradient(180deg, rgba(227, 185, 79, 0.08), var(--panel));
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.job-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.job-title { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.1; }
+.job-sub { color: var(--muted); font-size: 12px; }
+.job-pay { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+.job-pay span { font-family: var(--sans); font-size: 11px; color: var(--muted); font-weight: 400; }
+.job-perf { display: grid; grid-template-columns: auto minmax(0, 1fr) 28px; align-items: center; gap: 8px; color: var(--muted); }
+.job-perf strong { color: var(--ink); text-align: right; }
+.job-perf .bar-fill.danger { background: var(--critical); }
+.job-line { color: var(--muted); line-height: 1.4; }
+.job-line strong { color: var(--ink); }
+
 /* ---------- Death ---------- */
 .death {
   text-align: center;

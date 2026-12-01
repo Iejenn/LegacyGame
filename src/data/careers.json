@@ -1,0 +1,103 @@
+[
+  {
+    "id": "warehouse",
+    "employer": "Dock Street Logistics",
+    "icon": "📦",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 40
+    },
+    "shift": {
+      "earliestStart": 6,
+      "onTimeBy": 7,
+      "latestStart": 9,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "discipline": 8,
+      "fitness": 6
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 6
+      }
+    },
+    "jobTag": "job_warehouse",
+    "levels": [
+      {
+        "title": "Order picker",
+        "payPerShift": 70
+      },
+      {
+        "title": "Forklift driver",
+        "payPerShift": 95,
+        "minDaysAtPrevious": 21,
+        "minPerformance": 60,
+        "requiresTags": [
+          "has_forklift_cert"
+        ],
+        "openingChance": 0.35
+      },
+      {
+        "title": "Team lead",
+        "payPerShift": 125,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "discipline": 3
+        },
+        "openingChance": 0.15
+      },
+      {
+        "title": "Shift supervisor",
+        "payPerShift": 160,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 75,
+        "requiresSkills": {
+          "leadership": 2
+        },
+        "openingChance": 0.08
+      },
+      {
+        "title": "Warehouse manager",
+        "payPerShift": 230,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 80,
+        "requiresSkills": {
+          "leadership": 4,
+          "discipline": 6
+        },
+        "openingChance": 0.04
+      },
+      {
+        "title": "Regional operations manager",
+        "payPerShift": 340,
+        "minDaysAtPrevious": 1095,
+        "minPerformance": 85,
+        "requiresSkills": {
+          "leadership": 7
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.025
+      },
+      {
+        "title": "Director of logistics",
+        "payPerShift": 520,
+        "minDaysAtPrevious": 1825,
+        "minPerformance": 90,
+        "requiresSkills": {
+          "leadership": 10
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.012
+      }
+    ]
+  }
+]

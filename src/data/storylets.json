@@ -162,5 +162,65 @@
         "mood": 5
       }
     }
+  },
+  {
+    "id": "warehouse_back_strain",
+    "text": "You lift a crate wrong and feel something pull in your back.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -10,
+        "mood": -5
+      }
+    }
+  },
+  {
+    "id": "warehouse_coworker_lunch",
+    "text": "A coworker named Dennis shares his lunch and tells you which supervisors to avoid.",
+    "chance": 0.08,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 20,
+        "mood": 8
+      }
+    }
+  },
+  {
+    "id": "warehouse_overtime",
+    "text": "A truck arrives late. The supervisor pays cash for two extra hours.",
+    "chance": 0.07,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ],
+      "needsAbove": {
+        "energy": 25
+      }
+    },
+    "effects": {
+      "money": 30,
+      "needs": {
+        "energy": -10
+      }
+    }
   }
 ]

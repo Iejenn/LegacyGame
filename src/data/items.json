@@ -5,7 +5,9 @@
     "icon": "🛌",
     "price": 15,
     "description": "Sleeping rough hurts your health and mood less.",
-    "grants": ["has_sleeping_bag"]
+    "grants": [
+      "has_sleeping_bag"
+    ]
   },
   {
     "id": "backpack_lock",
@@ -13,6 +15,19 @@
     "icon": "🔒",
     "price": 4,
     "description": "Thieves are less likely to grab your stuff while you sleep.",
-    "grants": ["has_lock"]
+    "grants": [
+      "has_lock"
+    ]
+  },
+  {
+    "id": "forklift_cert",
+    "name": "Forklift certificate course",
+    "icon": "🎓",
+    "price": 200,
+    "category": "work",
+    "description": "A one-day course. Needed to drive forklifts.",
+    "grants": [
+      "has_forklift_cert"
+    ]
   }
 ]

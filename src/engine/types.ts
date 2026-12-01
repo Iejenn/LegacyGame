@@ -33,11 +33,25 @@ export interface GameState {
   inventory: string[]; // item ids
   /** Recurring costs like rent. Charged automatically when their day comes. */
   bills: Bill[];
+  /** Skill name → experience points. Level = floor(sqrt(xp / 50)). */
+  skills: Record<string, number>;
+  job: Job | null;
   log: LogEntry[];
   alive: boolean;
   causeOfDeath: string | null;
   /** RNG state lives in the save, so a run can be replayed exactly. */
   rngState: number;
+}
+
+/** Your current employment. Career rules live in careers.json. */
+export interface Job {
+  careerId: string;
+  level: number; // index into the career's levels
+  performance: number; // 0–100, starts at 50
+  startedLevelDay: number; // day you reached this level
+  lastShiftDay: number;
+  missedShifts: number; // in a row; resets when you show up
+  unpaidWages: number; // paid out on Friday night
 }
 
 /** A recurring payment. Generic on purpose: rent now, later phone plans,
@@ -67,6 +81,9 @@ export interface Effects {
   removeItems?: string[];
   addBills?: Bill[];
   removeBills?: string[];
+  addSkillXp?: Record<string, number>;
+  /** Replace the job (null = unemployed). */
+  setJob?: Job | null;
 }
 
 /** How hours spent on an action affect needs (per hour, before effects). */
@@ -80,6 +97,8 @@ export interface ItemDef {
   icon: string;
   price: number;
   description: string;
+  /** Which tab it's bought from. Defaults to the shop. */
+  category?: 'shop' | 'work';
   grants: string[]; // tags added while owned
 }
 
@@ -103,4 +122,31 @@ export interface StoryletDef {
   effects: Effects;
   /** Optional: effect where money is lost as a fraction of current cash. */
   loseMoneyFraction?: number;
+}
+
+export interface CareerLevel {
+  title: string;
+  payPerShift: number;
+  /** Requirements to be *promoted into* this level (ignored for level 0). */
+  minDaysAtPrevious?: number;
+  minPerformance?: number;
+  requiresSkills?: Record<string, number>;
+  requiresTags?: string[];
+  /** Weekly chance an opening appears once you qualify. Rarer higher up. */
+  openingChance?: number;
+}
+
+export interface CareerDef {
+  id: string;
+  employer: string;
+  icon: string;
+  /** Requirements to get hired at all. */
+  hire: { tags?: string[]; minHygiene?: number };
+  shift: { earliestStart: number; onTimeBy: number; latestStart: number; hours: number };
+  skillsPerShift: Record<string, number>;
+  /** Extra skills gained from this level index upward, e.g. leadership. */
+  skillsFromLevel?: { level: number; skills: Record<string, number> };
+  /** Tag you hold while employed here, so storylets can target the job. */
+  jobTag: string;
+  levels: CareerLevel[];
 }

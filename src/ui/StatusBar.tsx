@@ -29,6 +29,7 @@ export function StatusBar({ state }: { state: GameState }) {
           <div className="name">{state.name}</div>
           <div className="sub">
             {formatTime(state.day, state.hour)} · {state.tags.includes('has_address') ? 'Housed' : 'Homeless'}
+            {state.job ? ' · Employed' : ''}
           </div>
         </div>
         <div className="cash-value">${state.money.toLocaleString()}</div>

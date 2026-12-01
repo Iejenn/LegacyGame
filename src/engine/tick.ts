@@ -46,6 +46,11 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     ...(effects.addBills ?? []),
   ];
 
+  const skills = { ...state.skills };
+  for (const [skill, xp] of Object.entries(effects.addSkillXp ?? {})) {
+    skills[skill] = (skills[skill] ?? 0) + xp;
+  }
+
   return {
     ...state,
     money: Math.max(0, state.money + (effects.money ?? 0)),
@@ -53,6 +58,8 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     tags,
     inventory,
     bills,
+    skills,
+    job: effects.setJob !== undefined ? effects.setJob : state.job,
   };
 }
 

@@ -5,6 +5,7 @@
 // hand-written actions are enough to test the core loop.
 
 import { ITEMS } from './content';
+import { CAREER_ACTIONS } from './careers';
 import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
 import type { Rng } from './rng';
 import type { ActivityMode, Effects, GameState } from './types';
@@ -146,7 +147,7 @@ const BASE_ACTIONS: ActionDef[] = [
 function itemActions(): ActionDef[] {
   return ITEMS.map((item) => ({
     id: `buy_${item.id}`,
-    category: 'shop' as const,
+    category: item.category ?? ('shop' as const),
     icon: item.icon,
     label: `Buy ${item.name.toLowerCase()} ($${item.price})`,
     hint: `1 hour · ${item.description}`,
@@ -160,12 +161,12 @@ function itemActions(): ActionDef[] {
       hours: 1,
       mode: 'awake' as const,
       effects: { money: -item.price, addItems: [item.id] },
-      text: `You buy a ${item.name.toLowerCase()} at a discount store.`,
+      text: item.category === 'work' ? `You complete the ${item.name.toLowerCase()}.` : `You buy a ${item.name.toLowerCase()} at a discount store.`,
     }),
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...BASE_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...BASE_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);

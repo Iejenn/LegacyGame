@@ -10,8 +10,8 @@ import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 
 // Bumped whenever GameState changes shape; older saves are simply ignored.
-// v3: added bills (rent).
-const SAVE_KEY = 'legacy-save-v3';
+// v4: added jobs and skills.
+const SAVE_KEY = 'legacy-save-v4';
 
 // Browser storage can be unavailable (private mode etc.), so never let it crash the game.
 function loadSave(): GameState | null {

@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { ACTIONS, type ActionCategory } from '../engine/actions';
 import type { GameState } from '../engine/types';
+import { JobPanel } from './JobPanel';
 
 const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'street', icon: '🏙️', label: 'Street' },
@@ -52,6 +53,7 @@ export function ActionList({ state, onAction }: Props) {
     <div className="play">
       <CategoryRail active={category} onSelect={setCategory} state={state} />
       <div className="cards">
+        {category === 'work' && <JobPanel state={state} />}
         {category === 'home' && state.bills.length > 0 && (
           <div className="owned">
             {state.bills.map((bill) => (

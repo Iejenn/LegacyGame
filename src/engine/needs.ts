@@ -3,6 +3,7 @@
 // just tweaking the numbers in HOURLY_DRAIN.
 
 import { processBills } from './bills';
+import { processJobAtMidnight } from './careers';
 import type { ActivityMode, GameState, NeedKey, Needs } from './types';
 
 /** Change per hour for each activity. Negative = drains. */
@@ -62,8 +63,8 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
     }
 
     s = { ...s, needs, day, hour };
-    // Bills (rent etc.) are charged at midnight.
-    if (newDay) s = processBills(s);
+    // Midnight: payday/no-shows first (so wages can cover rent), then bills.
+    if (newDay) s = processBills(processJobAtMidnight(s));
 
     if (needs.health === 0) {
       s = killPlayer(s, deathCause(needs));
