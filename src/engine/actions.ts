@@ -11,6 +11,8 @@ import { CRIME_ACTIONS } from './crime';
 import { EDUCATION_ACTIONS } from './education';
 import { ECONOMY_ACTIONS } from './economy';
 import { FOOD_ACTIONS } from './food';
+import { BUSINESS_ACTIONS } from './business';
+import { MONEY_ACTIONS } from './money';
 import { MEET_ACTIONS } from './people';
 import { PET_ACTIONS } from './pets';
 import { PURCHASE_ACTIONS } from './purchases';
@@ -30,7 +32,18 @@ export interface ActionOutcome {
 }
 
 /** Which menu tab an action lives under. */
-export type ActionCategory = 'me' | 'street' | 'home' | 'work' | 'study' | 'talent' | 'crime' | 'people' | 'care' | 'shop';
+export type ActionCategory =
+  | 'me'
+  | 'street'
+  | 'home'
+  | 'work'
+  | 'study'
+  | 'talent'
+  | 'money'
+  | 'crime'
+  | 'people'
+  | 'care'
+  | 'shop';
 
 export interface ActionDef {
   id: string;
@@ -219,7 +232,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...ECONOMY_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...ECONOMY_ACTIONS, ...MONEY_ACTIONS, ...BUSINESS_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);

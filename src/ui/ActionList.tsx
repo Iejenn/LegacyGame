@@ -6,6 +6,8 @@ import { ACTIONS, type ActionCategory } from '../engine/actions';
 import { shortDate } from '../engine/calendar';
 import { weeklyLivingCosts } from '../engine/economy';
 import { LifestyleBar } from './LifestyleBar';
+import { MoneyPanel } from './MoneyPanel';
+import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
@@ -27,6 +29,7 @@ const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'work', icon: '💼', label: 'Work' },
   { id: 'study', icon: '🎓', label: 'Study' },
   { id: 'talent', icon: '🎨', label: 'Talent' },
+  { id: 'money', icon: '💰', label: 'Money' },
   { id: 'people', icon: '❤️', label: 'People' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
   // The other way.
@@ -72,9 +75,10 @@ interface PanelProps {
   onAction: (actionId: string) => void;
   onInteract: (personId: number, kind: InteractionKind) => void;
   onLifestyle: (id: number) => void;
+  onMove: (account: AccountId, amount: number) => void;
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove }: PanelProps) {
   const actions = sortForTab(
     category,
     ACTIONS.filter((a) => a.category === category && !a.hidden?.(state)),
@@ -88,6 +92,7 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'talent' && <TalentPanel state={state} />}
       {category === 'study' && <StudyPanel state={state} />}
       {category === 'people' && <PeoplePanel state={state} onInteract={onInteract} />}
+      {category === 'money' && <MoneyPanel state={state} onMove={onMove} />}
       {category === 'home' && (
         <>
           <LifestyleBar state={state} onChange={onLifestyle} />

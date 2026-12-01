@@ -30,6 +30,7 @@ export const TAB_ORDER: Record<string, string[]> = {
     'rent_apartment',
     'buy_house_mortgage',
     'buy_house_cash',
+    'sell_house',
   ],
   work: [
     'work_shift',
@@ -56,6 +57,7 @@ export const TAB_ORDER: Record<string, string[]> = {
     'enrol_degree',
     'loan_degree',
   ],
+  money: ['biz_work_*', 'biz_manager_*', 'biz_fire_manager_*', 'biz_sell_*', 'biz_buy_*'],
   people: ['go_out_bar', 'dating_app', 'coworker_drinks', 'pet_*', 'adopt_*'],
   shop: [
     'buy_backpack_lock',

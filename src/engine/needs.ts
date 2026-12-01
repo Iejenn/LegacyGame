@@ -7,6 +7,8 @@ import { processBills } from './bills';
 import { processJobAtMidnight } from './careers';
 import { processCrimeAtMidnight } from './crime';
 import { processEconomyAtMidnight } from './economy';
+import { processMoneyAtMidnight } from './money';
+import { processBusinessesAtMidnight } from './business';
 import { processPeopleAtMidnight } from './people';
 import { processPetsAtMidnight } from './pets';
 import { processTalentsAtMidnight } from './talents';
@@ -78,6 +80,8 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
       s = processJobAtMidnight(s);
       s = processBills(s);
       s = processEconomyAtMidnight(s);
+      s = processMoneyAtMidnight(s);
+      s = processBusinessesAtMidnight(s);
       s = processCrimeAtMidnight(s);
       s = processTalentsAtMidnight(s);
       s = processBirthdayAtMidnight(s);

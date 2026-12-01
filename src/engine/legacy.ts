@@ -25,8 +25,10 @@ export function heirs(s: GameState): Person[] {
 }
 
 export function inheritanceSummary(s: GameState) {
+  const accounts = ['acct_savings', 'acct_index', 'acct_crypto'].reduce((sum, k) => sum + (s.counters[k] ?? 0), 0);
   return {
     money: Math.floor(s.money * INHERIT_MONEY),
+    investments: Math.floor(accounts * INHERIT_MONEY),
     house: s.tags.includes('owns_house'),
     items: s.inventory.map((id) => getItem(id)?.name ?? id),
     car: s.tags.includes('has_car'),
@@ -46,6 +48,11 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   const age = childAge + yearsLater;
   const familyName = parent.name.split(' ').slice(1).join(' ') || parent.name;
   const inherit = inheritanceSummary(parent);
+  const inheritedAccounts = Object.fromEntries(
+    ['acct_savings', 'acct_index', 'acct_crypto']
+      .filter((k) => parent.counters[k])
+      .map((k) => [k, Math.floor(parent.counters[k] * INHERIT_MONEY)]),
+  );
 
   // What carries over.
   const keepTags = new Set<string>([
@@ -93,6 +100,8 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     counters: {
       next_person: parent.counters.next_person ?? 0,
       clothes_day: day,
+      ...inheritedAccounts,
+      ...(inherit.house ? { house_value: parent.counters.house_value ?? 0 } : {}),
       ...Object.fromEntries(Object.entries(parent.counters).filter(([k]) => k.startsWith('bought_'))),
     },
     backgroundId: 'heir',
@@ -104,6 +113,8 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     pendingChoice: null,
     people,
     generation: parent.generation + 1,
+    // The family business carries on.
+    businesses: parent.businesses.map((b) => ({ ...b, daysWorked: 0, lastWorkedDay: 0 })),
     log: [],
     alive: true,
     causeOfDeath: null,
@@ -116,7 +127,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   const lines = [
     `Your traits: ${traits.map((t) => t.name).join(' and ')}.`,
     `${parent.name} died at ${parentAge}.${yearsLater ? ' Relatives raised you until you turned 18.' : ''} You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
-    `You inherit $${inherit.money.toLocaleString()}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
+    `You inherit $${inherit.money.toLocaleString()}${inherit.investments ? ` plus $${inherit.investments.toLocaleString()} in savings and investments` : ''}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];
   return { ...state, log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };
 }

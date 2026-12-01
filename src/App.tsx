@@ -11,6 +11,7 @@ import type { GameState } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { isJailed } from './engine/crime';
 import { setLifestyle } from './engine/economy';
+import { moveMoney, type AccountId } from './engine/money';
 import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { DeathScreen } from './ui/DeathScreen';
@@ -19,8 +20,8 @@ import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 
 // Bumped whenever GameState changes shape; older saves are simply ignored.
-// v8: people, pets, homes, education, generations.
-const SAVE_KEY = 'legacy-save-v8';
+// v9: businesses (and investments in counters).
+const SAVE_KEY = 'legacy-save-v9';
 
 // Browser storage can be unavailable (private mode etc.), so never let it crash the game.
 function loadSave(): GameState | null {
@@ -51,6 +52,7 @@ export default function App() {
   const handleInteract = (personId: number, kind: InteractionKind) =>
     setState((prev) => interact(prev, personId, kind));
   const handleLifestyle = (id: number) => setState((prev) => setLifestyle(prev, id));
+  const handleMove = (account: AccountId, amount: number) => setState((prev) => moveMoney(prev, account, amount));
   const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   const handleHeir = (childId: number) => setState((prev) => continueAsHeir(prev, childId));
@@ -80,6 +82,7 @@ export default function App() {
                 onAction={handleAction}
                 onInteract={handleInteract}
                 onLifestyle={handleLifestyle}
+                onMove={handleMove}
               />
             </>
           )}

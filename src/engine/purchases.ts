@@ -151,6 +151,7 @@ function buyHouse(withMortgage: boolean): ActionDef {
           addBills: bills,
           removeTags: lease.removeTags,
           addTags: HOUSE_TAGS,
+          counters: { house_value: HOUSE_PRICE - (s.counters.house_value ?? 0) },
           needs: { mood: 40 },
         },
         text: `You get the keys to a small house with a crooked fence and a garden. You stand in the empty living room for a long time.${lease.refund ? ` Deposit back: $${lease.refund}.` : ''}`,

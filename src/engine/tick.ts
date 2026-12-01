@@ -5,6 +5,7 @@
 
 import { getAction } from './actions';
 import { isJailed } from './crime';
+import { afterBusinessAction } from './business';
 import { addPerson } from './people';
 import { conditionsPass } from './conditions';
 import { getItem, getStorylet, STORYLETS } from './content';
@@ -197,6 +198,7 @@ export function tick(state: GameState, actionId: string): GameState {
 
   if (s.alive) {
     s = applyEffects(s, outcome.effects);
+    s = afterBusinessAction(s, actionId);
     s = rollStorylet(s, actionId, rng);
     if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
   }

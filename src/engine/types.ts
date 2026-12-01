@@ -52,6 +52,8 @@ export interface GameState {
   traitIds: string[];
   /** Friends, partners, children, exes. */
   people: Person[];
+  /** Businesses you own. */
+  businesses: OwnedBusiness[];
   /** Which generation of the family you're playing (1 = the original). */
   generation: number;
   /** A choice event waiting for your answer. Nothing else can happen until then. */
@@ -77,6 +79,32 @@ export interface Job {
 export interface Lead {
   careerId: string;
   expiresDay: number; // last day you can still apply
+}
+
+export interface OwnedBusiness {
+  id: string;
+  reputation: number; // 0–100
+  boughtDay: number;
+  manager: boolean;
+  /** Days worked there this week (reset on Monday). */
+  daysWorked: number;
+  lastWorkedDay: number;
+}
+
+export interface BusinessDef {
+  id: string;
+  name: string;
+  icon: string;
+  price: number;
+  requiresTags?: string[];
+  requiresSkills?: Record<string, number>;
+  requiresAnySkill?: Record<string, number>;
+  requiresText: string;
+  revenue: number; // per week at reputation 50
+  costs: number; // per week
+  managerCost: number; // per week
+  skill: string;
+  workText: string;
 }
 
 export type PersonRole = 'friend' | 'dating' | 'partner' | 'spouse' | 'child' | 'ex';

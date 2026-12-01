@@ -275,6 +275,23 @@ button { font: inherit; color: inherit; }
 @media (max-width: 420px) { .seg-icon { display: none; } .segmented button { font-size: 12px; } }
 .segmented button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
 
+/* ---------- Money ---------- */
+.money { grid-column: 1 / -1; display: grid; gap: 10px; }
+.money-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 14px; border-radius: 16px; border: 1px solid var(--gold-deep); background: linear-gradient(180deg, rgba(227, 185, 79, 0.1), var(--panel)); }
+.money-big {
+  font-family: var(--serif); font-size: clamp(26px, 8vw, 34px); font-weight: 700; line-height: 1; white-space: nowrap;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 50%, var(--gold-deep)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.money-breakdown { display: grid; gap: 2px; text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.money-breakdown .neg { color: var(--critical); }
+.account { padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); display: grid; gap: 8px; }
+.account-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.account-head strong { color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.account-name { font-weight: 800; }
+.account-hint { font-size: 12px; color: var(--muted); }
+.account-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.account-btns .mini-btn { min-height: 34px; padding: 6px 10px; }
+
 /* ---------- People ---------- */
 .people { grid-column: 1 / -1; display: grid; gap: 10px; }
 .people-note { padding: 0 2px; }
