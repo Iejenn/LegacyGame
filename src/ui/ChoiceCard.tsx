@@ -2,7 +2,7 @@
 // Locked options stay visible with the reason, like everywhere else.
 
 import { getStorylet } from '../engine/content';
-import { choiceBlocker } from '../engine/tick';
+import { choiceBlocker, fillNames } from '../engine/tick';
 import type { GameState } from '../engine/types';
 
 interface Props {
@@ -17,13 +17,13 @@ export function ChoiceCard({ state, onChoose }: Props) {
   return (
     <section className="choice">
       <div className="choice-kicker">What do you do?</div>
-      <p className="choice-text">{storylet.text}</p>
+      <p className="choice-text">{fillNames(state, storylet.text)}</p>
       <div className="choice-options">
         {storylet.choices.map((choice, i) => {
           const blocker = choiceBlocker(state, choice);
           return (
             <button key={i} className="choice-option" disabled={blocker !== null} onClick={() => onChoose(i)}>
-              <span>{choice.label}</span>
+              <span>{fillNames(state, choice.label)}</span>
               {blocker ? (
                 <small>🔒 {blocker}</small>
               ) : (

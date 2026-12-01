@@ -81,7 +81,17 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
       ...(effects.addLeads ?? []),
     ],
   };
-  return effects.addPerson ? addPerson(next, effects.addPerson) : next;
+  let result = next;
+  if (effects.closeness) {
+    const { roles, delta } = effects.closeness;
+    result = {
+      ...result,
+      people: result.people.map((p) =>
+        roles.includes(p.role) ? { ...p, closeness: Math.max(0, Math.min(100, p.closeness + delta)), lastSeenDay: state.day } : p,
+      ),
+    };
+  }
+  return effects.addPerson ? addPerson(result, effects.addPerson) : result;
 }
 
 function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
@@ -99,7 +109,10 @@ function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
 /** Fires at most one storylet per action, so events stay readable.
  *  Storylets with choices pause the game until you answer. */
 function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
-  for (const storylet of STORYLETS) {
+  // Start at a random point so no storylet always gets the first chance.
+  const offset = rng.int(0, STORYLETS.length - 1);
+  for (let k = 0; k < STORYLETS.length; k++) {
+    const storylet = STORYLETS[(offset + k) % STORYLETS.length];
     const seenTag = `seen_${storylet.id}`;
     if (storylet.once && state.tags.includes(seenTag)) continue;
     if (!conditionsPass(state, storylet.when, actionId)) continue;
@@ -107,10 +120,10 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
 
     const marked = storylet.once ? { ...state, tags: [...state.tags, seenTag] } : state;
     if (storylet.choices) {
-      return { ...addLog(marked, storylet.text, 'choice'), pendingChoice: storylet.id };
+      return { ...addLog(marked, fillNames(marked, storylet.text), 'choice'), pendingChoice: storylet.id };
     }
 
-    let s = addLog(marked, storylet.text, 'event');
+    let s = addLog(marked, fillNames(marked, storylet.text), 'event');
     s = applyEffects(s, storylet.effects);
     if (storylet.loseMoneyFraction) {
       s = { ...s, money: Math.floor(s.money * (1 - storylet.loseMoneyFraction)) };
@@ -118,6 +131,17 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     return s;
   }
   return state;
+}
+
+/** Puts real names into event text: {partner}, {child}, {friend}, {pet}. */
+export function fillNames(s: GameState, text: string): string {
+  const pick = (roles: string[]) =>
+    [...s.people].sort((a, b) => b.closeness - a.closeness).find((p) => roles.includes(p.role))?.name;
+  return text
+    .replaceAll('{partner}', pick(['spouse', 'partner', 'dating']) ?? 'your partner')
+    .replaceAll('{child}', pick(['child']) ?? 'your kid')
+    .replaceAll('{friend}', pick(['friend']) ?? 'a friend')
+    .replaceAll('{pet}', s.tags.includes('has_dog') ? 'Biscuit' : s.tags.includes('has_cat') ? 'Smoke' : 'Nugget');
 }
 
 /** Why a choice option is locked, or null if you can pick it. */
@@ -138,7 +162,7 @@ export function resolveChoice(state: GameState, index: number): GameState {
   const outcome = ok || !choice.fail ? choice.success : choice.fail;
 
   let s: GameState = { ...state, pendingChoice: null };
-  s = addLog(s, `→ ${choice.label}. ${outcome.text}`, 'action');
+  s = addLog(s, fillNames(s, `→ ${choice.label}. ${outcome.text}`), 'action');
   s = applyEffects(s, outcome.effects);
   if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
   return { ...s, log: capLog(s.log), rngState: rng.state };

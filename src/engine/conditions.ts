@@ -2,6 +2,9 @@
 // locations will use the same one later, so every system speaks the
 // same "language" of requirements.
 
+import { ageOn } from './age';
+import { personAge } from './people';
+import { currentWorldEvent } from './world';
 import type { Conditions, GameState, NeedKey } from './types';
 
 export function conditionsPass(state: GameState, when: Conditions, actionId?: string): boolean {
@@ -22,5 +25,15 @@ export function conditionsPass(state: GameState, when: Conditions, actionId?: st
   }
   if (when.hasTags && !when.hasTags.every((t) => state.tags.includes(t))) return false;
   if (when.lacksTags && when.lacksTags.some((t) => state.tags.includes(t))) return false;
+  if (when.hasRole && !state.people.some((p) => when.hasRole!.includes(p.role))) return false;
+  if (when.lacksRole && state.people.some((p) => when.lacksRole!.includes(p.role))) return false;
+  if (when.minAge !== undefined && ageOn(state, state.day) < when.minAge) return false;
+  if (when.maxAge !== undefined && ageOn(state, state.day) > when.maxAge) return false;
+  if (when.worldEvent && currentWorldEvent(state)?.id !== when.worldEvent) return false;
+  if (when.childAge) {
+    const [min, max] = when.childAge;
+    const ok = state.people.some((p) => p.role === 'child' && personAge(state, p) >= min && personAge(state, p) <= max);
+    if (!ok) return false;
+  }
   return true;
 }

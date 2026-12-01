@@ -146,6 +146,8 @@ export interface Effects {
   counters?: Record<string, number>;
   /** Adds to job performance (clamped 0–100). */
   performanceDelta?: number;
+  /** Closeness change for everyone with these roles (e.g. your partner). */
+  closeness?: { roles: PersonRole[]; delta: number };
   /** Someone new in your life. */
   addPerson?: { name: string; role: PersonRole; closeness: number; metAt: string; age?: number };
 }
@@ -178,6 +180,16 @@ export interface Conditions {
   needsAbove?: Partial<Needs>;
   hasTags?: string[];
   lacksTags?: string[];
+  /** Someone in your life with one of these roles (partner, child...). */
+  hasRole?: PersonRole[];
+  lacksRole?: PersonRole[];
+  /** Your own age range. */
+  minAge?: number;
+  maxAge?: number;
+  /** Only during this world event. */
+  worldEvent?: string;
+  /** A child in this age range. */
+  childAge?: [number, number];
 }
 
 export interface StoryletDef {
