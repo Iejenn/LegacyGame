@@ -40,7 +40,10 @@ export function StatusBar({ state }: { state: GameState }) {
           return (
             <div key={key} className={`need ${needLevel(value)}`} title={`${label}: ${value}`}>
               <div className="need-row">
-                <span aria-label={label}>{icon}</span>
+                <span className="need-icon" aria-hidden>
+                  {icon}
+                </span>
+                <span className="need-label">{label}</span>
                 <span className="need-value">{value}</span>
               </div>
               <div className="bar">

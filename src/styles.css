@@ -48,7 +48,7 @@ button { font: inherit; color: inherit; }
   top: 0;
   z-index: 5;
   margin: -12px -12px 0;
-  padding: 10px 14px 10px;
+  padding: 10px 10px 10px;
   background: rgba(15, 13, 10, 0.92);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
@@ -78,8 +78,11 @@ button { font: inherit; color: inherit; }
   color: transparent;
 }
 
-.needs { margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.need-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 3px; }
+.needs { margin-top: 8px; display: flex; gap: 6px; }
+.need { flex: 1 1 auto; } /* longer names (Hygiene) get a bit more room than short ones (Food) */
+.need-row { display: flex; align-items: center; gap: 2px; font-size: 10px; margin-bottom: 3px; letter-spacing: -0.2px; }
+.need-icon { font-size: 9px; flex: none; }
+.need-label { flex: 1; color: var(--muted); overflow: hidden; text-overflow: clip; white-space: nowrap; }
 .need-value { font-variant-numeric: tabular-nums; font-weight: 800; }
 .bar { height: 4px; background: #26221a; border-radius: 99px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width 0.4s ease; }
@@ -99,15 +102,15 @@ button { font: inherit; color: inherit; }
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: 4px 18px;
-  max-height: 34vh;
+  padding: 2px 14px;
+  max-height: 30vh;
   overflow-y: auto;
 }
-.story { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.story { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .story:last-child { border-bottom: 0; }
-.story-time { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
-.story-text { margin: 0; font-family: var(--serif); font-size: 18px; line-height: 1.45; color: #d9d0bd; }
-.story.latest .story-text { font-size: 21px; color: var(--ink); }
+.story-time { font-size: 11px; color: var(--gold); font-weight: 700; margin-bottom: 2px; }
+.story-text { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.4; color: #d9d0bd; }
+.story.latest .story-text { font-size: 17px; color: var(--ink); }
 .story:not(.latest) { opacity: 0.75; }
 .story-event .story-text { color: var(--gold-hi); }
 .story-warning .story-time, .story-warning .story-text { color: var(--low); }
