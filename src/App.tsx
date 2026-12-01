@@ -10,6 +10,7 @@ import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { isJailed } from './engine/crime';
+import { setLifestyle } from './engine/economy';
 import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { DeathScreen } from './ui/DeathScreen';
@@ -49,6 +50,7 @@ export default function App() {
   const handleAction = (actionId: string) => setState((prev) => tick(prev, actionId));
   const handleInteract = (personId: number, kind: InteractionKind) =>
     setState((prev) => interact(prev, personId, kind));
+  const handleLifestyle = (id: number) => setState((prev) => setLifestyle(prev, id));
   const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   const handleHeir = (childId: number) => setState((prev) => continueAsHeir(prev, childId));
@@ -72,7 +74,13 @@ export default function App() {
           {state.alive && !state.pendingChoice && (
             <>
               <SkipBar onSkip={handleSkip} />
-              <ActionPanel category={shownCategory} state={state} onAction={handleAction} onInteract={handleInteract} />
+              <ActionPanel
+                category={shownCategory}
+                state={state}
+                onAction={handleAction}
+                onInteract={handleInteract}
+                onLifestyle={handleLifestyle}
+              />
             </>
           )}
         </div>

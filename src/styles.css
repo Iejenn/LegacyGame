@@ -261,6 +261,19 @@ button { font: inherit; color: inherit; }
 .trait-name { font-weight: 800; }
 .trait-desc { color: var(--muted); font-size: 13px; }
 
+/* ---------- Lifestyle switch ---------- */
+.lifestyle { grid-column: 1 / -1; display: grid; gap: 5px; }
+.lifestyle-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 800; color: var(--gold); }
+.lifestyle-head small { font-weight: 400; color: var(--muted); text-align: right; }
+.segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; gap: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.segmented button {
+  min-height: 34px; min-width: 0; padding: 0 4px; border: 0; border-radius: 999px; background: transparent; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap;
+}
+.segmented button.on { color: #1a1408; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); }
+@media (max-width: 420px) { .seg-icon { display: none; } .segmented button { font-size: 12px; } }
+.segmented button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
+
 /* ---------- People ---------- */
 .people { grid-column: 1 / -1; display: grid; gap: 10px; }
 .people-note { padding: 0 2px; }

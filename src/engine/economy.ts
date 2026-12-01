@@ -53,9 +53,9 @@ export const payFor = (base: number, day: number) => Math.round(base * wageIndex
 // Shares apply to what's left after essentials (rent, weekly costs, food),
 // so a low wage is never eaten by lifestyle.
 export const LIFESTYLES = [
-  { id: 0, name: 'Frugal', share: 0.15, moodPerDay: -1, icon: '🪙', hint: 'Save almost everything · mood −1 a day' },
-  { id: 1, name: 'Normal', share: 0.5, moodPerDay: 0, icon: '🙂', hint: 'Half of what is left after essentials goes to living' },
-  { id: 2, name: 'Comfortable', share: 0.75, moodPerDay: 2, icon: '🥂', hint: 'Enjoy it · mood +2 a day' },
+  { id: 0, name: 'Frugal', share: 0.15, moodPerDay: -1, icon: '🪙', hint: 'Save nearly all · mood −1/day' },
+  { id: 1, name: 'Normal', share: 0.5, moodPerDay: 0, icon: '🙂', hint: 'Half your spare pay goes to living' },
+  { id: 2, name: 'Comfortable', share: 0.75, moodPerDay: 2, icon: '🥂', hint: 'Enjoy it · mood +2/day' },
 ];
 
 /** Current lifestyle (default Normal). counters.lifestyle stores id + 1. */
@@ -193,24 +193,17 @@ export function processEconomyAtMidnight(s: GameState): GameState {
 
 // ---------- Actions ----------
 
-const lifestyleActions: ActionDef[] = LIFESTYLES.map((l) => ({
-  id: `lifestyle_${l.id}`,
-  category: 'home' as const,
-  icon: l.icon,
-  label: `Lifestyle: ${l.name}`,
-  hint: l.hint,
-  hidden: (s: GameState) => lifestyleOf(s).id === l.id,
-  unavailableReason: () => null,
-  resolve: (s: GameState) => ({
-    hours: 0,
-    mode: 'awake' as const,
-    effects: { counters: { lifestyle: l.id + 1 - (s.counters.lifestyle ?? 2) } },
-    text: `You switch to a ${l.name.toLowerCase()} lifestyle: ${Math.round(l.share * 100)}% of each paycheck goes to living.`,
-  }),
-}));
+/** Switch lifestyle. Free and instant, so it's a setting, not an action. */
+export function setLifestyle(s: GameState, id: number): GameState {
+  const l = LIFESTYLES[id];
+  if (!l || !s.alive || lifestyleOf(s).id === id) return s;
+  return log(
+    { ...s, counters: { ...s.counters, lifestyle: id + 1 } },
+    `You switch to a ${l.name.toLowerCase()} lifestyle.`,
+  );
+}
 
 export const ECONOMY_ACTIONS: ActionDef[] = [
-  ...lifestyleActions,
   {
     id: 'buy_clothes',
     category: 'shop',
