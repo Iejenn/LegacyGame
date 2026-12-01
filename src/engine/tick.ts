@@ -183,17 +183,25 @@ function capLog(log: LogEntry[]): LogEntry[] {
 }
 
 export function tick(state: GameState, actionId: string): GameState {
-  if (!state.alive) return state;
+  return tickDetailed(state, actionId).state;
+}
+
+/** Like tick(), but also reports how much money the action itself made or
+ *  cost (separate from bills, paydays and events that happened meanwhile).
+ *  Used by skip summaries so players can see where their money went. */
+export function tickDetailed(state: GameState, actionId: string): { state: GameState; actionMoney: number } {
+  const unchanged = { state, actionMoney: 0 };
+  if (!state.alive) return unchanged;
   // A choice event is waiting: nothing else happens until you answer it.
-  if (state.pendingChoice) return state;
+  if (state.pendingChoice) return unchanged;
 
   const action = getAction(actionId);
-  if (!action) return state;
+  if (!action) return unchanged;
   // Re-check here, not only in the UI: the engine is the source of truth.
   // Hidden actions (no lead, not enrolled, no pet...) can't be done either.
-  if (action.hidden?.(state) || action.unavailableReason(state) !== null) return state;
+  if (action.hidden?.(state) || action.unavailableReason(state) !== null) return unchanged;
   // In jail, the only thing you can do is serve your time.
-  if (isJailed(state) && actionId !== 'serve_time') return state;
+  if (isJailed(state) && actionId !== 'serve_time') return unchanged;
 
   const rng = new Rng(state.rngState);
   const before = state.needs;
@@ -203,9 +211,12 @@ export function tick(state: GameState, actionId: string): GameState {
   if (outcome.before) s = applyEffects(s, outcome.before);
   s = passHours(s, outcome.hours, outcome.mode);
 
+  let actionMoney = 0;
   if (s.alive) {
+    const moneyBefore = s.money;
     s = applyEffects(s, outcome.effects);
     s = afterBusinessAction(s, actionId);
+    actionMoney = s.money - moneyBefore;
     s = rollStorylet(s, actionId, rng);
     if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
   }
@@ -219,5 +230,5 @@ export function tick(state: GameState, actionId: string): GameState {
     }
   }
 
-  return { ...s, log: capLog(s.log), rngState: rng.state };
+  return { state: { ...s, log: capLog(s.log), rngState: rng.state }, actionMoney };
 }
