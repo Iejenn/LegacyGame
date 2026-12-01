@@ -83,3 +83,18 @@ describe('crime paths', () => {
     expect(s.skills.tech).toBe(15);
   });
 });
+
+describe('events in jail', () => {
+  it('no street or life events happen while you are inside; only jail events', async () => {
+    const { STORYLETS } = await import('./content');
+    const { conditionsPass } = await import('./conditions');
+    const jailed = base({ day: 10, hour: 16, counters: { jail_until: 100 }, money: 1000, tags: ['has_phone'] });
+    for (const st of STORYLETS) {
+      const ok = conditionsPass(jailed, st.when, 'serve_time');
+      if (ok) expect(st.when.inJail, st.id).toBe(true);
+    }
+    // And jail events never happen outside.
+    const free = base({ hour: 16 });
+    for (const st of STORYLETS.filter((x) => x.when.inJail)) expect(conditionsPass(free, st.when, 'serve_time')).toBe(false);
+  });
+});

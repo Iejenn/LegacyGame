@@ -2926,5 +2926,216 @@
         "mood": 6
       }
     }
+  },
+  {
+    "id": "jail_cellmate",
+    "text": "Your new cellmate is an old forger called Vic. He talks a lot, but some of it is useful.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "inJail": true,
+      "afterAction": [
+        "serve_time"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Listen and learn",
+        "success": {
+          "text": "Vic teaches you how cards get cloned and how people get caught. Mostly how they get caught.",
+          "effects": {
+            "addSkillXp": {
+              "tech": 60,
+              "stealth": 40
+            },
+            "needs": {
+              "mood": 4
+            },
+            "addPerson": {
+              "name": "Vic",
+              "role": "friend",
+              "closeness": 30,
+              "metAt": "county jail"
+            }
+          }
+        }
+      },
+      {
+        "label": "Keep to yourself",
+        "success": {
+          "text": "You nod at the right moments and stare at the ceiling.",
+          "effects": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "jail_library",
+    "text": "The prison library has a shelf of old textbooks and a waiting list for the one computer.",
+    "chance": 0.08,
+    "cooldownDays": 20,
+    "when": {
+      "inJail": true,
+      "afterAction": [
+        "serve_time"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Study every afternoon",
+        "success": {
+          "text": "Days blur into chapters. You learn more than you expected.",
+          "effects": {
+            "addSkillXp": {
+              "tech": 50,
+              "discipline": 40,
+              "writing": 20
+            },
+            "needs": {
+              "mood": 3
+            }
+          }
+        }
+      },
+      {
+        "label": "Sleep instead",
+        "success": {
+          "text": "Sleep is the one thing in here nobody can take.",
+          "effects": {
+            "needs": {
+              "energy": 10
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "jail_fight",
+    "text": "In the yard, someone shoves you hard. Everyone is watching to see what you do.",
+    "chance": 0.05,
+    "cooldownDays": 30,
+    "when": {
+      "inJail": true,
+      "afterAction": [
+        "serve_time"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Shove back",
+        "chance": 0.5,
+        "success": {
+          "text": "He backs off. Nobody tries that again.",
+          "effects": {
+            "addTags": [
+              "street_respect"
+            ],
+            "needs": {
+              "mood": 5
+            }
+          }
+        },
+        "fail": {
+          "text": "He has friends. You spend a week in the infirmary.",
+          "effects": {
+            "needs": {
+              "health": -25,
+              "mood": -10
+            }
+          }
+        }
+      },
+      {
+        "label": "Walk away",
+        "success": {
+          "text": "You lose face, but keep your teeth.",
+          "effects": {
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "jail_visit",
+    "text": "Visiting day. {friend} came. You talk through the glass for twenty minutes.",
+    "chance": 0.06,
+    "cooldownDays": 30,
+    "when": {
+      "inJail": true,
+      "afterAction": [
+        "serve_time"
+      ],
+      "hasRole": [
+        "friend",
+        "dating",
+        "partner",
+        "spouse",
+        "child"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 15
+      },
+      "closeness": {
+        "roles": [
+          "friend",
+          "dating",
+          "partner",
+          "spouse",
+          "child"
+        ],
+        "delta": 5
+      }
+    }
+  },
+  {
+    "id": "jail_letter",
+    "text": "Mail call. Nothing for you again.",
+    "chance": 0.05,
+    "cooldownDays": 30,
+    "when": {
+      "inJail": true,
+      "afterAction": [
+        "serve_time"
+      ],
+      "lacksRole": [
+        "friend",
+        "dating",
+        "partner",
+        "spouse",
+        "child"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -5
+      }
+    }
+  },
+  {
+    "id": "jail_kitchen",
+    "text": "You get assigned to the prison kitchen: $1 a day, and you learn to cook for two hundred.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "inJail": true,
+      "afterAction": [
+        "serve_time"
+      ]
+    },
+    "effects": {
+      "money": 30,
+      "addSkillXp": {
+        "cooking": 80
+      }
+    }
   }
 ]

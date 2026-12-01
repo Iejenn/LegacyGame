@@ -220,6 +220,8 @@ export interface Conditions {
   worldEvent?: string;
   /** A child in this age range. */
   childAge?: [number, number];
+  /** Jail-only event. Everything else never happens while you're inside. */
+  inJail?: boolean;
 }
 
 export interface StoryletDef {
