@@ -160,6 +160,8 @@ After v0.2 the engine should barely change — most work becomes content.
 - **Ageing, death, Legacy.** (Built 2026-12-01.) Health ceiling drops from 45. Old-age death ~2%/yr at 70, ~6% at 80, ~18% at 90. With children you continue as an heir: 70% of the money, the house, the car and belongings, 20% of the skills, new traits; siblings and the other parent stay as friends; young heirs take over at 18.
 - **Routine (autopilot) rules** learned from simulation: work before breakfast, eat before the shift, never start a sleep that runs past the next shift, always allowed to go to bed at night. A settled worker auto-played to 60 misses zero shifts.
 
+- **Cost of living.** (Built 2026-12-01, after a simulated warehouse worker retired with $1.5M.) Progressive income tax on wages (10/22/32%); cash work, gigs and crime untaxed. Weekly costs by home (room $25, apartment $80, house $120) plus phone plan ($20) and car upkeep ($30). Rent +3%/year, wages +2%/year. Lifestyle setting (Frugal 15% / Normal 50% / Comfortable 75% of pay *above essentials*, trading savings for mood). Medical bills more likely with age and poor health; insurance ($35/week) covers 90%; unpaid bills become medical debt. Things wear out (phone 3y, laptop 4y, bike 5y…), clothes wear out after ~8 months and hurt interviews and office work. Result at 65: stuck at entry level ≈ $40k in day-1 money; manager in a room ≈ $430k; manager with apartment, phone and car ≈ $260k.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

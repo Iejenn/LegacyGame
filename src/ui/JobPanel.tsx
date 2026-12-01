@@ -3,6 +3,7 @@
 
 import { currentLevel, promotionBlockers, skillLevel } from '../engine/careers';
 import { getCareer } from '../engine/content';
+import { payFor } from '../engine/economy';
 import type { GameState } from '../engine/types';
 
 export function JobPanel({ state }: { state: GameState }) {
@@ -24,7 +25,7 @@ export function JobPanel({ state }: { state: GameState }) {
           </div>
         </div>
         <div className="job-pay">
-          ${level.payPerShift}
+          ${payFor(level.payPerShift, state.day)}
           <span>/shift</span>
         </div>
       </div>
@@ -46,7 +47,7 @@ export function JobPanel({ state }: { state: GameState }) {
 
       {next ? (
         <div className="job-line">
-          Next: <strong>{next.title}</strong> (${next.payPerShift}/shift) —{' '}
+          Next: <strong>{next.title}</strong> (${payFor(next.payPerShift, state.day)}/shift) —{' '}
           {blockers && blockers.length > 0
             ? `needs ${blockers.join(', ')}`
             : 'you qualify. Promotions are decided at the Friday review when a spot opens.'}

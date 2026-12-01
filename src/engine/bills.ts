@@ -12,25 +12,35 @@ export function processBills(state: GameState): GameState {
   let s = state;
   const kept = [];
 
-  for (const bill of s.bills) {
+  for (let bill of s.bills) {
     if (s.day < bill.nextDueDay) {
       kept.push(bill);
       continue;
     }
 
-    if (s.money >= bill.amount) {
-      s = { ...s, money: s.money - bill.amount };
-      const left = bill.remainingPayments !== undefined ? bill.remainingPayments - 1 : undefined;
+    // Landlords raise the rent every year.
+    let current = bill;
+    if (bill.annualIncrease && bill.nextIncreaseDay !== undefined && s.day >= bill.nextIncreaseDay) {
+      const amount = Math.round(bill.amount * (1 + bill.annualIncrease));
+      current = { ...bill, amount, nextIncreaseDay: bill.nextIncreaseDay + 365 };
+      s = log(s, `${bill.label} goes up to $${amount}. "Market rates," says the landlord.`, 'event');
+    }
+
+    if (s.money >= current.amount) {
+      const paidBill = current;
+      s = { ...s, money: s.money - paidBill.amount };
+      const left = paidBill.remainingPayments !== undefined ? paidBill.remainingPayments - 1 : undefined;
       if (left === 0) {
-        s = log(s, `${bill.label}: final payment made. It's paid off!`, 'event');
+        s = log(s, `${paidBill.label}: final payment made. It's paid off!`, 'event');
         continue;
       }
       // Routine payments are 'action' lines: visible when playing by hand,
       // filtered out of skip summaries so the story isn't all receipts.
-      s = log(s, `${bill.label}: $${bill.amount} paid.${left !== undefined ? ` ${left} to go.` : ''}`, 'action');
-      kept.push({ ...bill, nextDueDay: bill.nextDueDay + bill.everyDays, missed: 0, remainingPayments: left });
+      s = log(s, `${paidBill.label}: $${paidBill.amount} paid.${left !== undefined ? ` ${left} to go.` : ''}`, 'action');
+      kept.push({ ...paidBill, nextDueDay: paidBill.nextDueDay + paidBill.everyDays, missed: 0, remainingPayments: left });
       continue;
     }
+    bill = current;
 
     const missed = bill.missed + 1;
     if (missed > bill.graceDays && bill.keepOnDefault) {

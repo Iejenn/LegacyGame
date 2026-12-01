@@ -111,6 +111,9 @@ export interface Bill {
   /** Tags taken away when you default (e.g. rent → lose the room). */
   onDefaultRemoveTags: string[];
   onDefaultText: string;
+  /** Rent goes up over time: rate per year (0.03 = 3%). */
+  annualIncrease?: number;
+  nextIncreaseDay?: number;
   /** Loans: number of payments left; the bill disappears when it hits 0. */
   remainingPayments?: number;
   /** Debt doesn't vanish when you can't pay: it stays, with a late fee,
@@ -160,6 +163,8 @@ export interface ItemDef {
   description: string;
   /** Which tab it's bought from. Defaults to the shop. */
   category?: 'shop' | 'work';
+  /** Breaks or wears out after about this long (years). */
+  lifespanYears?: number;
   grants: string[]; // tags added while owned
 }
 

@@ -6,6 +6,7 @@ import { processAgingAtMidnight, processBirthdayAtMidnight } from './age';
 import { processBills } from './bills';
 import { processJobAtMidnight } from './careers';
 import { processCrimeAtMidnight } from './crime';
+import { processEconomyAtMidnight } from './economy';
 import { processPeopleAtMidnight } from './people';
 import { processPetsAtMidnight } from './pets';
 import { processTalentsAtMidnight } from './talents';
@@ -74,6 +75,7 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
     if (newDay) {
       s = processJobAtMidnight(s);
       s = processBills(s);
+      s = processEconomyAtMidnight(s);
       s = processCrimeAtMidnight(s);
       s = processTalentsAtMidnight(s);
       s = processBirthdayAtMidnight(s);

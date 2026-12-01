@@ -66,7 +66,7 @@ export function newGame(seed: number = Date.now()): GameState {
     job: null,
     leads: [],
     lastJobSearch: {},
-    counters: {},
+    counters: { clothes_day: 1 },
     backgroundId: background.id,
     startAge,
     birthdayDoy,

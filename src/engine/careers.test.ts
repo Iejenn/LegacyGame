@@ -20,6 +20,7 @@ const job = (over: Partial<Job> = {}): Job => ({
 
 const employed = (over: Partial<GameState> = {}): GameState => ({
   ...newGame(1),
+  money: 25,
   tags: ['has_address', 'job_warehouse'],
   job: job(),
   ...over,
@@ -80,7 +81,7 @@ describe('careers', () => {
     expect(s.job!.unpaidWages).toBe(70);
     s = passHours(s, 24 - s.hour, 'awake'); // to Saturday 00:00
     expect(s.job!.unpaidWages).toBe(0);
-    expect(s.money).toBe(25 + 70);
+    expect(s.money).toBe(25 + 70 - 7); // $7 tax; nothing above essentials, so no lifestyle spend
   });
 
   it('weekend has no shifts', () => {

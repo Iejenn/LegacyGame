@@ -1,0 +1,67 @@
+// Cost of living: tax, weekly costs, rent rises, medical bills, wear and tear.
+
+import { describe, expect, it } from 'vitest';
+import { processBills } from './bills';
+import { incomeTax, processEconomyAtMidnight, weeklyLivingCosts } from './economy';
+import { newGame } from './newGame';
+import { tick } from './tick';
+import type { GameState } from './types';
+
+const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], ...over });
+
+describe('economy', () => {
+  it('income tax is progressive', () => {
+    expect(incomeTax(100)).toBe(10);
+    expect(incomeTax(350)).toBe(20 + 33);
+    expect(incomeTax(1150)).toBe(20 + 132 + 112);
+  });
+
+  it('living costs depend on how you live', () => {
+    const total = (s: GameState) => weeklyLivingCosts(s).reduce((a, c) => a + c.amount, 0);
+    expect(total(base())).toBe(0);
+    expect(total(base({ tags: ['has_address'] }))).toBe(25);
+    expect(total(base({ tags: ['has_address', 'owns_house', 'has_phone', 'has_car'] }))).toBe(180);
+  });
+
+  it('living costs are charged on Mondays', () => {
+    const s = processEconomyAtMidnight(base({ day: 8, money: 100, tags: ['has_address'] }));
+    expect(s.money).toBe(75);
+  });
+
+  it('rent goes up after a year', () => {
+    let s = tick(base({ hour: 10, money: 400, needs: { ...newGame(1).needs, hygiene: 80 } }), 'rent_room');
+    const bill = s.bills[0];
+    s = processBills({ ...s, day: bill.nextIncreaseDay!, money: 1000, bills: [{ ...bill, nextDueDay: bill.nextIncreaseDay! }] });
+    expect(s.bills[0].amount).toBe(155);
+  });
+
+  it('things wear out', () => {
+    let s = tick(base({ hour: 10, money: 100 }), 'buy_phone');
+    expect(s.tags).toContain('has_phone');
+    s = processEconomyAtMidnight({ ...s, day: s.day + 3 * 365 + 1 });
+    expect(s.tags).not.toContain('has_phone');
+    expect(s.inventory).not.toContain('phone');
+  });
+
+  it('clothes wear out and new ones fix it', () => {
+    let s = processEconomyAtMidnight(base({ day: 300 }));
+    expect(s.tags).toContain('worn_clothes');
+    s = tick({ ...s, hour: 10, money: 100 }, 'buy_clothes');
+    expect(s.tags).not.toContain('worn_clothes');
+  });
+
+  it('getting sick happens, and insurance makes it cheaper', () => {
+    let uninsured = 0;
+    let insured = 0;
+    let events = 0;
+    for (let day = 2; day < 4000; day++) {
+      const a = processEconomyAtMidnight(base({ day, money: 10000, startAge: 50 }));
+      const b = processEconomyAtMidnight(base({ day, money: 10000, startAge: 50, tags: ['has_health_insurance'] }));
+      if (a.money < 10000) events++;
+      uninsured += 10000 - a.money;
+      insured += 10000 - b.money;
+    }
+    expect(events).toBeGreaterThan(5);
+    expect(insured).toBeLessThan(uninsured / 5);
+  });
+});

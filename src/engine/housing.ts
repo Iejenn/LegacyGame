@@ -36,6 +36,8 @@ function rentBill(state: GameState): Bill {
     graceDays: 2,
     onDefaultRemoveTags: ROOM_TAGS,
     onDefaultText: "You couldn't pay the rent. The landlord changed the locks and kept your deposit.",
+    annualIncrease: 0.03,
+    nextIncreaseDay: state.day + 365,
   };
 }
 

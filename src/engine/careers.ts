@@ -13,6 +13,7 @@
 
 import { isFriday, isSaturday, isWorkday } from './calendar';
 import { CAREERS, getCareer } from './content';
+import { incomeTax, lifestyleOf, lifestyleSpend, payFor } from './economy';
 import type { Rng } from './rng';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { CareerDef, Effects, GameState, Job, Lead, LogEntry } from './types';
@@ -112,9 +113,16 @@ export function processJobAtMidnight(state: GameState): GameState {
 
   // Wages for the week land on Friday night.
   if (isSaturday(s.day) && s.job && s.job.unpaidWages > 0) {
-    const pay = s.job.unpaidWages;
-    s = { ...s, money: s.money + pay, job: { ...s.job, unpaidWages: 0 } };
-    s = log(s, `Payday: $${pay} from ${getCareer(s.job!.careerId)!.employer}.`, 'event');
+    const gross = s.job.unpaidWages;
+    const tax = incomeTax(gross);
+    const life = lifestyleSpend(s, gross - tax);
+    const kept = gross - tax - life;
+    s = { ...s, money: s.money + kept, job: { ...s.job, unpaidWages: 0 } };
+    s = log(
+      s,
+      `Payday from ${getCareer(s.job!.careerId)!.employer}: $${gross} − $${tax} tax${life ? ` − $${life} ${lifestyleOf(s).name.toLowerCase()} living` : ''} = $${kept} saved.`,
+      'event',
+    );
   }
   return s;
 }
@@ -255,6 +263,7 @@ function applyActions(): ActionDef[] {
       resolve: (state: GameState, rng: Rng): ActionOutcome => {
         let chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
         if (state.tags.includes('trait_smooth_talker')) chance += 0.2;
+        if (state.tags.includes('worn_clothes')) chance -= 0.15;
         if (!rng.chance(chance)) {
           return {
             hours: 2,
@@ -319,6 +328,7 @@ const workShift: ActionDef = {
     if (state.needs.mood < 25) delta -= 2;
     if (state.needs.food < 25) delta -= 2;
     if (career.physical && state.tags.includes('trait_strong_back')) delta += 1;
+    if (state.tags.includes('worn_clothes') && !career.physical) delta -= 1;
     // Getting from 50 to 70 is easy; staying at 90 takes near-perfect days.
     if (delta > 0) delta = Math.round(delta * ((110 - job.performance) / 60));
     let performance = Math.max(0, Math.min(100, job.performance + delta));
@@ -333,7 +343,7 @@ const workShift: ActionDef = {
     const before: Effects = { jobChange: { lastShiftDay: state.day, missedShifts: 0 } };
 
     if (performance < FIRE_BELOW_PERFORMANCE) {
-      const finalPay = job.unpaidWages + level.payPerShift;
+      const finalPay = job.unpaidWages + payFor(level.payPerShift, state.day);
       return {
         before,
         hours: career.shift.hours,
@@ -343,7 +353,8 @@ const workShift: ActionDef = {
       };
     }
 
-    const change: NonNullable<Effects['jobChange']> = { performance, addWages: level.payPerShift };
+    const pay = payFor(level.payPerShift, state.day);
+    const change: NonNullable<Effects['jobChange']> = { performance, addWages: pay };
 
     // Friday review: the only moment a promotion can happen.
     if (isFriday(state.day)) {
@@ -354,7 +365,7 @@ const workShift: ActionDef = {
       if (next && blockers && blockers.length === 0 && rng.chance(next.openingChance ?? 0)) {
         performance = Math.max(50, performance - 10); // new role, prove yourself again
         Object.assign(change, { level: job.level + 1, startedLevelDay: state.day + 1, performance });
-        notes.push(`🎉 Promotion! You're the new ${next.title.toLowerCase()}: $${next.payPerShift}/shift.`);
+        notes.push(`🎉 Promotion! You're the new ${next.title.toLowerCase()}: $${payFor(next.payPerShift, state.day)}/shift.`);
       }
     }
 
@@ -364,7 +375,7 @@ const workShift: ActionDef = {
       mode: 'working',
       effects: { jobChange: change, addSkillXp: skillXp },
       text: [
-        `You work your shift as ${level.title.toLowerCase()}. $${level.payPerShift} added to this week's pay.`,
+        `You work your shift as ${level.title.toLowerCase()}. $${pay} added to this week's pay.`,
         ...notes,
       ].join(' '),
     };

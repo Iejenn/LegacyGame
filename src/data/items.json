@@ -7,7 +7,8 @@
     "description": "Sleeping rough hurts your health and mood less.",
     "grants": [
       "has_sleeping_bag"
-    ]
+    ],
+    "lifespanYears": 3
   },
   {
     "id": "backpack_lock",
@@ -39,7 +40,8 @@
     "grants": [
       "has_vehicle",
       "has_bike"
-    ]
+    ],
+    "lifespanYears": 5
   },
   {
     "id": "phone",
@@ -49,7 +51,8 @@
     "description": "Browse job sites (3 offers a day). Dispatchers need one.",
     "grants": [
       "has_phone"
-    ]
+    ],
+    "lifespanYears": 3
   },
   {
     "id": "food_handler_cert",
@@ -92,7 +95,8 @@
     "description": "Study faster at the library. Some people use them for worse things.",
     "grants": [
       "has_laptop"
-    ]
+    ],
+    "lifespanYears": 4
   },
   {
     "id": "notebook",
@@ -112,7 +116,8 @@
     "description": "Add an upturned bucket and you're a street drummer.",
     "grants": [
       "has_drumsticks"
-    ]
+    ],
+    "lifespanYears": 1
   },
   {
     "id": "paints",
@@ -122,7 +127,8 @@
     "description": "Brushes, paints and a few cheap canvases.",
     "grants": [
       "has_paints"
-    ]
+    ],
+    "lifespanYears": 1
   },
   {
     "id": "guitar",
@@ -132,7 +138,8 @@
     "description": "Slightly warped neck, still sounds sweet.",
     "grants": [
       "has_guitar"
-    ]
+    ],
+    "lifespanYears": 10
   },
   {
     "id": "camera",
@@ -142,7 +149,8 @@
     "description": "A real camera. Weekend event work pays.",
     "grants": [
       "has_camera"
-    ]
+    ],
+    "lifespanYears": 6
   },
   {
     "id": "drum_kit",
@@ -152,6 +160,15 @@
     "description": "Needed for band work. Practising on it needs a room; the neighbours will hate you.",
     "grants": [
       "has_drum_kit"
-    ]
+    ],
+    "lifespanYears": 12
+  },
+  {
+    "id": "clothes",
+    "name": "New set of clothes",
+    "icon": "👕",
+    "price": 60,
+    "description": "Fresh clothes. Worn-out clothes hurt interviews and work.",
+    "grants": []
   }
 ]

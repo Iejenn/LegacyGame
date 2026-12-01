@@ -31,8 +31,10 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
   let tags = [...state.tags];
   let inventory = [...state.inventory];
 
+  const boughtDays: Record<string, number> = {};
   for (const id of effects.addItems ?? []) {
     inventory.push(id);
+    boughtDays[`bought_${id}`] = state.day; // for wear and tear
     for (const tag of getItem(id)?.grants ?? []) if (!tags.includes(tag)) tags.push(tag);
   }
   for (const id of effects.removeItems ?? []) {
@@ -55,7 +57,7 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     skills[skill] = (skills[skill] ?? 0) + Math.round(xp * learnRate);
   }
 
-  const counters = { ...state.counters };
+  const counters = { ...state.counters, ...boughtDays };
   for (const [key, delta] of Object.entries(effects.counters ?? {})) {
     counters[key] = Math.max(0, (counters[key] ?? 0) + delta);
     if (key.startsWith('fame_')) counters[key] = Math.min(100, counters[key]);

@@ -89,7 +89,12 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     job: null,
     leads: [],
     lastJobSearch: {},
-    counters: { next_person: parent.counters.next_person ?? 0 },
+    // Inherited things keep their age, so they still wear out on time.
+    counters: {
+      next_person: parent.counters.next_person ?? 0,
+      clothes_day: day,
+      ...Object.fromEntries(Object.entries(parent.counters).filter(([k]) => k.startsWith('bought_'))),
+    },
     backgroundId: 'heir',
     traitIds: traits.map((t) => t.id),
     startAge: age,

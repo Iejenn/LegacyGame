@@ -13,6 +13,7 @@ import { getAction } from './actions';
 import { isWorkday } from './calendar';
 import { getCareer } from './content';
 import { isJailed } from './crime';
+import { weeklyLivingCosts } from './economy';
 import { MOTEL_PRICE } from './housing';
 import { NEED_WARNINGS, tick } from './tick';
 import type { GameState, LogEntry } from './types';
@@ -29,7 +30,8 @@ const can = (s: GameState, id: string) => {
 
 /** Money to keep aside for bills due in the next week. */
 function billsReserve(s: GameState): number {
-  return s.bills.filter((b) => b.nextDueDay <= s.day + 7).reduce((sum, b) => sum + b.amount, 0);
+  const bills = s.bills.filter((b) => b.nextDueDay <= s.day + 7).reduce((sum, b) => sum + b.amount, 0);
+  return bills + weeklyLivingCosts(s).reduce((sum, c) => sum + c.amount, 0);
 }
 
 /** Best place to sleep right now. Never spends rent money on a motel. */
@@ -91,6 +93,7 @@ export function routineAction(s: GameState): string {
   // Get to the shelter early, before the beds run out.
   if (shelterTime && can(s, 'sleep_shelter') && n.energy <= 85) return 'sleep_shelter';
   if (n.hygiene < 50 && can(s, 'wash')) return 'wash';
+  if (s.tags.includes('worn_clothes') && s.money >= 60 + billsReserve(s) && can(s, 'buy_clothes')) return 'buy_clothes';
   if (!s.job && can(s, 'day_labour')) return 'day_labour';
   // About to have a shift? Wait for it instead of wandering off.
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';

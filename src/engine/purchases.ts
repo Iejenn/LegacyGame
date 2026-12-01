@@ -64,6 +64,8 @@ const rentApartment: ActionDef = {
       graceDays: 5,
       onDefaultRemoveTags: APT_TAGS,
       onDefaultText: 'Eviction notice. Two weeks later a sheriff stands by while you carry your things to the curb.',
+      annualIncrease: 0.03,
+      nextIncreaseDay: s.day + 365,
     };
     return {
       hours: 3,
@@ -113,6 +115,8 @@ function buyHouse(withMortgage: boolean): ActionDef {
           id: 'property_tax',
           label: 'Property tax',
           amount: 250,
+          annualIncrease: 0.02,
+          nextIncreaseDay: s.day + 365,
           everyDays: 30,
           nextDueDay: s.day + 30,
           missed: 0,

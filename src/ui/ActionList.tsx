@@ -4,6 +4,7 @@
 
 import { ACTIONS, type ActionCategory } from '../engine/actions';
 import { shortDate } from '../engine/calendar';
+import { lifestyleOf, weeklyLivingCosts } from '../engine/economy';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
@@ -78,6 +79,14 @@ export function ActionPanel({ category, state, onAction, onInteract }: PanelProp
       {category === 'talent' && <TalentPanel state={state} />}
       {category === 'study' && <StudyPanel state={state} />}
       {category === 'people' && <PeoplePanel state={state} onInteract={onInteract} />}
+      {category === 'home' && (
+        <div className="owned">
+          <span className="chip bill">Lifestyle: {lifestyleOf(state).name}</span>
+          <span className="chip bill">
+            Weekly costs: ${weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0)}
+          </span>
+        </div>
+      )}
       {category === 'home' && state.bills.length > 0 && (
         <div className="owned">
           {state.bills.map((bill) => (

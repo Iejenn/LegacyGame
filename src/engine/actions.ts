@@ -8,6 +8,7 @@ import { ITEMS } from './content';
 import { CAREER_ACTIONS } from './careers';
 import { CRIME_ACTIONS } from './crime';
 import { EDUCATION_ACTIONS } from './education';
+import { ECONOMY_ACTIONS } from './economy';
 import { FOOD_ACTIONS } from './food';
 import { MEET_ACTIONS } from './people';
 import { PET_ACTIONS } from './pets';
@@ -216,7 +217,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...ECONOMY_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);
