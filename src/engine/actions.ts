@@ -21,7 +21,7 @@ export interface ActionOutcome {
 }
 
 /** Which menu tab an action lives under. */
-export type ActionCategory = 'street' | 'home' | 'work' | 'care' | 'shop';
+export type ActionCategory = 'street' | 'home' | 'work' | 'care' | 'shop' | 'me';
 
 export interface ActionDef {
   id: string;
@@ -132,13 +132,15 @@ const BASE_ACTIONS: ActionDef[] = [
     resolve: (state) => {
       // The sleeping bag tag softens the damage: items work through tags.
       const hasBag = state.tags.includes('has_sleeping_bag');
+      // Bad lungs trait: cold nights outside hit you harder.
+      const lungs = state.tags.includes('trait_bad_lungs') ? -4 : 0;
       return {
         hours: 8,
         mode: 'sleeping',
         effects: {
           needs: hasBag
-            ? { health: -2, mood: -3, hygiene: -5 }
-            : { health: -6, mood: -8, hygiene: -10 },
+            ? { health: -2 + lungs, mood: -3, hygiene: -5 }
+            : { health: -6 + lungs, mood: -8, hygiene: -10 },
         },
         text: hasBag
           ? 'You curl up in your sleeping bag in a doorway.'

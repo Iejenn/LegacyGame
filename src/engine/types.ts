@@ -18,7 +18,7 @@ export interface LogEntry {
   day: number;
   hour: number;
   text: string;
-  kind: 'action' | 'event' | 'warning' | 'death';
+  kind: 'action' | 'event' | 'choice' | 'warning' | 'death';
 }
 
 export interface GameState {
@@ -40,6 +40,13 @@ export interface GameState {
   leads: Lead[];
   /** Search method id → last day used (board/newspaper/phone once a day). */
   lastJobSearch: Record<string, number>;
+  /** Small named counters, e.g. nights left on your cousin's couch. */
+  counters: Record<string, number>;
+  /** Who you were before the streets, and what you're like (rolled at start). */
+  backgroundId: string;
+  traitIds: string[];
+  /** A choice event waiting for your answer. Nothing else can happen until then. */
+  pendingChoice: string | null; // storylet id
   log: LogEntry[];
   alive: boolean;
   causeOfDeath: string | null;
@@ -100,6 +107,10 @@ export interface Effects {
   removeLeads?: string[]; // career ids
   /** Records that a job search method was used today. */
   markJobSearch?: string;
+  /** Adds to named counters (negative to use up). */
+  counters?: Record<string, number>;
+  /** Adds to job performance (clamped 0–100). */
+  performanceDelta?: number;
 }
 
 /** How hours spent on an action affect needs (per hour, before effects). */
@@ -138,6 +149,54 @@ export interface StoryletDef {
   effects: Effects;
   /** Optional: effect where money is lost as a fraction of current cash. */
   loseMoneyFraction?: number;
+  /** If set, the game pauses and you pick one. */
+  choices?: ChoiceDef[];
+  /** Fire at most once per life. */
+  once?: boolean;
+}
+
+export interface ChoiceOutcome {
+  text: string;
+  effects: Effects;
+}
+
+export interface ChoiceDef {
+  label: string;
+  /** Option is shown but locked when these don't pass. */
+  requires?: Conditions;
+  requiresText?: string;
+  /** Risky options: `success` happens with this chance, otherwise `fail`. */
+  chance?: number;
+  success: ChoiceOutcome;
+  fail?: ChoiceOutcome;
+}
+
+/** Rolled at the start of every life. */
+export interface StartEffects {
+  money?: number;
+  needs?: Partial<Needs>;
+  items?: string[];
+  tags?: string[];
+  skills?: Record<string, number>;
+  counters?: Record<string, number>;
+}
+
+export interface BackgroundDef {
+  id: string;
+  name: string;
+  intro: string; // replaces the first intro line
+  start: StartEffects;
+}
+
+export interface TraitDef {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  /** Traits work through tags (trait_<id>) that systems check, plus start effects. */
+  start?: StartEffects;
+  /** Can't be rolled together with these. */
+  excludes?: string[];
 }
 
 export interface CareerLevel {
@@ -164,5 +223,7 @@ export interface CareerDef {
   skillsFromLevel?: { level: number; skills: Record<string, number> };
   /** Tag you hold while employed here, so storylets can target the job. */
   jobTag: string;
+  /** Physical work: the Strong back trait helps here. */
+  physical?: boolean;
   levels: CareerLevel[];
 }

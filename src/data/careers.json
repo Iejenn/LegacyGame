@@ -98,7 +98,8 @@
         ],
         "openingChance": 0.012
       }
-    ]
+    ],
+    "physical": true
   },
   {
     "id": "diner",
@@ -265,7 +266,8 @@
         },
         "openingChance": 0.025
       }
-    ]
+    ],
+    "physical": true
   },
   {
     "id": "retail",

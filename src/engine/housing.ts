@@ -38,6 +38,31 @@ function rentBill(state: GameState): Bill {
 
 export const HOUSING_ACTIONS: ActionDef[] = [
   {
+    // From the Cousin in town trait or a friend's offer: a few free nights.
+    id: 'sleep_couch',
+    category: 'home',
+    icon: '🛋️',
+    label: "Sleep on a friend's couch",
+    hint: 'Free · safe · a few nights only',
+    hidden: (s) => !(s.counters.couch_nights > 0),
+    unavailableReason: (s) => {
+      if (!(s.counters.couch_nights > 0)) return 'Nobody is offering you a couch.';
+      return tooAwakeToSleep(s);
+    },
+    resolve: (state) => {
+      const left = state.counters.couch_nights - 1;
+      return {
+        hours: 8,
+        mode: 'sleeping',
+        effects: { counters: { couch_nights: -1 }, needs: { hygiene: 25, health: 3, mood: 4 } },
+        text:
+          left === 0
+            ? 'Your last night on the couch. In the morning you fold the blanket and say thank you.'
+            : `You sleep on the couch. ${left} ${left === 1 ? 'night' : 'nights'} left before you've overstayed.`,
+      };
+    },
+  },
+  {
     id: 'sleep_shelter',
     category: 'home',
     icon: '🏚️',
@@ -61,7 +86,8 @@ export const HOUSING_ACTIONS: ActionDef[] = [
       return {
         hours: 8,
         mode: 'sleeping',
-        effects: { needs: { hygiene: 15, mood: -2, food: 10 } },
+        // Bad lungs trait: crowded shelters spread every cough.
+        effects: { needs: { hygiene: 15, mood: -2, food: 10, health: state.tags.includes('trait_bad_lungs') ? -3 : 0 } },
         text: 'You get a cot, a bowl of soup and a lukewarm shower. Someone snores all night.',
       };
     },

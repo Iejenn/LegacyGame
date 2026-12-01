@@ -1,10 +1,12 @@
 // Loads the JSON content once and gives it proper types.
 // Adding a new item or storylet = editing JSON, no engine changes.
 
+import backgroundsJson from '../data/backgrounds.json';
 import careersJson from '../data/careers.json';
 import itemsJson from '../data/items.json';
 import storyletsJson from '../data/storylets.json';
-import type { CareerDef, ItemDef, StoryletDef } from './types';
+import traitsJson from '../data/traits.json';
+import type { BackgroundDef, CareerDef, ItemDef, StoryletDef, TraitDef } from './types';
 
 export const ITEMS: ItemDef[] = itemsJson as unknown as ItemDef[];
 export const STORYLETS: StoryletDef[] = storyletsJson as unknown as StoryletDef[];
@@ -18,3 +20,10 @@ export function getCareer(id: string): CareerDef | undefined {
 export function getItem(id: string): ItemDef | undefined {
   return ITEMS.find((item) => item.id === id);
 }
+
+export const BACKGROUNDS: BackgroundDef[] = backgroundsJson as unknown as BackgroundDef[];
+export const TRAITS: TraitDef[] = traitsJson as unknown as TraitDef[];
+
+export const getStorylet = (id: string) => STORYLETS.find((s) => s.id === id);
+export const getBackground = (id: string) => BACKGROUNDS.find((b) => b.id === id);
+export const getTrait = (id: string) => TRAITS.find((t) => t.id === id);

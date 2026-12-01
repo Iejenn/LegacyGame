@@ -5,10 +5,10 @@
 
 import { getAction } from './actions';
 import { conditionsPass } from './conditions';
-import { getItem, STORYLETS } from './content';
+import { getItem, getStorylet, STORYLETS } from './content';
 import { addNeeds, killPlayer, passHours } from './needs';
 import { Rng } from './rng';
-import type { Effects, GameState, LogEntry, NeedKey } from './types';
+import type { ChoiceDef, Effects, GameState, LogEntry, NeedKey } from './types';
 
 const LOW_NEED_WARNING = 20;
 
@@ -46,9 +46,16 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     ...(effects.addBills ?? []),
   ];
 
+  // Quick learner trait: every bit of skill xp counts 25% more.
+  const learnRate = state.tags.includes('trait_quick_learner') ? 1.25 : 1;
   const skills = { ...state.skills };
   for (const [skill, xp] of Object.entries(effects.addSkillXp ?? {})) {
-    skills[skill] = (skills[skill] ?? 0) + xp;
+    skills[skill] = (skills[skill] ?? 0) + Math.round(xp * learnRate);
+  }
+
+  const counters = { ...state.counters };
+  for (const [key, delta] of Object.entries(effects.counters ?? {})) {
+    counters[key] = Math.max(0, (counters[key] ?? 0) + delta);
   }
 
   return {
@@ -59,6 +66,7 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     inventory,
     bills,
     skills,
+    counters,
     job: applyJobEffects(state, effects),
     lastJobSearch: effects.markJobSearch
       ? { ...state.lastJobSearch, [effects.markJobSearch]: state.day }
@@ -76,16 +84,27 @@ function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
     const { addWages, ...fields } = effects.jobChange;
     job = { ...job, ...fields, unpaidWages: job.unpaidWages + (addWages ?? 0) };
   }
+  if (job && effects.performanceDelta) {
+    job = { ...job, performance: Math.max(0, Math.min(100, job.performance + effects.performanceDelta)) };
+  }
   return job;
 }
 
-/** Fires at most one storylet per action, so events stay readable. */
+/** Fires at most one storylet per action, so events stay readable.
+ *  Storylets with choices pause the game until you answer. */
 function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
   for (const storylet of STORYLETS) {
+    const seenTag = `seen_${storylet.id}`;
+    if (storylet.once && state.tags.includes(seenTag)) continue;
     if (!conditionsPass(state, storylet.when, actionId)) continue;
     if (!rng.chance(storylet.chance)) continue;
 
-    let s = addLog(state, storylet.text, 'event');
+    const marked = storylet.once ? { ...state, tags: [...state.tags, seenTag] } : state;
+    if (storylet.choices) {
+      return { ...addLog(marked, storylet.text, 'choice'), pendingChoice: storylet.id };
+    }
+
+    let s = addLog(marked, storylet.text, 'event');
     s = applyEffects(s, storylet.effects);
     if (storylet.loseMoneyFraction) {
       s = { ...s, money: Math.floor(s.money * (1 - storylet.loseMoneyFraction)) };
@@ -95,8 +114,34 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
   return state;
 }
 
+/** Why a choice option is locked, or null if you can pick it. */
+export function choiceBlocker(state: GameState, choice: ChoiceDef): string | null {
+  if (choice.requires && !conditionsPass(state, choice.requires)) return choice.requiresText ?? 'Not possible right now.';
+  return null;
+}
+
+/** Answers the pending choice event. Risky options roll for success. */
+export function resolveChoice(state: GameState, index: number): GameState {
+  if (!state.alive || !state.pendingChoice) return state;
+  const storylet = getStorylet(state.pendingChoice);
+  const choice = storylet?.choices?.[index];
+  if (!choice || choiceBlocker(state, choice) !== null) return state;
+
+  const rng = new Rng(state.rngState);
+  const ok = choice.chance === undefined || rng.chance(choice.chance);
+  const outcome = ok || !choice.fail ? choice.success : choice.fail;
+
+  let s: GameState = { ...state, pendingChoice: null };
+  s = addLog(s, `→ ${choice.label}. ${outcome.text}`, 'action');
+  s = applyEffects(s, outcome.effects);
+  if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
+  return { ...s, rngState: rng.state };
+}
+
 export function tick(state: GameState, actionId: string): GameState {
   if (!state.alive) return state;
+  // A choice event is waiting: nothing else happens until you answer it.
+  if (state.pendingChoice) return state;
 
   const action = getAction(actionId);
   if (!action) return state;

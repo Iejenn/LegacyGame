@@ -182,6 +182,42 @@ button { font: inherit; color: inherit; }
 .job-line { color: var(--muted); line-height: 1.4; }
 .job-line strong { color: var(--ink); }
 
+/* ---------- Choice event ---------- */
+.choice {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--gold);
+  background: radial-gradient(120% 100% at 50% 0%, rgba(227, 185, 79, 0.16), var(--panel) 70%);
+  box-shadow: 0 0 30px rgba(227, 185, 79, 0.12);
+  animation: rise 0.35s ease-out;
+}
+.choice-kicker { color: var(--gold); font-size: 12px; font-weight: 800; }
+.choice-text { font-family: var(--serif); font-size: 19px; line-height: 1.4; margin: 6px 0 14px; }
+.choice-options { display: grid; gap: 8px; }
+.choice-option {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  min-height: 48px; padding: 12px 14px;
+  text-align: left; font-weight: 700;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+  cursor: pointer;
+}
+.choice-option:hover:not(:disabled) { border-color: var(--gold); }
+.choice-option:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.choice-option small { font-weight: 400; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.choice-option:disabled { opacity: 0.5; cursor: not-allowed; }
+.story-choice .story-text { color: var(--gold-hi); font-style: italic; }
+
+/* ---------- Profile ---------- */
+.profile { grid-column: 1 / -1; display: grid; gap: 10px; }
+.profile-block { padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.profile-label { color: var(--gold); font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+.profile-title { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.profile-text { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.trait { display: flex; gap: 10px; align-items: center; padding: 6px 0; }
+.trait-icon { font-size: 22px; }
+.trait-name { font-weight: 800; }
+.trait-desc { color: var(--muted); font-size: 13px; }
+
 /* ---------- Death ---------- */
 .death {
   text-align: center;

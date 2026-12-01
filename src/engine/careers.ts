@@ -242,7 +242,8 @@ function applyActions(): ActionDef[] {
         return blocker ? `Can't apply yet: ${blocker}.` : null;
       },
       resolve: (state: GameState, rng: Rng): ActionOutcome => {
-        const chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
+        let chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
+        if (state.tags.includes('trait_smooth_talker')) chance += 0.2;
         if (!rng.chance(chance)) {
           return {
             hours: 2,
@@ -306,6 +307,7 @@ const workShift: ActionDef = {
     if (state.needs.hygiene < 30) delta -= 3;
     if (state.needs.mood < 25) delta -= 2;
     if (state.needs.food < 25) delta -= 2;
+    if (career.physical && state.tags.includes('trait_strong_back')) delta += 1;
     // Getting from 50 to 70 is easy; staying at 90 takes near-perfect days.
     if (delta > 0) delta = Math.round(delta * ((110 - job.performance) / 60));
     let performance = Math.max(0, Math.min(100, job.performance + delta));

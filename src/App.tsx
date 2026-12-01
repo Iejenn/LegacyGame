@@ -3,15 +3,16 @@
 
 import { useEffect, useState } from 'react';
 import { newGame } from './engine/newGame';
-import { tick } from './engine/tick';
+import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
 import { ActionList } from './ui/ActionList';
+import { ChoiceCard } from './ui/ChoiceCard';
 import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 
 // Bumped whenever GameState changes shape; older saves are simply ignored.
-// v5: job leads and job search.
-const SAVE_KEY = 'legacy-save-v5';
+// v6: traits, backgrounds, choice events.
+const SAVE_KEY = 'legacy-save-v6';
 
 // Browser storage can be unavailable (private mode etc.), so never let it crash the game.
 function loadSave(): GameState | null {
@@ -36,6 +37,7 @@ export default function App() {
   }, [state]);
 
   const handleAction = (actionId: string) => setState((prev) => tick(prev, actionId));
+  const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   const startNewLife = () => setState(newGame());
 
   return (
@@ -58,7 +60,8 @@ export default function App() {
 
       <LifeLog entries={state.log} />
 
-      {state.alive && <ActionList state={state} onAction={handleAction} />}
+      {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
+      {state.alive && !state.pendingChoice && <ActionList state={state} onAction={handleAction} />}
     </main>
   );
 }

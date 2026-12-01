@@ -9,7 +9,8 @@
       ],
       "minMoney": 5,
       "lacksTags": [
-        "has_lock"
+        "has_lock",
+        "trait_light_sleeper"
       ]
     },
     "effects": {
@@ -29,7 +30,8 @@
       ],
       "minMoney": 5,
       "lacksTags": [
-        "has_lock"
+        "has_lock",
+        "trait_light_sleeper"
       ]
     },
     "effects": {
@@ -340,5 +342,432 @@
         "mood": 6
       }
     }
+  },
+  {
+    "id": "clumsy_fall",
+    "text": "You trip over a curb and land hard on your wrist.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "trait_clumsy"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -8,
+        "mood": -4
+      }
+    }
+  },
+  {
+    "id": "choice_dennis_goods",
+    "text": "Dennis pulls you aside behind the loading bay. A box of phones 'fell off a truck'. $25 each, no questions.",
+    "chance": 0.06,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_warehouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Buy one ($25)",
+        "requires": {
+          "minMoney": 25,
+          "lacksTags": [
+            "has_phone"
+          ]
+        },
+        "requiresText": "Needs $25 and no phone yet",
+        "chance": 0.85,
+        "success": {
+          "text": "You slip the phone into your bag. It works perfectly.",
+          "effects": {
+            "money": -25,
+            "addItems": [
+              "phone"
+            ],
+            "addTags": [
+              "bought_stolen_goods"
+            ]
+          }
+        },
+        "fail": {
+          "text": "Security checks bags at the gate. You're written up and the phone is gone.",
+          "effects": {
+            "money": -25,
+            "performanceDelta": -25,
+            "needs": {
+              "mood": -15
+            },
+            "addTags": [
+              "bought_stolen_goods"
+            ]
+          }
+        }
+      },
+      {
+        "label": "No thanks",
+        "success": {
+          "text": "Dennis shrugs. \"Your loss.\"",
+          "effects": {}
+        }
+      },
+      {
+        "label": "Report him to the manager",
+        "success": {
+          "text": "The manager nods slowly. Dennis is gone on Monday. Some coworkers stop talking to you.",
+          "effects": {
+            "performanceDelta": 10,
+            "needs": {
+              "mood": -8
+            },
+            "addTags": [
+              "snitch"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_easy_money",
+    "text": "A man in a clean tracksuit crouches next to you. \"You look like you need money. Drop this bag at an address across town. $80, cash, today.\"",
+    "chance": 0.08,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg"
+      ],
+      "needsBelow": {
+        "mood": 45
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take the job",
+        "chance": 0.75,
+        "success": {
+          "text": "Nobody stops you. A woman opens the door, takes the bag, and hands you an envelope. $80. \"He'll be in touch.\"",
+          "effects": {
+            "money": 80,
+            "addTags": [
+              "knows_dealer"
+            ],
+            "needs": {
+              "mood": 5
+            }
+          }
+        },
+        "fail": {
+          "text": "Two guys jump you in an alley and take the bag. When you tell the man, he just stares. \"Then you owe me.\"",
+          "effects": {
+            "needs": {
+              "health": -15,
+              "mood": -20
+            },
+            "addTags": [
+              "knows_dealer",
+              "owes_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Say no",
+        "success": {
+          "text": "He shrugs and walks off. \"Offer stands.\"",
+          "effects": {
+            "needs": {
+              "mood": -2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_collapsed_man",
+    "text": "An old man collapses on the pavement in front of you. People step around him. His wallet is half out of his pocket.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg",
+        "search_board",
+        "search_newspaper"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Call for help and stay with him",
+        "success": {
+          "text": "The paramedics say you probably saved his life. His daughter hugs you and presses $40 into your hand.",
+          "effects": {
+            "money": 40,
+            "needs": {
+              "mood": 20
+            },
+            "addTags": [
+              "good_samaritan"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Take the wallet",
+        "chance": 0.8,
+        "success": {
+          "text": "$55 and a bus pass. You walk away fast and don't look back.",
+          "effects": {
+            "money": 55,
+            "needs": {
+              "mood": -12
+            },
+            "addTags": [
+              "thief"
+            ]
+          }
+        },
+        "fail": {
+          "text": "A shop owner saw everything and drags you back. You get away, but the whole street knows your face now.",
+          "effects": {
+            "needs": {
+              "mood": -15
+            },
+            "addTags": [
+              "thief",
+              "known_thief"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Walk away",
+        "success": {
+          "text": "You keep walking. It stays with you all day.",
+          "effects": {
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_found_wallet",
+    "text": "You find a wallet on a bench. $60 inside, and an ID with an address four blocks away.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg",
+        "wash"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Keep the cash",
+        "success": {
+          "text": "You pocket the money and drop the wallet in a mailbox.",
+          "effects": {
+            "money": 60,
+            "needs": {
+              "mood": -3
+            }
+          }
+        }
+      },
+      {
+        "label": "Return it",
+        "chance": 0.6,
+        "success": {
+          "text": "A young woman opens the door, nearly crying. She insists you take $25 and writes down her number. \"If you ever need anything.\"",
+          "effects": {
+            "money": 25,
+            "needs": {
+              "mood": 15
+            },
+            "addTags": [
+              "good_samaritan",
+              "contact_lena"
+            ]
+          }
+        },
+        "fail": {
+          "text": "The man at the door snatches it, counts the cash, and slams the door.",
+          "effects": {
+            "needs": {
+              "mood": -5
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_old_friend",
+    "text": "Someone stops in front of you. \"...Is that you?\" It's Jamie, from high school. They look at your cardboard sign.",
+    "chance": 0.05,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "beg"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Ask for money",
+        "success": {
+          "text": "Jamie gives you $40 and can't quite look at you.",
+          "effects": {
+            "money": 40,
+            "needs": {
+              "mood": -10
+            }
+          }
+        }
+      },
+      {
+        "label": "Ask if you can crash at their place",
+        "chance": 0.5,
+        "success": {
+          "text": "\"Just a few nights, okay?\" Jamie gives you a key. Four nights on a real couch.",
+          "effects": {
+            "counters": {
+              "couch_nights": 4
+            },
+            "needs": {
+              "mood": 10
+            },
+            "addTags": [
+              "friend_jamie"
+            ]
+          }
+        },
+        "fail": {
+          "text": "\"My landlord would kill me. I'm sorry.\" Jamie leaves $10 and hurries off.",
+          "effects": {
+            "money": 10,
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      },
+      {
+        "label": "Pretend you don't know them",
+        "success": {
+          "text": "\"Sorry, wrong person.\" Jamie walks on. Your face burns.",
+          "effects": {
+            "needs": {
+              "mood": -8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_shelter_fight",
+    "text": "Two men start fighting over a cot. One pulls a kid off the next bed to use as a shield.",
+    "chance": 0.07,
+    "when": {
+      "afterAction": [
+        "sleep_shelter"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Step in",
+        "chance": 0.55,
+        "success": {
+          "text": "You shove them apart and get the kid out. Later, a few regulars nod at you. Respect.",
+          "effects": {
+            "needs": {
+              "mood": 10
+            },
+            "addTags": [
+              "street_respect"
+            ]
+          }
+        },
+        "fail": {
+          "text": "A fist catches you square in the face. You wake up with a split lip and a headache.",
+          "effects": {
+            "needs": {
+              "health": -15,
+              "mood": -8
+            }
+          }
+        }
+      },
+      {
+        "label": "Stay out of it",
+        "success": {
+          "text": "The staff break it up eventually. You pull the blanket over your head.",
+          "effects": {
+            "needs": {
+              "mood": -4
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_rosa_double",
+    "text": "Rosa looks exhausted. \"Maria called in sick. Can you stay for a double? I'll pay cash.\"",
+    "chance": 0.12,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_diner"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stay ($55 cash)",
+        "requires": {
+          "needsAbove": {
+            "energy": 30
+          }
+        },
+        "requiresText": "Needs energy 30+",
+        "success": {
+          "text": "You scrub pans until 4 a.m. Rosa hands you the money with a tired smile.",
+          "effects": {
+            "money": 55,
+            "needs": {
+              "energy": -35,
+              "food": -10
+            },
+            "performanceDelta": 5
+          }
+        }
+      },
+      {
+        "label": "Sorry, I can't",
+        "success": {
+          "text": "\"It's okay, honey.\" She doesn't sound okay.",
+          "effects": {
+            "performanceDelta": -2
+          }
+        }
+      }
+    ]
   }
 ]

@@ -1,0 +1,103 @@
+[
+  {
+    "id": "strong_back",
+    "name": "Strong back",
+    "icon": "💪",
+    "description": "Physical jobs go better.",
+    "excludes": [
+      "frail"
+    ]
+  },
+  {
+    "id": "smooth_talker",
+    "name": "Smooth talker",
+    "icon": "🗣️",
+    "description": "Much better at job interviews."
+  },
+  {
+    "id": "quick_learner",
+    "name": "Quick learner",
+    "icon": "🧠",
+    "description": "Skills grow 25% faster."
+  },
+  {
+    "id": "light_sleeper",
+    "name": "Light sleeper",
+    "icon": "👂",
+    "description": "Nobody robs you in your sleep."
+  },
+  {
+    "id": "optimist",
+    "name": "Optimist",
+    "icon": "🌤️",
+    "description": "Starts in better spirits.",
+    "start": {
+      "needs": {
+        "mood": 25
+      }
+    },
+    "excludes": [
+      "gloomy"
+    ]
+  },
+  {
+    "id": "gloomy",
+    "name": "Gloomy",
+    "icon": "🌧️",
+    "description": "Starts in worse spirits.",
+    "start": {
+      "needs": {
+        "mood": -15
+      }
+    },
+    "excludes": [
+      "optimist"
+    ]
+  },
+  {
+    "id": "bad_lungs",
+    "name": "Bad lungs",
+    "icon": "🫁",
+    "description": "Sleeping outside or in shelters hurts your health more."
+  },
+  {
+    "id": "frail",
+    "name": "Frail",
+    "icon": "🦴",
+    "description": "Starts with lower health.",
+    "start": {
+      "needs": {
+        "health": -25
+      }
+    },
+    "excludes": [
+      "strong_back"
+    ]
+  },
+  {
+    "id": "cousin_in_town",
+    "name": "Cousin in town",
+    "icon": "🛋️",
+    "description": "Three free nights on a couch.",
+    "start": {
+      "counters": {
+        "couch_nights": 3
+      }
+    }
+  },
+  {
+    "id": "hidden_stash",
+    "name": "Hidden stash",
+    "icon": "💵",
+    "description": "$75 sewn into your jacket lining.",
+    "start": {
+      "money": 75
+    }
+  },
+  {
+    "id": "clumsy",
+    "name": "Clumsy",
+    "icon": "🤕",
+    "description": "Accidents happen to you more often."
+  }
+]

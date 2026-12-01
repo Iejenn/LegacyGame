@@ -138,6 +138,14 @@ After v0.2 the engine should barely change — most work becomes content.
 - **Finding work: leads, not open applications.** (Decided 2026-12-01.) You can only apply where you have a lead. Supermarket notice board = 1 offer (free), newspaper = 2 ($2), job sites on a phone = 3. Each method once a day; leads last 3 days; one interview per lead.
 - **Careers are lifetime ladders, top not guaranteed.** Promotion = time at level + performance + skills + outside requirements (certificates, license, degree) + a weekly opening chance that shrinks higher up. Current careers: warehouse (7 levels), diner (6), courier (5, needs a bike), retail (6), security (5, needs a license).
 
+- **Random starts.** (Decided 2026-12-01.) Same intro, but every life rolls 1 background (laid off, ex-cook, former courier, dropout, gym rat, retail veteran) and 2 traits (strong back, smooth talker, quick learner, light sleeper, optimist/gloomy, bad lungs, frail, cousin in town, hidden stash, clumsy). Backgrounds give head starts toward specific careers; traits work through `trait_*` tags that systems check.
+- **Choice events.** (Decided 2026-12-01.) Storylets can have 2–3 options; the game pauses until you answer. Options can be locked (shown with reason) or risky (success/fail roll). Choices hand out tags (`knows_dealer`, `thief`, `snitch`, `good_samaritan`, `friend_jamie`) that later open or close paths. These are also the natural pause points for the day/week/month skip.
+- **Crime: several ladders, each with its own character.** (Planned, after the skip system.) Same ladder engine as legal careers, but risk/heat instead of fixed pay, and getting caught → fines, a record, jail. Planned paths:
+  - *Petty crime* — pickpocketing → shoplifting rings → burglary. Low skill to start, high catch rate.
+  - *Drug trade* — runner → street dealer → supplier. Entry via the `knows_dealer` contact. Big money, violence and debt risk.
+  - *Cybercrime* — scams → card fraud → hacking crew. Needs a phone/laptop and skill; low violence, long sentences when caught.
+  - A criminal record closes some legal careers (security, retail management) — paths genuinely diverge.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?
