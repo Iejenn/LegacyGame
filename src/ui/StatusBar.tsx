@@ -20,7 +20,7 @@ function needLevel(value: number): 'ok' | 'low' | 'critical' {
 
 // Compact on purpose: one line for identity + cash, one line for all needs,
 // so the screen stays free for the story and actions (and future stats).
-export function StatusBar({ state }: { state: GameState }) {
+export function StatusBar({ state, onMenu }: { state: GameState; onMenu: () => void }) {
   const world = currentWorldEvent(state);
   // Publish the header's real height as --hud-h, so the side menu can lock
   // exactly underneath it on every phone (fonts and widths vary).
@@ -38,9 +38,10 @@ export function StatusBar({ state }: { state: GameState }) {
   return (
     <header className="hud" ref={ref}>
       <div className="hud-top">
-        <div className="avatar" aria-hidden>
+        {/* Tapping your avatar goes back to the start screen (saves first). */}
+        <button className="avatar avatar-btn" onClick={onMenu} aria-label="Back to the start screen" title="Menu">
           {state.name.charAt(0)}
-        </div>
+        </button>
         <div className="who">
           <div className="name">{state.name}</div>
           <div className="sub">

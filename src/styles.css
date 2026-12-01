@@ -354,3 +354,34 @@ button { font: inherit; color: inherit; }
   .story.latest { animation: none; }
   .bar-fill { transition: none; }
 }
+
+/* ---------- Start screen ---------- */
+.start { max-width: 640px; margin: 0 auto; padding: 32px 14px 40px; display: grid; gap: 16px; }
+.start-title { text-align: center; padding: 18px 0 6px; }
+.start-title h1 {
+  margin: 0; font-family: var(--serif); font-size: clamp(48px, 16vw, 76px); line-height: 1; letter-spacing: 0.04em;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-deep)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.start-title p { margin: 10px 0 0; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); }
+.lives { display: grid; gap: 12px; }
+.life { padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--panel-2), var(--panel)); display: grid; gap: 10px; }
+.life-dead { border-style: dashed; }
+.life-head { display: flex; align-items: center; gap: 10px; }
+.life-who { flex: 1; }
+.life-name { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1.1; }
+.life-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.life-worth { text-align: right; display: grid; }
+.life-worth span { font-size: 11px; color: var(--muted); }
+.life-worth strong { font-family: var(--serif); font-size: 20px; color: var(--gold); white-space: nowrap; }
+.life-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.life-facts span { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink); }
+.life-note { margin: 0; font-family: var(--serif); color: var(--muted); }
+.life-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.life-go { flex: 1; width: auto; font-size: 18px; padding: 12px; }
+.life-confirm { flex: 1; font-size: 13px; color: var(--low); font-weight: 700; }
+.mini-btn.danger { border-color: var(--critical); color: var(--critical); }
+.start-new { font-size: 22px; }
+.start-full { text-align: center; color: var(--muted); font-size: 14px; }
+.avatar-btn { border: 0; cursor: pointer; padding: 0; }
+.avatar-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.menu-btn { grid-column: 1 / -1; justify-self: start; }

@@ -18,35 +18,46 @@ import { DeathScreen } from './ui/DeathScreen';
 import { SkipBar } from './ui/SkipBar';
 import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
-
-// Bumped whenever GameState changes shape; older saves are simply ignored.
-// v9: businesses (and investments in counters).
-const SAVE_KEY = 'legacy-save-v9';
-
-// Browser storage can be unavailable (private mode etc.), so never let it crash the game.
-function loadSave(): GameState | null {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    return raw ? (JSON.parse(raw) as GameState) : null;
-  } catch {
-    return null;
-  }
-}
+import { StartScreen } from './ui/StartScreen';
+import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
 
 export default function App() {
-  const [state, setState] = useState<GameState>(() => loadSave() ?? newGame());
+  const [slots, setSlots] = useState<Slots>(() => loadSlots());
+  // Which save slot is being played; null = on the start screen.
+  const [slot, setSlot] = useState<number | null>(null);
   const [category, setCategory] = useState<ActionCategory>('street');
+
+  // The life being played lives in its slot.
+  const state = slot === null ? null : slots[slot];
+  const setState = (update: (prev: GameState) => GameState) =>
+    setSlots((prev) => {
+      if (slot === null || !prev[slot]) return prev;
+      const next = [...prev];
+      next[slot] = update(prev[slot]!);
+      return next;
+    });
+
+  // Autosave whenever the current life changes.
+  useEffect(() => {
+    if (slot !== null && state) saveSlot(slot, state);
+  }, [slot, state]);
+
+  const openSlot = (i: number) => {
+    setCategory('street');
+    setSlot(i);
+  };
+  const newLifeIn = (i: number) => {
+    setSlots(saveSlot(i, newGame()));
+    openSlot(i);
+  };
+  const removeSlot = (i: number) => setSlots(deleteSlot(i));
+
+  if (slot === null || !state) {
+    return <StartScreen slots={slots} onContinue={openSlot} onNew={newLifeIn} onDelete={removeSlot} />;
+  }
+
   // In jail the only actions live in the Crime tab, so show that.
   const shownCategory = isJailed(state) ? 'crime' : category;
-
-  // Autosave after every change.
-  useEffect(() => {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch {
-      /* ignore */
-    }
-  }, [state]);
 
   const handleAction = (actionId: string) => setState((prev) => tick(prev, actionId));
   const handleInteract = (personId: number, kind: InteractionKind) =>
@@ -56,13 +67,14 @@ export default function App() {
   const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   const handleHeir = (childId: number) => setState((prev) => continueAsHeir(prev, childId));
-  const startNewLife = () => setState(newGame());
+  const startNewLife = () => setState(() => newGame());
+  const backToMenu = () => setSlot(null);
 
   // Layout: header across the top; menu column on the left; story, then
   // the selected tab's content on the right.
   return (
     <main className="game">
-      <StatusBar state={state} />
+      <StatusBar state={state} onMenu={backToMenu} />
 
       <div className="layout">
         <CategoryRail active={shownCategory} onSelect={setCategory} state={state} />
@@ -70,7 +82,9 @@ export default function App() {
         <div className="main-col">
           <LifeLog entries={state.log} />
 
-          {!state.alive && <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} />}
+          {!state.alive && (
+            <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} onMenu={backToMenu} />
+          )}
 
           {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
           {state.alive && !state.pendingChoice && (
@@ -83,6 +97,7 @@ export default function App() {
                 onInteract={handleInteract}
                 onLifestyle={handleLifestyle}
                 onMove={handleMove}
+                onMenu={backToMenu}
               />
             </>
           )}

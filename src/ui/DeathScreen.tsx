@@ -9,9 +9,10 @@ interface Props {
   state: GameState;
   onHeir: (childId: number) => void;
   onNewLife: () => void;
+  onMenu: () => void;
 }
 
-export function DeathScreen({ state, onHeir, onNewLife }: Props) {
+export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
   const children = heirs(state);
   const inherit = inheritanceSummary(state);
 
@@ -44,7 +45,10 @@ export function DeathScreen({ state, onHeir, onNewLife }: Props) {
             ))}
           </div>
           <button className="link-btn" onClick={onNewLife}>
-            Or start a brand-new life
+            Or start a brand-new life here
+          </button>
+          <button className="link-btn" onClick={onMenu}>
+            Back to the start screen
           </button>
         </>
       ) : (
@@ -52,6 +56,9 @@ export function DeathScreen({ state, onHeir, onNewLife }: Props) {
           <p className="death-legacy">No children. The family line ends here.</p>
           <button className="primary" onClick={onNewLife}>
             Start a new life →
+          </button>
+          <button className="link-btn" onClick={onMenu}>
+            Back to the start screen
           </button>
         </>
       )}

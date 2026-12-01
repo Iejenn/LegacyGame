@@ -77,9 +77,10 @@ interface PanelProps {
   onInteract: (personId: number, kind: InteractionKind) => void;
   onLifestyle: (id: number) => void;
   onMove: (account: AccountId, amount: number) => void;
+  onMenu: () => void;
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove, onMenu }: PanelProps) {
   const actions = sortForTab(
     category,
     ACTIONS.filter((a) => a.category === category && !a.hidden?.(state)),
@@ -88,6 +89,11 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
   return (
     <div className="cards">
       {category === 'me' && <ProfilePanel state={state} />}
+      {category === 'me' && (
+        <button className="mini-btn menu-btn" onClick={onMenu}>
+          ⏏ Save and go to the start screen
+        </button>
+      )}
       {category === 'work' && <JobPanel state={state} />}
       {category === 'crime' && <CrimePanel state={state} />}
       {category === 'talent' && <TalentPanel state={state} />}
