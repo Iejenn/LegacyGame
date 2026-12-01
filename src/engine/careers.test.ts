@@ -49,12 +49,18 @@ describe('careers', () => {
     expect(new Set(s.leads.map((l) => l.careerId)).size).toBe(6);
   });
 
-  it('leads expire after 3 days', () => {
+  it('offers are for today only', () => {
     let s = tick({ ...newGame(3), day: 2, hour: 10 }, 'search_board');
-    s = processJobAtMidnight({ ...s, day: 4 });
     expect(s.leads).toHaveLength(1);
-    s = processJobAtMidnight({ ...s, day: 5 });
+    s = processJobAtMidnight({ ...s, day: 3 });
     expect(s.leads).toHaveLength(0);
+  });
+
+  it('you can apply any day between 8:00 and 20:00', () => {
+    const sunday = { ...newGame(5), day: 7, hour: 19, tags: ['has_address'], leads: [{ careerId: 'warehouse', expiresDay: 7 }] };
+    expect(tick(sunday, 'apply_warehouse').leads).toHaveLength(0); // interview happened
+    const late = { ...sunday, hour: 21 };
+    expect(tick(late, 'apply_warehouse')).toBe(late);
   });
 
   it('an interview uses up the lead, hired or not', () => {

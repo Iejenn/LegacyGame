@@ -12,6 +12,7 @@ import { sortForTab } from './order';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
+import { JobGuide, OfferList } from './JobOffers';
 import type { InteractionKind } from '../engine/people';
 import { PeoplePanel } from './PeoplePanel';
 import { ProfilePanel } from './ProfilePanel';
@@ -81,9 +82,10 @@ interface PanelProps {
 }
 
 export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove, onMenu }: PanelProps) {
+  // Applications live in the offers list (with their checklist), not as loose tiles.
   const actions = sortForTab(
     category,
-    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state)),
+    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state) && !a.id.startsWith('apply_')),
   );
 
   return (
@@ -94,7 +96,14 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           ⏏ Save and go to the start screen
         </button>
       )}
+      {category === 'work' && <JobGuide state={state} />}
       {category === 'work' && <JobPanel state={state} />}
+      {category === 'work' && state.leads.length > 0 && (
+        <div className="offers-inline">
+          <div className="profile-label">Today's job offers</div>
+          <OfferList state={state} onApply={onAction} />
+        </div>
+      )}
       {category === 'crime' && <CrimePanel state={state} />}
       {category === 'talent' && <TalentPanel state={state} />}
       {category === 'study' && <StudyPanel state={state} />}
