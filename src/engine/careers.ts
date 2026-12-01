@@ -22,7 +22,11 @@ import type { CareerDef, Effects, GameState, Job, Lead, LogEntry } from './types
 
 const FIRE_AFTER_MISSED = 3;
 const FIRE_BELOW_PERFORMANCE = 15;
-const LEAD_DAYS = 3;
+// Offers are for today only: apply today, or look again tomorrow.
+const LEAD_DAYS = 1;
+// Employers take applications by phone/in person all week.
+const APPLY_FROM = 8;
+const APPLY_UNTIL = 20;
 
 /** Each level costs more than the last (level n needs 50·n² xp), so
  *  early levels come fast and mastery takes years. */
@@ -149,6 +153,30 @@ function hireBlocker(state: GameState, career: CareerDef): string | null {
   return null;
 }
 
+export interface CheckItem {
+  label: string;
+  ok: boolean;
+}
+
+/** Every hiring requirement for a career, ticked or not — for the offers UI. */
+export function hireChecklist(state: GameState, career: CareerDef): CheckItem[] {
+  const items: CheckItem[] = [];
+  for (const tag of career.hire.tags ?? []) {
+    items.push({ label: (TAG_NAMES[tag] ?? tag).replace(/^an? /, ''), ok: state.tags.includes(tag) });
+  }
+  for (const tag of career.hire.forbidTags ?? []) {
+    if (tag === 'has_record') items.push({ label: 'clean criminal record', ok: !state.tags.includes(tag) });
+  }
+  if (career.hire.minHygiene) {
+    items.push({
+      label: `hygiene ${career.hire.minHygiene}+ (you: ${state.needs.hygiene})`,
+      ok: state.needs.hygiene >= career.hire.minHygiene,
+    });
+  }
+  if (state.job) items.push({ label: 'no current job (quit first)', ok: false });
+  return items;
+}
+
 /** Picks `count` random employers you don't already work for or have a lead at. */
 function drawLeads(state: GameState, rng: Rng, count: number): Lead[] {
   const pool = CAREERS.filter(
@@ -194,7 +222,7 @@ const SEARCH_METHODS: SearchMethod[] = [
     hint: 'Free · 1 job offer · once a day',
     count: 1,
     cost: 0,
-    blocker: (s) => (s.hour < 8 || s.hour >= 22 ? 'ValueMart is open 8:00–22:00.' : null),
+    blocker: (s) => (s.hour < 8 || s.hour >= APPLY_UNTIL ? `The notice board is inside ValueMart, open 8:00–${APPLY_UNTIL}:00.` : null),
     intro: 'Between lost cats and guitar lessons, one card catches your eye:',
   },
   {
@@ -243,7 +271,7 @@ function searchActions(): ActionDef[] {
         text:
           leads.length === 0
             ? 'Nothing new today.'
-            : `${m.intro} ${describeLeads(leads)}. Apply within ${LEAD_DAYS} days.`,
+            : `${m.intro} ${describeLeads(leads)}. Apply today, before ${APPLY_UNTIL}:00.`,
       };
     },
   }));
@@ -263,7 +291,7 @@ function applyActions(): ActionDef[] {
         const l = lead(s);
         if (!l) return 'No job offer from them right now.';
         if (s.job) return 'You already have a job. Quit first.';
-        if (!isWorkday(s.day) || s.hour < 9 || s.hour >= 17) return 'Interviews are Mon–Fri, 9:00–17:00.';
+        if (s.hour < APPLY_FROM || s.hour >= APPLY_UNTIL) return `Employers take applications ${APPLY_FROM}:00–${APPLY_UNTIL}:00.`;
         const blocker = hireBlocker(s, career);
         return blocker ? `Can't apply yet: ${blocker}.` : null;
       },

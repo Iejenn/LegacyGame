@@ -90,6 +90,8 @@ export function newGame(seed: number = Date.now()): GameState {
     INTRO_TEXT[0],
     `You have $${state.money}, the clothes you are wearing, and nowhere to go.`,
     `Your traits: ${traits.map((t) => t.name).join(' and ')}. (See the You tab.)`,
+    // Newest line shows first: point new players at the way out.
+    'Tip: check the notice board in the Work tab for a job, or beg on the Street for food money.',
   ];
   return { ...state, log: lines.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })) };
 }

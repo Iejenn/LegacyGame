@@ -15,6 +15,7 @@ import { moveMoney, type AccountId } from './engine/money';
 import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { DeathScreen } from './ui/DeathScreen';
+import { OffersSheet } from './ui/JobOffers';
 import { SkipBar } from './ui/SkipBar';
 import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
@@ -26,6 +27,8 @@ export default function App() {
   // Which save slot is being played; null = on the start screen.
   const [slot, setSlot] = useState<number | null>(null);
   const [category, setCategory] = useState<ActionCategory>('street');
+  // The job offers popup opens right after a job search.
+  const [offersOpen, setOffersOpen] = useState(false);
 
   // The life being played lives in its slot.
   const state = slot === null ? null : slots[slot];
@@ -59,7 +62,11 @@ export default function App() {
   // In jail the only actions live in the Crime tab, so show that.
   const shownCategory = isJailed(state) ? 'crime' : category;
 
-  const handleAction = (actionId: string) => setState((prev) => tick(prev, actionId));
+  const handleAction = (actionId: string) => {
+    setState((prev) => tick(prev, actionId));
+    if (actionId.startsWith('search_')) setOffersOpen(true);
+    if (actionId.startsWith('apply_')) setOffersOpen(false);
+  };
   const handleInteract = (personId: number, kind: InteractionKind) =>
     setState((prev) => interact(prev, personId, kind));
   const handleLifestyle = (id: number) => setState((prev) => setLifestyle(prev, id));
@@ -103,6 +110,9 @@ export default function App() {
           )}
         </div>
       </div>
+      {offersOpen && state.alive && !state.pendingChoice && (
+        <OffersSheet state={state} onApply={handleAction} onClose={() => setOffersOpen(false)} />
+      )}
     </main>
   );
 }
