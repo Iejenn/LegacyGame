@@ -200,7 +200,7 @@ function itemActions(): ActionDef[] {
     id: `buy_${item.id}`,
     category: item.category ?? ('shop' as const),
     icon: item.icon,
-    label: `Buy ${item.name.toLowerCase()} ($${item.price})`,
+    label: item.category === 'work' ? `${item.name} ($${item.price})` : `Buy ${item.name.toLowerCase()} ($${item.price})`,
     hint: `1 hour · ${item.description}`,
     unavailableReason: (s: GameState) => {
       if (s.inventory.includes(item.id)) return 'You already have one.';

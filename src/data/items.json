@@ -162,13 +162,5 @@
       "has_drum_kit"
     ],
     "lifespanYears": 12
-  },
-  {
-    "id": "clothes",
-    "name": "New set of clothes",
-    "icon": "👕",
-    "price": 60,
-    "description": "Fresh clothes. Worn-out clothes hurt interviews and work.",
-    "grants": []
   }
 ]

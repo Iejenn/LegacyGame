@@ -83,72 +83,77 @@
     ]
   },
   {
-    "id": "guitar",
-    "name": "Guitar",
-    "icon": "🎸",
-    "skill": "guitar",
+    "id": "writing",
+    "name": "Writing",
+    "icon": "✍️",
+    "skill": "writing",
     "requiresTags": [
-      "has_guitar"
+      "has_notebook"
     ],
-    "requiresText": "You need a guitar.",
+    "requiresText": "You need a notebook.",
     "practice": {
-      "label": "Practise guitar",
-      "hint": "2 hours · needs a guitar"
+      "label": "Write",
+      "hint": "2 hours · a $3 notebook will do"
     },
     "gigs": [
       {
-        "id": "busk",
-        "icon": "🎸",
-        "label": "Busk with your guitar",
-        "hint": "2 hours · daytime",
-        "minSkill": 1,
+        "id": "articles",
+        "icon": "📰",
+        "label": "Freelance articles",
+        "hint": "4 hours · needs a laptop",
+        "minSkill": 3,
         "minFame": 0,
-        "hours": 2,
-        "fromHour": 9,
-        "toHour": 20,
-        "payout": [
-          0,
-          28
-        ],
-        "fame": 1,
-        "busking": true,
-        "fameCap": 15
-      },
-      {
-        "id": "bar",
-        "icon": "🍺",
-        "label": "Guitar gig at a bar",
-        "hint": "4 hours · evenings · fame 15+",
-        "minSkill": 5,
-        "minFame": 15,
         "hours": 4,
-        "fromHour": 19,
-        "toHour": 22,
-        "payout": [
-          50,
-          140
+        "fromHour": 8,
+        "toHour": 20,
+        "requiresTags": [
+          "has_laptop"
         ],
-        "fame": 3,
-        "cooldownDays": 3
-      },
-      {
-        "id": "session",
-        "icon": "🎧",
-        "label": "Studio session work",
-        "hint": "6 hours · weekdays · skill pays, not fame",
-        "minSkill": 8,
-        "minFame": 0,
-        "hours": 6,
-        "fromHour": 10,
-        "toHour": 14,
-        "weekdaysOnly": true,
         "payout": [
-          125,
-          225
+          15,
+          65
         ],
-        "fame": 1,
+        "fame": 2,
         "cooldownDays": 2,
         "fameCap": 30
+      },
+      {
+        "id": "ghostwriting",
+        "icon": "👻",
+        "label": "Ghostwriting job",
+        "hint": "8 hours · needs a laptop · good pay, no credit",
+        "minSkill": 6,
+        "minFame": 0,
+        "hours": 8,
+        "fromHour": 8,
+        "toHour": 12,
+        "requiresTags": [
+          "has_laptop"
+        ],
+        "payout": [
+          110,
+          260
+        ],
+        "fame": 1,
+        "cooldownDays": 7,
+        "fameCap": 0
+      },
+      {
+        "id": "reading",
+        "icon": "📖",
+        "label": "Book reading and signing",
+        "hint": "Evening · fame 50+",
+        "minSkill": 8,
+        "minFame": 50,
+        "hours": 3,
+        "fromHour": 18,
+        "toHour": 20,
+        "payout": [
+          150,
+          600
+        ],
+        "fame": 5,
+        "cooldownDays": 14
       }
     ]
   },
@@ -298,77 +303,72 @@
     ]
   },
   {
-    "id": "writing",
-    "name": "Writing",
-    "icon": "✍️",
-    "skill": "writing",
+    "id": "guitar",
+    "name": "Guitar",
+    "icon": "🎸",
+    "skill": "guitar",
     "requiresTags": [
-      "has_notebook"
+      "has_guitar"
     ],
-    "requiresText": "You need a notebook.",
+    "requiresText": "You need a guitar.",
     "practice": {
-      "label": "Write",
-      "hint": "2 hours · a $3 notebook will do"
+      "label": "Practise guitar",
+      "hint": "2 hours · needs a guitar"
     },
     "gigs": [
       {
-        "id": "articles",
-        "icon": "📰",
-        "label": "Freelance articles",
-        "hint": "4 hours · needs a laptop",
-        "minSkill": 3,
+        "id": "busk",
+        "icon": "🎸",
+        "label": "Busk with your guitar",
+        "hint": "2 hours · daytime",
+        "minSkill": 1,
         "minFame": 0,
-        "hours": 4,
-        "fromHour": 8,
+        "hours": 2,
+        "fromHour": 9,
         "toHour": 20,
-        "requiresTags": [
-          "has_laptop"
-        ],
         "payout": [
-          15,
-          65
-        ],
-        "fame": 2,
-        "cooldownDays": 2,
-        "fameCap": 30
-      },
-      {
-        "id": "ghostwriting",
-        "icon": "👻",
-        "label": "Ghostwriting job",
-        "hint": "8 hours · needs a laptop · good pay, no credit",
-        "minSkill": 6,
-        "minFame": 0,
-        "hours": 8,
-        "fromHour": 8,
-        "toHour": 12,
-        "requiresTags": [
-          "has_laptop"
-        ],
-        "payout": [
-          110,
-          260
+          0,
+          28
         ],
         "fame": 1,
-        "cooldownDays": 7,
-        "fameCap": 0
+        "busking": true,
+        "fameCap": 15
       },
       {
-        "id": "reading",
-        "icon": "📖",
-        "label": "Book reading and signing",
-        "hint": "Evening · fame 50+",
-        "minSkill": 8,
-        "minFame": 50,
-        "hours": 3,
-        "fromHour": 18,
-        "toHour": 20,
+        "id": "bar",
+        "icon": "🍺",
+        "label": "Guitar gig at a bar",
+        "hint": "4 hours · evenings · fame 15+",
+        "minSkill": 5,
+        "minFame": 15,
+        "hours": 4,
+        "fromHour": 19,
+        "toHour": 22,
         "payout": [
-          150,
-          600
+          50,
+          140
         ],
-        "fame": 5,
-        "cooldownDays": 14
+        "fame": 3,
+        "cooldownDays": 3
+      },
+      {
+        "id": "session",
+        "icon": "🎧",
+        "label": "Studio session work",
+        "hint": "6 hours · weekdays · skill pays, not fame",
+        "minSkill": 8,
+        "minFame": 0,
+        "hours": 6,
+        "fromHour": 10,
+        "toHour": 14,
+        "weekdaysOnly": true,
+        "payout": [
+          125,
+          225
+        ],
+        "fame": 1,
+        "cooldownDays": 2,
+        "fameCap": 30
       }
     ]
   },

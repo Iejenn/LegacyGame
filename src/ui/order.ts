@@ -1,0 +1,90 @@
+// Card order per tab, in one place. Ids not listed keep their natural order
+// at the end. Patterns ending in * match a prefix (e.g. every apply_*).
+//
+// Principles: what you'll do most (your shift, your bed, your class) first;
+// free before paid; cheap before expensive; leaving/cancelling last.
+
+export const TAB_ORDER: Record<string, string[]> = {
+  street: ['beg', 'wait'],
+  care: [
+    'wash',
+    'cook_home',
+    'soup_kitchen',
+    'dumpster_dive',
+    'eat_cheap',
+    'buy_groceries',
+    'healthy_bowl',
+    'restaurant',
+    'energy_drink',
+    'health_insurance',
+    'cancel_insurance',
+  ],
+  home: [
+    'sleep_room',
+    'sleep_car',
+    'sleep_couch',
+    'sleep_shelter',
+    'sleep_motel',
+    'sleep_rough',
+    'rent_room',
+    'rent_apartment',
+    'buy_house_mortgage',
+    'buy_house_cash',
+  ],
+  work: [
+    'work_shift',
+    'search_board',
+    'search_newspaper',
+    'search_phone',
+    'apply_*',
+    'day_labour',
+    'buy_food_handler_cert',
+    'buy_security_license',
+    'buy_forklift_cert',
+    'buy_driving_license',
+    'quit_job',
+  ],
+  study: [
+    'class_*',
+    'library',
+    'enrol_ged',
+    'loan_ged',
+    'enrol_culinary',
+    'loan_culinary',
+    'enrol_coding',
+    'loan_coding',
+    'enrol_degree',
+    'loan_degree',
+  ],
+  people: ['go_out_bar', 'dating_app', 'coworker_drinks', 'pet_*', 'adopt_*'],
+  shop: [
+    'buy_backpack_lock',
+    'buy_sleeping_bag',
+    'buy_clothes',
+    'buy_bike',
+    'buy_phone',
+    'buy_laptop',
+    'buy_notebook',
+    'buy_drumsticks',
+    'buy_paints',
+    'buy_guitar',
+    'buy_camera',
+    'buy_drum_kit',
+    'buy_car',
+  ],
+};
+
+function rank(order: string[], id: string): number {
+  const i = order.findIndex((p) => (p.endsWith('*') ? id.startsWith(p.slice(0, -1)) : p === id));
+  return i === -1 ? order.length : i;
+}
+
+/** Stable sort of actions by the tab's order. */
+export function sortForTab<T extends { id: string }>(tab: string, items: T[]): T[] {
+  const order = TAB_ORDER[tab];
+  if (!order) return items;
+  return items
+    .map((item, index) => ({ item, index, r: rank(order, item.id) }))
+    .sort((a, b) => a.r - b.r || a.index - b.index)
+    .map((x) => x.item);
+}

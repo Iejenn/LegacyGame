@@ -148,6 +148,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     icon: '🏠',
     label: 'Sleep at home',
     hint: '8 hours · best rest · better homes rest better',
+    hidden: (s) => !hasRoom(s),
     unavailableReason: (s) => (hasRoom(s) ? tooAwakeToSleep(s) : "You don't have a home."),
     resolve: (s) => {
       // Better homes = better nights. A cat on the bed helps too.

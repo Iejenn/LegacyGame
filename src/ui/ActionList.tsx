@@ -6,6 +6,7 @@ import { ACTIONS, type ActionCategory } from '../engine/actions';
 import { shortDate } from '../engine/calendar';
 import { weeklyLivingCosts } from '../engine/economy';
 import { LifestyleBar } from './LifestyleBar';
+import { sortForTab } from './order';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
@@ -18,15 +19,18 @@ import { TalentPanel } from './TalentPanel';
 // "You" first: your profile is the anchor of every life.
 const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'me', icon: '👤', label: 'You' },
+  // Daily survival: money, food, a place to sleep.
   { id: 'street', icon: '🏙️', label: 'Street' },
+  { id: 'care', icon: '🍽️', label: 'Care' },
   { id: 'home', icon: '🏠', label: 'Home' },
+  // Building a life.
   { id: 'work', icon: '💼', label: 'Work' },
   { id: 'study', icon: '🎓', label: 'Study' },
   { id: 'talent', icon: '🎨', label: 'Talent' },
-  { id: 'crime', icon: '🕶️', label: 'Crime' },
   { id: 'people', icon: '❤️', label: 'People' },
-  { id: 'care', icon: '🍽️', label: 'Care' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
+  // The other way.
+  { id: 'crime', icon: '🕶️', label: 'Crime' },
 ];
 
 interface RailProps {
@@ -71,7 +75,10 @@ interface PanelProps {
 }
 
 export function ActionPanel({ category, state, onAction, onInteract, onLifestyle }: PanelProps) {
-  const actions = ACTIONS.filter((a) => a.category === category && !a.hidden?.(state));
+  const actions = sortForTab(
+    category,
+    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state)),
+  );
 
   return (
     <div className="cards">
