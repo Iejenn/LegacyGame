@@ -5,6 +5,7 @@
 
 import { getAction } from './actions';
 import { isJailed } from './crime';
+import { addPerson } from './people';
 import { conditionsPass } from './conditions';
 import { getItem, getStorylet, STORYLETS } from './content';
 import { addNeeds, killPlayer, passHours } from './needs';
@@ -60,7 +61,7 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     if (key.startsWith('fame_')) counters[key] = Math.min(100, counters[key]);
   }
 
-  return {
+  const next: GameState = {
     ...state,
     money: Math.max(0, state.money + (effects.money ?? 0)),
     needs: addNeeds(state.needs, effects.needs ?? {}),
@@ -78,6 +79,7 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
       ...(effects.addLeads ?? []),
     ],
   };
+  return effects.addPerson ? addPerson(next, effects.addPerson) : next;
 }
 
 function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {

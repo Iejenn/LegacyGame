@@ -72,6 +72,8 @@ export function newGame(seed: number = Date.now()): GameState {
     birthdayDoy,
     traitIds: traits.map((t) => t.id),
     pendingChoice: null,
+    people: [],
+    generation: 1,
     log: [],
     alive: true,
     causeOfDeath: null,

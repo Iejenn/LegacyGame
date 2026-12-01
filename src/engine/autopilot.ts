@@ -82,6 +82,8 @@ function pauseReason(entries: LogEntry[], s: GameState): string | null {
   if (warning) return warning.text;
   const promo = entries.find((e) => e.text.includes('Promotion!'));
   if (promo) return 'You got promoted!';
+  const big = entries.find((e) => /^(👶|🎓)/.test(e.text));
+  if (big) return big.text.startsWith('👶') ? 'Your baby is born!' : 'You graduated!';
   if (s.needs.health < 25) return 'Your health is getting dangerously low.';
   const canEat = ['cook_home', 'eat_cheap', 'soup_kitchen', 'dumpster_dive'].some((id) => can(s, id));
   if (s.needs.food < 15 && !canEat && s.money < 6) return "You're starving and can't afford food.";

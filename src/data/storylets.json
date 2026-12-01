@@ -201,6 +201,12 @@
       "needs": {
         "food": 20,
         "mood": 8
+      },
+      "addPerson": {
+        "name": "Dennis",
+        "role": "friend",
+        "closeness": 25,
+        "metAt": "the warehouse"
       }
     }
   },
@@ -601,7 +607,13 @@
             "addTags": [
               "good_samaritan",
               "contact_lena"
-            ]
+            ],
+            "addPerson": {
+              "name": "Lena",
+              "role": "friend",
+              "closeness": 30,
+              "metAt": "a lost wallet"
+            }
           }
         },
         "fail": {
@@ -635,6 +647,12 @@
             "money": 40,
             "needs": {
               "mood": -10
+            },
+            "addPerson": {
+              "name": "Jamie",
+              "role": "friend",
+              "closeness": 15,
+              "metAt": "high school"
             }
           }
         }
@@ -653,7 +671,13 @@
             },
             "addTags": [
               "friend_jamie"
-            ]
+            ],
+            "addPerson": {
+              "name": "Jamie",
+              "role": "friend",
+              "closeness": 45,
+              "metAt": "high school"
+            }
           }
         },
         "fail": {

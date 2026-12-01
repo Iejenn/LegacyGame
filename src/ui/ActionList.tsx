@@ -7,6 +7,8 @@ import { shortDate } from '../engine/calendar';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
+import type { InteractionKind } from '../engine/people';
+import { PeoplePanel } from './PeoplePanel';
 import { ProfilePanel } from './ProfilePanel';
 import { StudyPanel } from './StudyPanel';
 import { TalentPanel } from './TalentPanel';
@@ -20,6 +22,7 @@ const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'study', icon: '🎓', label: 'Study' },
   { id: 'talent', icon: '🎨', label: 'Talent' },
   { id: 'crime', icon: '🕶️', label: 'Crime' },
+  { id: 'people', icon: '❤️', label: 'People' },
   { id: 'care', icon: '🍽️', label: 'Care' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
 ];
@@ -61,9 +64,10 @@ interface PanelProps {
   category: ActionCategory;
   state: GameState;
   onAction: (actionId: string) => void;
+  onInteract: (personId: number, kind: InteractionKind) => void;
 }
 
-export function ActionPanel({ category, state, onAction }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onInteract }: PanelProps) {
   const actions = ACTIONS.filter((a) => a.category === category && !a.hidden?.(state));
 
   return (
@@ -73,6 +77,7 @@ export function ActionPanel({ category, state, onAction }: PanelProps) {
       {category === 'crime' && <CrimePanel state={state} />}
       {category === 'talent' && <TalentPanel state={state} />}
       {category === 'study' && <StudyPanel state={state} />}
+      {category === 'people' && <PeoplePanel state={state} onInteract={onInteract} />}
       {category === 'home' && state.bills.length > 0 && (
         <div className="owned">
           {state.bills.map((bill) => (

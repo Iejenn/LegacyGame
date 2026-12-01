@@ -48,6 +48,10 @@ export interface GameState {
   startAge: number;
   birthdayDoy: number;
   traitIds: string[];
+  /** Friends, partners, children, exes. */
+  people: Person[];
+  /** Which generation of the family you're playing (1 = the original). */
+  generation: number;
   /** A choice event waiting for your answer. Nothing else can happen until then. */
   pendingChoice: string | null; // storylet id
   log: LogEntry[];
@@ -71,6 +75,23 @@ export interface Job {
 export interface Lead {
   careerId: string;
   expiresDay: number; // last day you can still apply
+}
+
+export type PersonRole = 'friend' | 'dating' | 'partner' | 'spouse' | 'child' | 'ex';
+
+export interface Person {
+  id: number;
+  name: string;
+  /** Game day they were born (negative = before the story started). */
+  bornDay: number;
+  role: PersonRole;
+  closeness: number; // 0–100
+  lastSeenDay: number;
+  livesWithYou: boolean;
+  /** Weekly money they bring into the household when living with you. */
+  weeklyIncome: number;
+  /** Where you met, for flavour. */
+  metAt: string;
 }
 
 /** A recurring payment. Generic on purpose: rent now, later phone plans,
@@ -120,6 +141,8 @@ export interface Effects {
   counters?: Record<string, number>;
   /** Adds to job performance (clamped 0–100). */
   performanceDelta?: number;
+  /** Someone new in your life. */
+  addPerson?: { name: string; role: PersonRole; closeness: number; metAt: string; age?: number };
 }
 
 /** How hours spent on an action affect needs (per hour, before effects). */
