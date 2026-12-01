@@ -98,3 +98,20 @@ describe('events in jail', () => {
     for (const st of STORYLETS.filter((x) => x.when.inJail)) expect(conditionsPass(free, st.when, 'serve_time')).toBe(false);
   });
 });
+
+describe('skipping in jail', () => {
+  it('bill warnings do not pause a skip while inside, release does', async () => {
+    const { pauseReason } = await import('./autopilot');
+    const jailed = base({ counters: { jail_until: 100 }, day: 10 });
+    const warn = [{ day: 10, hour: 0, kind: 'warning' as const, text: 'Medical debt of $20 is overdue. You have 1 day to pay.' }];
+    expect(pauseReason(warn, jailed)).toBeNull();
+    const out = base({ day: 100 });
+    expect(pauseReason([{ day: 100, hour: 0, kind: 'event' as const, text: 'Released. You walk out.' }], out)).toBe("You're out of jail.");
+  });
+  it('only serve time is available in jail', async () => {
+    const { ACTIONS } = await import('./actions');
+    const jailed = base({ counters: { jail_until: 100 }, day: 10, money: 500 });
+    const visible = ACTIONS.filter((a) => !a.hidden?.(jailed)).map((a) => a.id);
+    expect(visible).toEqual(['serve_time']);
+  });
+});
