@@ -7,6 +7,7 @@
 import { ITEMS } from './content';
 import { CAREER_ACTIONS } from './careers';
 import { CRIME_ACTIONS } from './crime';
+import { FOOD_ACTIONS } from './food';
 import { TALENT_ACTIONS } from './talents';
 import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
 import type { Rng } from './rng';
@@ -105,13 +106,13 @@ const BASE_ACTIONS: ActionDef[] = [
     id: 'eat_cheap',
     category: 'care',
     icon: '🍔',
-    label: 'Buy a cheap meal ($6)',
-    hint: '1 hour · food +45',
+    label: 'Fast food ($6)',
+    hint: '1 hour · food +45 · greasy, health −1',
     unavailableReason: (s) => (s.money < 6 ? 'You need $6.' : null),
     resolve: () => ({
       hours: 1,
       mode: 'awake',
-      effects: { money: -6, needs: { food: 45, mood: 5 } },
+      effects: { money: -6, needs: { food: 45, mood: 5, health: -1 } },
       text: 'You buy a greasy burger and fries. It helps.',
     }),
   },
@@ -211,7 +212,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);

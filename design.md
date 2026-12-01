@@ -149,6 +149,9 @@ After v0.2 the engine should barely change — most work becomes content.
 
 - **Talents: freelance creative work.** (Built 2026-12-01.) Singing (free), guitar, drums, painting, writing, photography — each needs its own gear. Practise anytime (diminishing returns after 2 sessions a day; best mood boost in the game). Gigs unlock by skill + fame, have cooldowns (bars every 3 days, festivals monthly) and fame caps per gig type (busking = local fame only). Fame fades if you stop performing. Breakthrough choice events: talent scout, viral video, gallery owner. Balance: a perfect full-time singer plays bars after ~2 months, festivals after ~7–8 months, ~$35k year one.
 
+- **Age, birthdays, dates.** (Built 2026-12-01.) Start aged 18–26 with a random birthday; the game starts Monday 1 March, year 1; dates shown as "Mon 3 Mar". Birthdays are a small log moment (friends/coworkers make it better). Next: age matters (health in old age, death).
+- **Food variety.** (Built 2026-12-01.) Bins (free, food poisoning risk), soup kitchen (free, meal times), fast food ($6, health −1), groceries ($25 = 7 meals, cook at home, needs the room's kitchen; builds cooking), healthy bowl ($12), restaurant ($35, big mood), energy drink ($3, health −3). Routine cooks if it can, uses the soup kitchen when broke.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

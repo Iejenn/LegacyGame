@@ -38,7 +38,16 @@ export function routineAction(s: GameState): string {
   const shelterTime = !s.tags.includes('has_address') && !(s.counters.couch_nights > 0) && s.hour >= 18;
 
   if (isJailed(s)) return 'serve_time';
-  if (n.food < 45 && can(s, 'eat_cheap')) return 'eat_cheap';
+  if (n.food < 45) {
+    if (can(s, 'cook_home')) return 'cook_home';
+    if (s.money < 40 && can(s, 'soup_kitchen')) return 'soup_kitchen';
+    if (can(s, 'eat_cheap')) return 'eat_cheap';
+    if (n.food < 20 && can(s, 'dumpster_dive')) return 'dumpster_dive';
+  }
+  // Keep groceries stocked when it doesn't put rent at risk.
+  if (!((s.counters.groceries ?? 0) > 0) && s.money >= 25 + (s.bills.length ? ROOM_RENT : 0) + 20 && can(s, 'buy_groceries')) {
+    return 'buy_groceries';
+  }
   if (can(s, 'work_shift')) return 'work_shift';
   if (n.energy < 25 || bedtime) {
     const sleep = bestSleep(s);
@@ -66,7 +75,8 @@ function pauseReason(entries: LogEntry[], s: GameState): string | null {
   const promo = entries.find((e) => e.text.includes('Promotion!'));
   if (promo) return 'You got promoted!';
   if (s.needs.health < 25) return 'Your health is getting dangerously low.';
-  if (s.needs.food < 15 && !can(s, 'eat_cheap')) return "You're starving and can't afford food.";
+  const canEat = ['cook_home', 'eat_cheap', 'soup_kitchen', 'dumpster_dive'].some((id) => can(s, id));
+  if (s.needs.food < 15 && !canEat && s.money < 6) return "You're starving and can't afford food.";
   return null;
 }
 

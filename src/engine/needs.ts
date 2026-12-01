@@ -2,6 +2,7 @@
 // Kept in one place so balancing (how fast you starve, tire, etc.) is
 // just tweaking the numbers in HOURLY_DRAIN.
 
+import { processBirthdayAtMidnight } from './age';
 import { processBills } from './bills';
 import { processJobAtMidnight } from './careers';
 import { processCrimeAtMidnight } from './crime';
@@ -68,7 +69,13 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
 
     s = { ...s, needs, day, hour };
     // Midnight: payday/no-shows first (so wages can cover rent), then bills.
-    if (newDay) s = processTalentsAtMidnight(processCrimeAtMidnight(processBills(processJobAtMidnight(s))));
+    if (newDay) {
+      s = processJobAtMidnight(s);
+      s = processBills(s);
+      s = processCrimeAtMidnight(s);
+      s = processTalentsAtMidnight(s);
+      s = processBirthdayAtMidnight(s);
+    }
 
     if (needs.health === 0) {
       s = killPlayer(s, deathCause(needs));

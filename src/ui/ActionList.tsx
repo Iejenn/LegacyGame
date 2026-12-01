@@ -3,6 +3,7 @@
 // (design pillar 3: readable cause and effect).
 
 import { ACTIONS, type ActionCategory } from '../engine/actions';
+import { shortDate } from '../engine/calendar';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
@@ -73,7 +74,7 @@ export function ActionPanel({ category, state, onAction }: PanelProps) {
         <div className="owned">
           {state.bills.map((bill) => (
             <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
-              {bill.label} ${bill.amount} · due day {bill.nextDueDay}
+              {bill.label} ${bill.amount} · due {shortDate(bill.nextDueDay)}
             </span>
           ))}
         </div>

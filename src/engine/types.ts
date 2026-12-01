@@ -44,6 +44,9 @@ export interface GameState {
   counters: Record<string, number>;
   /** Who you were before the streets, and what you're like (rolled at start). */
   backgroundId: string;
+  /** Age on day 1, and the birthday as day of year (0 = 1 Jan). */
+  startAge: number;
+  birthdayDoy: number;
   traitIds: string[];
   /** A choice event waiting for your answer. Nothing else can happen until then. */
   pendingChoice: string | null; // storylet id

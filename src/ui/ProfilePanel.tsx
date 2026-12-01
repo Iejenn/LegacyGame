@@ -1,6 +1,7 @@
 // The "You" tab: who you were before the streets, your traits and skills.
 
 import { skillLevel } from '../engine/careers';
+import { ageOn, birthdayLabel } from '../engine/age';
 import { getBackground, getTrait } from '../engine/content';
 import type { GameState } from '../engine/types';
 
@@ -10,6 +11,22 @@ export function ProfilePanel({ state }: { state: GameState }) {
 
   return (
     <div className="profile">
+      <div className="profile-block profile-id">
+        <div>
+          <div className="profile-label">Age</div>
+          <div className="profile-big">{ageOn(state, state.day)}</div>
+        </div>
+        <div>
+          <div className="profile-label">Birthday</div>
+          <div className="profile-big">{birthdayLabel(state)}</div>
+        </div>
+        <div>
+          <div className="profile-label">On your own</div>
+          <div className="profile-big">
+            {state.day} {state.day === 1 ? 'day' : 'days'}
+          </div>
+        </div>
+      </div>
       {background && (
         <div className="profile-block">
           <div className="profile-label">Background</div>

@@ -1,5 +1,6 @@
 // Top of the Crime tab: how hot you are, your street rep and record.
 
+import { shortDate } from '../engine/calendar';
 import { isJailed } from '../engine/crime';
 import type { GameState } from '../engine/types';
 
@@ -18,7 +19,7 @@ export function CrimePanel({ state }: { state: GameState }) {
         <>
           <div className="job-title">County jail</div>
           <div className="job-line">
-            Release on day <strong>{state.counters.jail_until}</strong>. Rent keeps running while you're inside.
+            Release on <strong>{shortDate(state.counters.jail_until)}</strong>. Rent keeps running while you're inside.
           </div>
         </>
       ) : (

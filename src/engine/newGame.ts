@@ -50,6 +50,8 @@ export function newGame(seed: number = Date.now()): GameState {
   const rng = new Rng(seed | 0);
   const background = BACKGROUNDS[rng.int(0, BACKGROUNDS.length - 1)];
   const traits = rollTraits(rng);
+  const startAge = rng.int(18, 26);
+  const birthdayDoy = rng.int(0, 364);
 
   let state: GameState = {
     name: NAMES[Math.abs(seed | 0) % NAMES.length],
@@ -66,6 +68,8 @@ export function newGame(seed: number = Date.now()): GameState {
     lastJobSearch: {},
     counters: {},
     backgroundId: background.id,
+    startAge,
+    birthdayDoy,
     traitIds: traits.map((t) => t.id),
     pendingChoice: null,
     log: [],

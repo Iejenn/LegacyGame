@@ -251,6 +251,8 @@ button { font: inherit; color: inherit; }
 .profile { grid-column: 1 / -1; display: grid; gap: 10px; }
 .profile-block { padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
 .profile-label { color: var(--gold); font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+.profile-id { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.profile-big { font-family: var(--serif); font-size: 20px; font-weight: 700; white-space: nowrap; }
 .profile-title { font-family: var(--serif); font-size: 20px; font-weight: 700; }
 .profile-text { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .trait { display: flex; gap: 10px; align-items: center; padding: 6px 0; }

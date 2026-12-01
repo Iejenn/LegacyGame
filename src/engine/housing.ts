@@ -20,7 +20,7 @@ export function tooAwakeToSleep(s: GameState): string | null {
 const hasRoom = (s: GameState) => s.tags.includes('has_address');
 
 /** Tags a rented room gives you; all removed again if you're evicted. */
-const ROOM_TAGS = ['has_address', 'has_bed', 'has_power_outlet', 'has_shower'];
+const ROOM_TAGS = ['has_address', 'has_bed', 'has_power_outlet', 'has_shower', 'has_kitchen'];
 
 function rentBill(state: GameState): Bill {
   return {

@@ -8,6 +8,7 @@ import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { isJailed } from './engine/crime';
+import { ageOn } from './engine/age';
 import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { SkipBar } from './ui/SkipBar';
@@ -15,8 +16,8 @@ import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 
 // Bumped whenever GameState changes shape; older saves are simply ignored.
-// v6: traits, backgrounds, choice events.
-const SAVE_KEY = 'legacy-save-v6';
+// v7: age and birthday.
+const SAVE_KEY = 'legacy-save-v7';
 
 // Browser storage can be unavailable (private mode etc.), so never let it crash the game.
 function loadSave(): GameState | null {
@@ -66,7 +67,8 @@ export default function App() {
               <h2>{state.name}</h2>
               <p>{state.causeOfDeath}</p>
               <p className="death-stats">
-                Survived {state.day} {state.day === 1 ? 'day' : 'days'} · died with ${state.money}
+                Died at {ageOn(state, state.day)} · survived {state.day} {state.day === 1 ? 'day' : 'days'} on their own ·
+                left ${state.money}
               </p>
               <button className="primary" onClick={startNewLife}>
                 Start a new life →
