@@ -12,6 +12,7 @@
 
 import { CRIMES } from './content';
 import { skillLevel } from './careers';
+import { needsSkillText } from './skills';
 import { worldMod } from './world';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { CrimeDef, GameState, LogEntry } from './types';
@@ -48,7 +49,7 @@ function crimeAction(crime: CrimeDef): ActionDef {
       const rep = s.counters[repKey] ?? 0;
       if (!(crime.requiresTags ?? []).every((t) => s.tags.includes(t))) return crime.requiresTagsText ?? "You don't have the right contacts.";
       for (const [skill, lvl] of Object.entries(crime.requiresSkills ?? {})) {
-        if (skillLevel(s, skill) < lvl) return `Needs ${skill} level ${lvl}.`;
+        if (skillLevel(s, skill) < lvl) return needsSkillText(s, skill, lvl);
       }
       if (rep < crime.minRep) return `You don't know how yet (street rep ${rep}/${crime.minRep}).`;
       if (crime.nightOnly && !isNight(s.hour)) return 'Only at night (22:00–5:00).';

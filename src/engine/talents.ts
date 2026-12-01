@@ -10,6 +10,7 @@
 import { isWorkday } from './calendar';
 import { skillLevel, TAG_NAMES } from './careers';
 import { TALENTS } from './content';
+import { needsSkillText } from './skills';
 import { worldMod } from './world';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { GameState, GigDef, TalentDef } from './types';
@@ -76,7 +77,7 @@ function gigBlocker(s: GameState, talent: TalentDef, gig: GigDef): string | null
     if (!s.tags.includes(tag)) return `Needs ${TAG_NAMES[tag] ?? tag.replace('has_', 'a ').replace('_', ' ')}.`;
   }
   const lvl = skillLevel(s, talent.skill);
-  if (lvl < gig.minSkill) return `Needs ${talent.name.toLowerCase()} level ${gig.minSkill} (you: ${lvl}).`;
+  if (lvl < gig.minSkill) return `${needsSkillText(s, talent.skill, gig.minSkill)}`;
   if (fame(s, talent) < gig.minFame) return `Needs fame ${gig.minFame} (you: ${fame(s, talent)}).`;
   if (gig.weekendOnly && isWorkday(s.day)) return 'Weekends only.';
   if (gig.weekdaysOnly && !isWorkday(s.day)) return 'Weekdays only.';

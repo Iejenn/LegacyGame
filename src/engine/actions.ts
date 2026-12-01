@@ -218,6 +218,8 @@ function itemActions(): ActionDef[] {
     id: `buy_${item.id}`,
     category: item.category ?? ('shop' as const),
     icon: item.icon,
+    // Already own it? Don't take up space in the shop (it's listed under "You own").
+    hidden: (s: GameState) => s.inventory.includes(item.id),
     label: item.category === 'work' ? `${item.name} ($${item.price})` : `Buy ${item.name.toLowerCase()} ($${item.price})`,
     hint: `1 hour · ${item.description}`,
     unavailableReason: (s: GameState) => {

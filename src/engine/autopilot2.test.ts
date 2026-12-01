@@ -30,3 +30,17 @@ describe('skip summary', () => {
     }
   });
 });
+
+describe('skill hints and shop', () => {
+  it('a locked crime says how to get the missing skill', async () => {
+    const { getAction } = await import('./actions');
+    const s = { ...newGame(1), hour: 12, tags: ['has_laptop'], skills: { tech: 120 }, counters: { rep_cyber: 14 } };
+    expect(getAction('crime_cyber_cards')!.unavailableReason(s)).toMatch(/tech 2 \(you: 1.*library/);
+  });
+
+  it('items you own disappear from the shop', async () => {
+    const { getAction } = await import('./actions');
+    const s = { ...newGame(1), inventory: ['laptop'] };
+    expect(getAction('buy_laptop')!.hidden!(s)).toBe(true);
+  });
+});
