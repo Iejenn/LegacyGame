@@ -62,3 +62,24 @@ describe('crime', () => {
     expect(promotionBlockers(retail)).toContain('a clean criminal record');
   });
 });
+
+describe('crime paths', () => {
+  it('the drug path stays hidden until you know a dealer', async () => {
+    const { getAction } = await import('./actions');
+    const runner = getAction('crime_drug_runner')!;
+    expect(runner.hidden!(base())).toBe(true);
+    expect(runner.hidden!(base({ tags: ['knows_dealer'] }))).toBe(false);
+  });
+
+  it('cybercrime needs a laptop and trains tech', () => {
+    const s = base({ hour: 12 });
+    expect(tick(s, 'crime_cyber_phishing')).toBe(s);
+    const after = tick({ ...s, tags: ['has_laptop'] }, 'crime_cyber_phishing');
+    expect(after.skills.tech).toBeGreaterThan(0);
+  });
+
+  it('the library builds tech honestly', () => {
+    const s = tick(base({ hour: 10 }), 'library');
+    expect(s.skills.tech).toBe(15);
+  });
+});

@@ -38,9 +38,16 @@ function crimeAction(crime: CrimeDef): ActionDef {
     label: crime.label,
     hint: crime.hint,
     // Higher rungs stay hidden until you're close, so the path unfolds.
-    hidden: (s) => (s.counters[repKey] ?? 0) < crime.minRep * 0.6,
+    hidden: (s) => {
+      if (crime.secret && !(crime.requiresTags ?? []).every((t) => s.tags.includes(t))) return true;
+      return (s.counters[repKey] ?? 0) < crime.minRep * 0.6;
+    },
     unavailableReason: (s) => {
       const rep = s.counters[repKey] ?? 0;
+      if (!(crime.requiresTags ?? []).every((t) => s.tags.includes(t))) return crime.requiresTagsText ?? "You don't have the right contacts.";
+      for (const [skill, lvl] of Object.entries(crime.requiresSkills ?? {})) {
+        if (skillLevel(s, skill) < lvl) return `Needs ${skill} level ${lvl}.`;
+      }
       if (rep < crime.minRep) return `You don't know how yet (street rep ${rep}/${crime.minRep}).`;
       if (crime.nightOnly && !isNight(s.hour)) return 'Only at night (22:00–5:00).';
       if (s.needs.energy < 20) return 'You are too tired to risk it.';
@@ -48,7 +55,9 @@ function crimeAction(crime: CrimeDef): ActionDef {
     },
     resolve: (s: GameState, rng: Rng): ActionOutcome => {
       const chance = catchChance(s, crime);
-      const xp = { stealth: 10 + crime.rep * 4 };
+      // Cybercrime trains tech; everything else trains stealth.
+      const xp: Record<string, number> =
+        crime.path === 'cyber' ? { tech: 12 + crime.rep * 4 } : { stealth: 10 + crime.rep * 4 };
 
       if (!rng.chance(chance)) {
         const take = rng.int(crime.payout[0], crime.payout[1]);

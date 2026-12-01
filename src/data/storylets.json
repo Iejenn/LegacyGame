@@ -769,5 +769,186 @@
         }
       }
     ]
+  },
+  {
+    "id": "choice_shelter_recruiter",
+    "text": "A wiry guy at the shelter sits down next to you. \"I see you hustling. My people always need someone reliable to carry things. No questions, good money.\"",
+    "chance": 0.06,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "sleep_shelter",
+        "sleep_rough"
+      ],
+      "lacksTags": [
+        "knows_dealer"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take his number",
+        "success": {
+          "text": "He writes a number on your hand. \"Ask for Marco.\"",
+          "effects": {
+            "addTags": [
+              "knows_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Not interested",
+        "success": {
+          "text": "\"Suit yourself.\" He moves on to the next bed.",
+          "effects": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_dealer_debt",
+    "text": "Marco finds you. He's smiling, which is worse. \"You lost my bag. That's $200. I'm a patient man, but not that patient.\"",
+    "chance": 0.35,
+    "when": {
+      "hasTags": [
+        "owes_dealer"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Pay him $200",
+        "requires": {
+          "minMoney": 200
+        },
+        "requiresText": "You need $200",
+        "success": {
+          "text": "He counts it twice. \"We're square.\"",
+          "effects": {
+            "money": -200,
+            "removeTags": [
+              "owes_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Work it off: three runs, no pay",
+        "success": {
+          "text": "Three long nights of carrying bags across town for nothing. He nods. \"Square.\" Your name is known in his crew now.",
+          "effects": {
+            "removeTags": [
+              "owes_dealer"
+            ],
+            "counters": {
+              "rep_drugs": 6,
+              "heat": 12
+            },
+            "needs": {
+              "energy": -40,
+              "mood": -10
+            }
+          }
+        }
+      },
+      {
+        "label": "Tell him to get lost",
+        "chance": 0.3,
+        "success": {
+          "text": "Something in your face makes him laugh and leave. He doesn't come back.",
+          "effects": {
+            "removeTags": [
+              "owes_dealer"
+            ],
+            "addTags": [
+              "street_respect"
+            ]
+          }
+        },
+        "fail": {
+          "text": "Two of his guys catch you behind the bus station. You wake up in an alley, ribs on fire.",
+          "effects": {
+            "needs": {
+              "health": -35,
+              "mood": -25
+            },
+            "removeTags": [
+              "owes_dealer"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_crew_offer",
+    "text": "A woman you've seen around the corner offers you a seat in her car. \"You're good at this. I could use you for bigger things. Bigger money, bigger risk.\"",
+    "chance": 0.08,
+    "once": true,
+    "when": {
+      "afterAction": [
+        "crime_drug_corner"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "\"I'm in.\"",
+        "success": {
+          "text": "She hands you a burner phone. Your street rep jumps.",
+          "effects": {
+            "counters": {
+              "rep_drugs": 15
+            },
+            "addItems": [
+              "phone"
+            ]
+          }
+        }
+      },
+      {
+        "label": "\"I'm just getting by.\"",
+        "success": {
+          "text": "\"Offer won't last.\" The car pulls away.",
+          "effects": {}
+        }
+      }
+    ]
+  },
+  {
+    "id": "choice_go_straight",
+    "text": "A woman from a reentry charity hands you a card. \"Second chances are real. Free courses, job help, no judgement. Call me.\"",
+    "chance": 0.15,
+    "once": true,
+    "when": {
+      "hasTags": [
+        "has_record"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Keep the card",
+        "success": {
+          "text": "You put it in your wallet. Maybe.",
+          "effects": {
+            "addTags": [
+              "reentry_contact"
+            ],
+            "needs": {
+              "mood": 8
+            }
+          }
+        }
+      },
+      {
+        "label": "Throw it away",
+        "success": {
+          "text": "The card ends up in the gutter.",
+          "effects": {}
+        }
+      }
+    ]
   }
 ]

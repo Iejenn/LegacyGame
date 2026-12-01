@@ -81,6 +81,26 @@ const BASE_ACTIONS: ActionDef[] = [
     },
   },
   {
+    id: 'library',
+    category: 'street',
+    icon: '📚',
+    label: 'Study at the public library',
+    hint: '3 hours · free · warm · builds tech skill (faster with a laptop)',
+    unavailableReason: (s) => {
+      if (s.hour < 9 || s.hour >= 19) return 'The library is open 9:00–19:00.';
+      if (s.needs.hygiene < 25) return 'The librarian asks you to leave (hygiene 25+).';
+      return null;
+    },
+    resolve: (state) => ({
+      hours: 3,
+      mode: 'awake',
+      effects: { addSkillXp: { tech: state.tags.includes('has_laptop') ? 30 : 15 }, needs: { mood: 3 } },
+      text: state.tags.includes('has_laptop')
+        ? 'You work through free online courses on your laptop, plugged in by the window.'
+        : 'You queue for a public computer and work through a free coding tutorial.',
+    }),
+  },
+  {
     id: 'eat_cheap',
     category: 'care',
     icon: '🍔',

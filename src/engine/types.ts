@@ -238,6 +238,12 @@ export interface CrimeDef {
   hint: string;
   /** Street reputation in this path needed to know how. */
   minRep: number;
+  /** E.g. a contact (knows_dealer) or tool (has_laptop). */
+  requiresTags?: string[];
+  requiresTagsText?: string;
+  requiresSkills?: Record<string, number>;
+  /** Hidden entirely until you have the required tags (e.g. a contact). */
+  secret?: boolean;
   hours: number;
   nightOnly?: boolean;
   payout: [number, number];

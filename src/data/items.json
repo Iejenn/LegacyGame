@@ -83,5 +83,15 @@
     "grants": [
       "has_driving_license"
     ]
+  },
+  {
+    "id": "laptop",
+    "name": "Used laptop",
+    "icon": "💻",
+    "price": 350,
+    "description": "Study faster at the library. Some people use them for worse things.",
+    "grants": [
+      "has_laptop"
+    ]
   }
 ]
