@@ -10,3 +10,23 @@ describe('skip with savings', () => {
     expect(after.needs.food).toBeGreaterThan(20);
   });
 });
+
+describe('skip summary', () => {
+  it('explains what the routine did, and the numbers add up', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const start = { ...newGame(seed), pendingChoice: null };
+      const after = skip(start, 'week');
+      const lines = after.log.slice(-3).map((e) => e.text);
+      const routine = lines.find((t) => t.startsWith('Your routine:'));
+      expect(routine, `seed ${seed}`).toBeTruthy();
+      const summary = after.log[after.log.length - 1].text;
+      const total = Number(summary.match(/Money ([+−])\$([\d,]+)/)!.slice(1).join('').replace('−', '-').replace(/[+,]/g, ''));
+      // Sum every (+$x)/(−$x) in the routine line plus the "Bills, pay and events" part.
+      const amounts = [...routine!.matchAll(/([+−])\$([\d,]+)/g)].map(
+        (m) => (m[1] === '−' ? -1 : 1) * Number(m[2].replace(/,/g, '')),
+      );
+      // The meal group's money is listed once; the sum must match the total.
+      expect(amounts.reduce((a, b) => a + b, 0)).toBe(total);
+    }
+  });
+});

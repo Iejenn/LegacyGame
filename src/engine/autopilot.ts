@@ -16,7 +16,7 @@ import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
 import { MOTEL_PRICE } from './housing';
 import { balance, moveMoney } from './money';
-import { NEED_WARNINGS, tick } from './tick';
+import { NEED_WARNINGS, tickDetailed } from './tick';
 import type { GameState, LogEntry } from './types';
 
 export type SkipLength = 'day' | 'week' | 'month';
@@ -135,6 +135,55 @@ function topUpCash(s: GameState): GameState {
   return st;
 }
 
+// How the summary names each routine action.
+const ROUTINE_LABELS: Record<string, string> = {
+  beg: 'begged',
+  day_labour: 'day labour',
+  work_shift: 'worked a shift',
+  eat_cheap: 'fast food',
+  soup_kitchen: 'soup kitchen',
+  dumpster_dive: 'ate from bins',
+  cook_home: 'cooked at home',
+  buy_groceries: 'bought groceries',
+  wash: 'washed up',
+  buy_clothes: 'new clothes',
+  sleep_room: 'slept at home',
+  sleep_car: 'slept in the car',
+  sleep_couch: 'slept on a couch',
+  sleep_shelter: 'night shelter',
+  sleep_motel: 'motel',
+  sleep_rough: 'slept on the street',
+  serve_time: 'days in jail',
+};
+const MEALS = ['eat_cheap', 'soup_kitchen', 'dumpster_dive', 'cook_home'];
+
+const money = (n: number) => (n === 0 ? '' : ` (${n > 0 ? '+' : '−'}$${Math.abs(n).toLocaleString()})`);
+
+/** "Your routine: begged 9× (+$84), ate 6× (fast food 4×, soup kitchen 2×) (−$24), …" */
+function describeRoutine(routine: Record<string, { count: number; money: number }>, total: number): string | null {
+  const ids = Object.keys(routine);
+  if (ids.length === 0) return null;
+  const parts: string[] = [];
+  // Meals grouped, so it's clear how you ate (and what it cost).
+  const meals = MEALS.filter((id) => routine[id]);
+  if (meals.length) {
+    const count = meals.reduce((n, id) => n + routine[id].count, 0);
+    const cost = meals.reduce((n, id) => n + routine[id].money, 0);
+    const detail = meals.map((id) => `${ROUTINE_LABELS[id]} ${routine[id].count}×`).join(', ');
+    parts.push(`ate ${count}× (${detail})${money(cost)}`);
+  }
+  for (const id of ids) {
+    if (MEALS.includes(id)) continue;
+    const { count, money: m } = routine[id];
+    const label = ROUTINE_LABELS[id] ?? id.replaceAll('_', ' ');
+    parts.push(`${label} ${count}×${money(m)}`);
+  }
+  // Whatever the routine didn't cause: bills, paydays, events, savings.
+  const other = total - ids.reduce((n, id) => n + routine[id].money, 0);
+  const otherText = other ? ` Bills, pay and events: ${other > 0 ? '+' : '−'}$${Math.abs(other).toLocaleString()}.` : '';
+  return `Your routine: ${parts.join(', ')}.${otherText}`;
+}
+
 /** Fast-forwards until the target morning or until something needs you. */
 export function skip(state: GameState, length: SkipLength): GameState {
   if (!state.alive || state.pendingChoice) return state;
@@ -143,6 +192,8 @@ export function skip(state: GameState, length: SkipLength): GameState {
   const startMoney = state.money;
   let s = state;
   const happened: LogEntry[] = [];
+  // What the routine did, so the summary can explain where money went.
+  const routine: Record<string, { count: number; money: number }> = {};
   let reason: string | null = null;
 
   // Hard cap so a bug can never freeze the game.
@@ -150,8 +201,18 @@ export function skip(state: GameState, length: SkipLength): GameState {
     if (s.day > targetDay || (s.day === targetDay && s.hour >= WAKE_HOUR)) break;
     s = topUpCash(s);
     const lastBefore = s.log[s.log.length - 1];
-    let next = tick(s, routineAction(s));
-    if (next === s) next = tick(s, 'wait'); // routine picked something unavailable
+    let id = routineAction(s);
+    let result = tickDetailed(s, id);
+    if (result.state === s) {
+      id = 'wait'; // routine picked something unavailable
+      result = tickDetailed(s, id);
+    }
+    const next = result.state;
+    if (id !== 'wait') {
+      const r = (routine[id] ??= { count: 0, money: 0 });
+      r.count++;
+      r.money += result.actionMoney;
+    }
     // New entries = everything after the last entry we had (log may be capped).
     const newEntries = next.log.slice(next.log.lastIndexOf(lastBefore) + 1);
     happened.push(...newEntries);
@@ -174,5 +235,9 @@ export function skip(state: GameState, length: SkipLength): GameState {
       `Money ${delta >= 0 ? '+' : '−'}$${Math.abs(delta)}.` +
       (reason && s.alive ? ` ⏸ Paused: ${reason}` : ''),
   };
-  return { ...s, log: [...state.log, ...kept, summary].slice(-300) };
+  const routineLine = describeRoutine(routine, delta);
+  const routineEntry: LogEntry[] = routineLine
+    ? [{ day: s.day, hour: s.hour, kind: 'event', text: routineLine }]
+    : [];
+  return { ...s, log: [...state.log, ...kept, ...routineEntry, summary].slice(-300) };
 }
