@@ -1,0 +1,110 @@
+// Skipping time: Next day / Next week / Next month.
+//
+// The game still simulates every hour, but a *routine* picks your actions:
+// eat when hungry, work your shifts, wash, sleep in the best place you can
+// afford. It stops (pauses) the moment something needs you: a choice event,
+// a warning (overdue rent, no-show, getting fired), a promotion, a need
+// going critical, or death.
+//
+// Trade-off by design: the routine never searches for jobs, applies,
+// shops or takes risks. Skipping is fast, but you miss opportunities.
+
+import { getAction } from './actions';
+import { MOTEL_PRICE, ROOM_RENT } from './housing';
+import { NEED_WARNINGS, tick } from './tick';
+import type { GameState, LogEntry } from './types';
+
+export type SkipLength = 'day' | 'week' | 'month';
+
+const SKIP_DAYS: Record<SkipLength, number> = { day: 1, week: 7, month: 30 };
+const WAKE_HOUR = 6;
+
+const can = (s: GameState, id: string) => getAction(id)?.unavailableReason(s) === null;
+
+/** Best place to sleep right now. Never spends rent money on a motel. */
+function bestSleep(s: GameState): string | null {
+  const options = ['sleep_room', 'sleep_couch', 'sleep_shelter'];
+  // Motel only when it doesn't put the next rent payment at risk.
+  if (s.money >= MOTEL_PRICE + (s.bills.length ? ROOM_RENT : 0) + 60) options.push('sleep_motel');
+  options.push('sleep_rough');
+  return options.find((id) => can(s, id)) ?? null;
+}
+
+/** The routine: what you'd sensibly do this hour on autopilot. */
+export function routineAction(s: GameState): string {
+  const n = s.needs;
+  const bedtime = s.hour >= 22 || s.hour < 5;
+  const shelterTime = !s.tags.includes('has_address') && !(s.counters.couch_nights > 0) && s.hour >= 18;
+
+  if (n.food < 45 && can(s, 'eat_cheap')) return 'eat_cheap';
+  if (can(s, 'work_shift')) return 'work_shift';
+  if (n.energy < 25 || bedtime) {
+    const sleep = bestSleep(s);
+    if (sleep) return sleep;
+  }
+  // Get to the shelter early, before the beds run out.
+  if (shelterTime && can(s, 'sleep_shelter') && n.energy <= 85) return 'sleep_shelter';
+  if (n.hygiene < 50 && can(s, 'wash')) return 'wash';
+  if (!s.job && can(s, 'day_labour')) return 'day_labour';
+  // About to have a shift? Wait for it instead of wandering off.
+  if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
+  if (!s.job && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
+  return 'wait';
+}
+
+function pauseReason(entries: LogEntry[], s: GameState): string | null {
+  if (!s.alive) return 'You died.';
+  if (s.pendingChoice) return 'Something needs your decision.';
+  // Hungry/tired/smelly/sad warnings are the routine's job to handle; anything
+  // else (overdue rent, no-shows, getting fired, illness) needs you. Starving
+  // with no money is checked separately below.
+  const routine = [NEED_WARNINGS.food, NEED_WARNINGS.energy, NEED_WARNINGS.hygiene, NEED_WARNINGS.mood];
+  const warning = entries.find((e) => e.kind === 'warning' && !routine.includes(e.text));
+  if (warning) return warning.text;
+  const promo = entries.find((e) => e.text.includes('Promotion!'));
+  if (promo) return 'You got promoted!';
+  if (s.needs.health < 25) return 'Your health is getting dangerously low.';
+  if (s.needs.food < 15 && !can(s, 'eat_cheap')) return "You're starving and can't afford food.";
+  return null;
+}
+
+/** Fast-forwards until the target morning or until something needs you. */
+export function skip(state: GameState, length: SkipLength): GameState {
+  if (!state.alive || state.pendingChoice) return state;
+
+  const targetDay = state.day + SKIP_DAYS[length];
+  const startMoney = state.money;
+  let s = state;
+  const happened: LogEntry[] = [];
+  let reason: string | null = null;
+
+  // Hard cap so a bug can never freeze the game.
+  for (let i = 0; i < 2000; i++) {
+    if (s.day > targetDay || (s.day === targetDay && s.hour >= WAKE_HOUR)) break;
+    const lastBefore = s.log[s.log.length - 1];
+    let next = tick(s, routineAction(s));
+    if (next === s) next = tick(s, 'wait'); // routine picked something unavailable
+    // New entries = everything after the last entry we had (log may be capped).
+    const newEntries = next.log.slice(next.log.lastIndexOf(lastBefore) + 1);
+    happened.push(...newEntries);
+    s = next;
+    reason = pauseReason(newEntries, s);
+    if (reason) break;
+  }
+
+  // Keep the story readable: drop the routine's own "you did X" lines,
+  // keep events, paydays, warnings and choices.
+  const kept = happened.filter((e) => e.kind !== 'action');
+  const days = s.day - state.day;
+  const delta = s.money - startMoney;
+  const summary: LogEntry = {
+    day: s.day,
+    hour: s.hour,
+    kind: 'event',
+    text:
+      `⏩ ${days === 0 ? 'A few hours' : `${days} ${days === 1 ? 'day' : 'days'}`} pass. ` +
+      `Money ${delta >= 0 ? '+' : '−'}$${Math.abs(delta)}.` +
+      (reason && s.alive ? ` ⏸ Paused: ${reason}` : ''),
+  };
+  return { ...s, log: [...state.log, ...kept, summary].slice(-300) };
+}

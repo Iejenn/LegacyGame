@@ -41,6 +41,22 @@ const isDaytime = (hour: number) => hour >= 7 && hour < 21;
 
 const BASE_ACTIONS: ActionDef[] = [
   {
+    // Lets time pass, e.g. waiting for the shelter to open. Also what the
+    // routine does when there's nothing useful to do.
+    id: 'wait',
+    category: 'street',
+    icon: '⏳',
+    label: 'Hang around',
+    hint: '1 hour · let time pass',
+    unavailableReason: () => null,
+    resolve: (state) => ({
+      hours: 1,
+      mode: 'awake',
+      effects: {},
+      text: state.tags.includes('has_address') ? 'You kill an hour in your room.' : 'You sit on a bench and watch people go by.',
+    }),
+  },
+  {
     id: 'beg',
     category: 'street',
     icon: '🪙',

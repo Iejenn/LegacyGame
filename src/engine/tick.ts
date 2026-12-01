@@ -12,7 +12,7 @@ import type { ChoiceDef, Effects, GameState, LogEntry, NeedKey } from './types';
 
 const LOW_NEED_WARNING = 20;
 
-const NEED_WARNINGS: Record<NeedKey, string> = {
+export const NEED_WARNINGS: Record<NeedKey, string> = {
   food: 'You are starving. Find food soon.',
   energy: 'You are exhausted. You need sleep.',
   hygiene: 'You smell. People are keeping their distance.',
@@ -135,7 +135,13 @@ export function resolveChoice(state: GameState, index: number): GameState {
   s = addLog(s, `→ ${choice.label}. ${outcome.text}`, 'action');
   s = applyEffects(s, outcome.effects);
   if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
-  return { ...s, rngState: rng.state };
+  return { ...s, log: capLog(s.log), rngState: rng.state };
+}
+
+/** Saves stay small over a long life: keep only the recent story. */
+const LOG_LIMIT = 300;
+function capLog(log: LogEntry[]): LogEntry[] {
+  return log.length > LOG_LIMIT ? log.slice(-LOG_LIMIT) : log;
 }
 
 export function tick(state: GameState, actionId: string): GameState {
@@ -171,5 +177,5 @@ export function tick(state: GameState, actionId: string): GameState {
     }
   }
 
-  return { ...s, rngState: rng.state };
+  return { ...s, log: capLog(s.log), rngState: rng.state };
 }

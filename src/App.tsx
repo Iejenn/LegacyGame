@@ -3,10 +3,12 @@
 
 import { useEffect, useState } from 'react';
 import { newGame } from './engine/newGame';
+import { skip, type SkipLength } from './engine/autopilot';
 import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
 import { ActionList } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
+import { SkipBar } from './ui/SkipBar';
 import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 
@@ -37,6 +39,7 @@ export default function App() {
   }, [state]);
 
   const handleAction = (actionId: string) => setState((prev) => tick(prev, actionId));
+  const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   const startNewLife = () => setState(newGame());
 
@@ -61,6 +64,7 @@ export default function App() {
       <LifeLog entries={state.log} />
 
       {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
+      {state.alive && !state.pendingChoice && <SkipBar onSkip={handleSkip} />}
       {state.alive && !state.pendingChoice && <ActionList state={state} onAction={handleAction} />}
     </main>
   );
