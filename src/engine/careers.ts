@@ -178,14 +178,14 @@ export function hireChecklist(state: GameState, career: CareerDef): CheckItem[] 
 }
 
 /** Picks `count` random employers you don't already work for or have a lead at. */
-function drawLeads(state: GameState, rng: Rng, count: number): Lead[] {
+function drawLeads(state: GameState, rng: Rng, count: number, source: string): Lead[] {
   const pool = CAREERS.filter(
     (c) => c.id !== state.job?.careerId && !state.leads.some((l) => l.careerId === c.id),
   );
   const picked: Lead[] = [];
   while (picked.length < count && pool.length > 0) {
     const [career] = pool.splice(rng.int(0, pool.length - 1), 1);
-    picked.push({ careerId: career.id, expiresDay: state.day + LEAD_DAYS - 1 });
+    picked.push({ careerId: career.id, expiresDay: state.day + LEAD_DAYS - 1, source });
   }
   return picked;
 }
@@ -263,7 +263,7 @@ function searchActions(): ActionDef[] {
       return m.blocker(s);
     },
     resolve: (state: GameState, rng: Rng): ActionOutcome => {
-      const leads = drawLeads(state, rng, m.count);
+      const leads = drawLeads(state, rng, m.count, m.id);
       return {
         hours: 1,
         mode: 'awake',

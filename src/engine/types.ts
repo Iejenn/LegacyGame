@@ -79,6 +79,8 @@ export interface Job {
 export interface Lead {
   careerId: string;
   expiresDay: number; // last day you can still apply
+  /** Where you found it: board, newspaper or phone. */
+  source?: string;
 }
 
 export interface OwnedBusiness {

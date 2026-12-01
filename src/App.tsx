@@ -27,8 +27,8 @@ export default function App() {
   // Which save slot is being played; null = on the start screen.
   const [slot, setSlot] = useState<number | null>(null);
   const [category, setCategory] = useState<ActionCategory>('street');
-  // The job offers popup opens right after a job search.
-  const [offersOpen, setOffersOpen] = useState(false);
+  // The job offers popup opens right after a job search, for that search only.
+  const [offersFrom, setOffersFrom] = useState<string | null>(null);
 
   // The life being played lives in its slot.
   const state = slot === null ? null : slots[slot];
@@ -64,8 +64,8 @@ export default function App() {
 
   const handleAction = (actionId: string) => {
     setState((prev) => tick(prev, actionId));
-    if (actionId.startsWith('search_')) setOffersOpen(true);
-    if (actionId.startsWith('apply_')) setOffersOpen(false);
+    if (actionId.startsWith('search_')) setOffersFrom(actionId.replace('search_', ''));
+    if (actionId.startsWith('apply_')) setOffersFrom(null);
   };
   const handleInteract = (personId: number, kind: InteractionKind) =>
     setState((prev) => interact(prev, personId, kind));
@@ -110,8 +110,8 @@ export default function App() {
           )}
         </div>
       </div>
-      {offersOpen && state.alive && !state.pendingChoice && (
-        <OffersSheet state={state} onApply={handleAction} onClose={() => setOffersOpen(false)} />
+      {offersFrom && state.alive && !state.pendingChoice && (
+        <OffersSheet state={state} source={offersFrom} onApply={handleAction} onClose={() => setOffersFrom(null)} />
       )}
     </main>
   );
