@@ -9,7 +9,8 @@ import { ActionList } from './ui/ActionList';
 import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 
-const SAVE_KEY = 'legacy-save-v1';
+// v2: saves now include a character name; old v1 saves are simply ignored.
+const SAVE_KEY = 'legacy-save-v2';
 
 // Browser storage can be unavailable (private mode etc.), so never let it crash the game.
 function loadSave(): GameState | null {
@@ -38,19 +39,25 @@ export default function App() {
 
   return (
     <main className="game">
-      <h1>Legacy</h1>
       <StatusBar state={state} />
-      <LifeLog entries={state.log} />
-      {state.alive ? (
-        <ActionList state={state} onAction={handleAction} />
-      ) : (
-        <div className="death">
-          <p>You survived until day {state.day}.</p>
-          <button className="action" onClick={startNewLife}>
-            <span className="action-label">Start a new life</span>
+
+      {!state.alive && (
+        <section className="death">
+          <div className="death-kicker">The end</div>
+          <h2>{state.name}</h2>
+          <p>{state.causeOfDeath}</p>
+          <p className="death-stats">
+            Survived {state.day} {state.day === 1 ? 'day' : 'days'} · died with ${state.money}
+          </p>
+          <button className="primary" onClick={startNewLife}>
+            Start a new life →
           </button>
-        </div>
+        </section>
       )}
+
+      <LifeLog entries={state.log} />
+
+      {state.alive && <ActionList state={state} onAction={handleAction} />}
     </main>
   );
 }

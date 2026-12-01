@@ -1,31 +1,74 @@
-// Every action as a button. Unavailable actions stay visible with the
-// reason, so players learn the rules (design pillar 3: readable cause and effect).
+// Side rail of categories + the action cards for the selected one.
+// Locked actions stay visible with the reason, so players learn the rules
+// (design pillar 3: readable cause and effect).
 
-import { ACTIONS } from '../engine/actions';
+import { useState } from 'react';
+import { ACTIONS, type ActionCategory } from '../engine/actions';
 import type { GameState } from '../engine/types';
+
+const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
+  { id: 'street', icon: '🏙️', label: 'Street' },
+  { id: 'work', icon: '💼', label: 'Work' },
+  { id: 'care', icon: '🍽️', label: 'Care' },
+  { id: 'shop', icon: '🛍️', label: 'Shop' },
+];
 
 interface Props {
   state: GameState;
   onAction: (actionId: string) => void;
 }
 
-export function ActionList({ state, onAction }: Props) {
+export function CategoryRail({ active, onSelect, state }: { active: ActionCategory; onSelect: (c: ActionCategory) => void; state: GameState }) {
   return (
-    <div className="actions">
-      {ACTIONS.map((action) => {
-        const reason = action.unavailableReason(state);
+    <nav className="rail" aria-label="Action categories">
+      {CATEGORIES.map((cat) => {
+        // Small dot when something in this tab is doable right now.
+        const hasAvailable = ACTIONS.some((a) => a.category === cat.id && a.unavailableReason(state) === null);
         return (
           <button
-            key={action.id}
-            className="action"
-            disabled={reason !== null}
-            onClick={() => onAction(action.id)}
+            key={cat.id}
+            className={`rail-tab ${active === cat.id ? 'active' : ''}`}
+            onClick={() => onSelect(cat.id)}
+            aria-pressed={active === cat.id}
           >
-            <span className="action-label">{action.label}</span>
-            <span className="action-hint">{reason ?? action.hint}</span>
+            <span className="rail-icon" aria-hidden>
+              {cat.icon}
+            </span>
+            <span className="rail-label">{cat.label}</span>
+            {hasAvailable && <span className="rail-dot" aria-hidden />}
           </button>
         );
       })}
+    </nav>
+  );
+}
+
+export function ActionList({ state, onAction }: Props) {
+  const [category, setCategory] = useState<ActionCategory>('street');
+  const actions = ACTIONS.filter((a) => a.category === category);
+
+  return (
+    <div className="play">
+      <CategoryRail active={category} onSelect={setCategory} state={state} />
+      <div className="cards">
+        {actions.map((action) => {
+          const reason = action.unavailableReason(state);
+          return (
+            <button
+              key={action.id}
+              className={`card ${reason ? 'locked' : ''}`}
+              disabled={reason !== null}
+              onClick={() => onAction(action.id)}
+            >
+              <span className="card-icon" aria-hidden>
+                {action.icon}
+              </span>
+              <span className="card-label">{action.label}</span>
+              <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

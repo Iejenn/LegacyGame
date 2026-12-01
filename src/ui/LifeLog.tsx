@@ -1,25 +1,19 @@
-// The story of your life so far, newest at the bottom.
+// The story feed. Newest first, so the latest thing that happened to you
+// is always at the top without scrolling.
 
-import { useEffect, useRef } from 'react';
 import type { LogEntry } from '../engine/types';
 import { formatTime } from './format';
 
 export function LifeLog({ entries }: { entries: LogEntry[] }) {
-  const endRef = useRef<HTMLDivElement>(null);
-
-  // Keep the newest line in view after every action.
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [entries.length]);
-
+  const recent = entries.slice(-14).reverse();
   return (
-    <div className="log">
-      {entries.slice(-60).map((entry, i) => (
-        <p key={i} className={`log-${entry.kind}`}>
-          <span className="log-time">{formatTime(entry.day, entry.hour)}</span> {entry.text}
-        </p>
+    <section className="feed" aria-live="polite">
+      {recent.map((entry, i) => (
+        <article key={entries.length - i} className={`story story-${entry.kind} ${i === 0 ? 'latest' : ''}`}>
+          <div className="story-time">{formatTime(entry.day, entry.hour)}</div>
+          <p className="story-text">{entry.text}</p>
+        </article>
       ))}
-      <div ref={endRef} />
-    </div>
+    </section>
   );
 }

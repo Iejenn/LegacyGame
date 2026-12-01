@@ -22,6 +22,7 @@ export interface LogEntry {
 }
 
 export interface GameState {
+  name: string;
   day: number; // starts at 1
   hour: number; // 0–23
   money: number; // whole dollars
@@ -55,6 +56,7 @@ export type ActivityMode = 'awake' | 'sleeping' | 'working';
 export interface ItemDef {
   id: string;
   name: string;
+  icon: string;
   price: number;
   description: string;
   grants: string[]; // tags added while owned

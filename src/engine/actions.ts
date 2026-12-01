@@ -15,8 +15,13 @@ export interface ActionOutcome {
   text: string;
 }
 
+/** Which menu tab an action lives under. */
+export type ActionCategory = 'street' | 'work' | 'care' | 'shop';
+
 export interface ActionDef {
   id: string;
+  category: ActionCategory;
+  icon: string;
   label: string;
   /** Short hint shown under the button. */
   hint: string;
@@ -30,6 +35,8 @@ const isDaytime = (hour: number) => hour >= 7 && hour < 21;
 const BASE_ACTIONS: ActionDef[] = [
   {
     id: 'beg',
+    category: 'street',
+    icon: '🪙',
     label: 'Beg for change',
     hint: '2 hours · better by day and when you look clean',
     unavailableReason: () => null,
@@ -51,6 +58,8 @@ const BASE_ACTIONS: ActionDef[] = [
   },
   {
     id: 'eat_cheap',
+    category: 'care',
+    icon: '🍔',
     label: 'Buy a cheap meal ($6)',
     hint: '1 hour · food +45',
     unavailableReason: (s) => (s.money < 6 ? 'You need $6.' : null),
@@ -63,6 +72,8 @@ const BASE_ACTIONS: ActionDef[] = [
   },
   {
     id: 'wash',
+    category: 'care',
+    icon: '🚿',
     label: 'Wash up in a public restroom',
     hint: '1 hour · hygiene +35 · open 7:00–21:00',
     unavailableReason: (s) => (isDaytime(s.hour) ? null : 'The restrooms are closed at night.'),
@@ -75,6 +86,8 @@ const BASE_ACTIONS: ActionDef[] = [
   },
   {
     id: 'day_labour',
+    category: 'work',
+    icon: '🔨',
     label: 'Wait for day labour',
     hint: 'Pickup 6:00–9:00 · 8 hours work · $60',
     unavailableReason: (s) => {
@@ -104,6 +117,8 @@ const BASE_ACTIONS: ActionDef[] = [
   },
   {
     id: 'sleep_rough',
+    category: 'street',
+    icon: '📦',
     label: 'Sleep on the street',
     hint: '8 hours · restores energy · hard on health',
     unavailableReason: (s) => (s.needs.energy > 85 ? "You're not tired enough to sleep." : null),
@@ -130,6 +145,8 @@ const BASE_ACTIONS: ActionDef[] = [
 function itemActions(): ActionDef[] {
   return ITEMS.map((item) => ({
     id: `buy_${item.id}`,
+    category: 'shop' as const,
+    icon: item.icon,
     label: `Buy ${item.name.toLowerCase()} ($${item.price})`,
     hint: `1 hour · ${item.description}`,
     unavailableReason: (s: GameState) => {

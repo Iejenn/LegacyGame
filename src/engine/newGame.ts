@@ -8,8 +8,12 @@ export const INTRO_TEXT = [
   'You have $25, the clothes you are wearing, and nowhere to go.',
 ];
 
+// Picked from the seed so the same seed always gives the same person.
+const NAMES = ['Alex Morgan', 'Sam Rivera', 'Jordan Blake', 'Casey Novak', 'Riley Quinn', 'Jamie Cole', 'Taylor Reed', 'Drew Harper'];
+
 export function newGame(seed: number = Date.now()): GameState {
   return {
+    name: NAMES[Math.abs(seed | 0) % NAMES.length],
     day: 1,
     hour: 14, // kicked out after lunch
     money: 25,

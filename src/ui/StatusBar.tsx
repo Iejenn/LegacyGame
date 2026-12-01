@@ -1,41 +1,70 @@
-// Shows the clock, money and all needs at a glance.
+// Top card: who you are, the clock, your cash and every need at a glance.
 
 import type { GameState, NeedKey } from '../engine/types';
 import { formatTime } from './format';
 
-const NEED_LABELS: Record<NeedKey, string> = {
-  food: 'Food',
-  energy: 'Energy',
-  hygiene: 'Hygiene',
-  health: 'Health',
-  mood: 'Mood',
-};
+const NEEDS: { key: NeedKey; icon: string; label: string }[] = [
+  { key: 'health', icon: '❤️', label: 'Health' },
+  { key: 'food', icon: '🍞', label: 'Food' },
+  { key: 'energy', icon: '⚡', label: 'Energy' },
+  { key: 'hygiene', icon: '🧼', label: 'Hygiene' },
+  { key: 'mood', icon: '🙂', label: 'Mood' },
+];
+
+// Same thresholds everywhere so colour always means the same thing.
+function needLevel(value: number): 'ok' | 'low' | 'critical' {
+  return value < 20 ? 'critical' : value < 50 ? 'low' : 'ok';
+}
 
 export function StatusBar({ state }: { state: GameState }) {
   return (
-    <div className="status">
-      <div className="status-top">
-        <span>{formatTime(state.day, state.hour)}</span>
-        <span className="money">${state.money}</span>
+    <header className="hud">
+      <div className="hud-top">
+        <div className="who">
+          <div className="avatar" aria-hidden>
+            {state.name.charAt(0)}
+          </div>
+          <div>
+            <div className="name">{state.name}</div>
+            <div className="sub">
+              {formatTime(state.day, state.hour)} · {state.tags.includes('has_address') ? 'Housed' : 'Homeless'}
+            </div>
+          </div>
+        </div>
+        <div className="cash">
+          <span className="cash-label">Cash</span>
+          <span className="cash-value">${state.money.toLocaleString()}</span>
+        </div>
       </div>
+
       <div className="needs">
-        {(Object.keys(NEED_LABELS) as NeedKey[]).map((key) => {
+        {NEEDS.map(({ key, icon, label }) => {
           const value = state.needs[key];
-          const level = value < 20 ? 'critical' : value < 50 ? 'low' : 'ok';
           return (
-            <div key={key} className="need">
-              <span className="need-label">{NEED_LABELS[key]}</span>
-              <div className="bar">
-                <div className={`bar-fill ${level}`} style={{ width: `${value}%` }} />
+            <div key={key} className={`need ${needLevel(value)}`}>
+              <div className="need-row">
+                <span className="need-label">
+                  <span aria-hidden>{icon}</span> {label}
+                </span>
+                <span className="need-value">{value}</span>
               </div>
-              <span className="need-value">{value}</span>
+              <div className="bar">
+                <div className="bar-fill" style={{ width: `${value}%` }} />
+              </div>
             </div>
           );
         })}
       </div>
+
       {state.inventory.length > 0 && (
-        <div className="inventory">Carrying: {state.inventory.join(', ').replaceAll('_', ' ')}</div>
+        <div className="inventory">
+          {state.inventory.map((id) => (
+            <span key={id} className="chip">
+              {id.replaceAll('_', ' ')}
+            </span>
+          ))}
+        </div>
       )}
-    </div>
+    </header>
   );
 }
