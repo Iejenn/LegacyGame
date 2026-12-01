@@ -127,6 +127,14 @@ After v0.2 the engine should barely change — most work becomes content.
 
 - **Presentation: text and menus only.** No visual assets — keeps scope small and all effort goes into systems and content. (Decided 2026-12-01.)
 
+- **Time & pacing: simulate day by day, pause on events (like FIFA career mode).** (Decided 2026-12-01.)
+  - The engine always simulates **one day at a time**. The player chooses how far to go: **Next day**, **Next week** or **Next month**.
+  - While skipping, a **routine** runs automatically (work your shifts, eat, sleep, pay rent).
+  - The sim **pauses and asks for input** when something important happens: a choice event, a need dropping to critical, money running out, a job offer, a relationship moment.
+  - Trade-off is the player's: playing day by day = full control; skipping = faster but you may miss opportunities and react later to problems.
+  - Within a day, hour-based actions (beg, wash, buy) still exist for the survival phase.
+- **UI: compact sticky header** (name, clock, cash, one row of needs) so the screen stays free for story and actions as the game grows. Inventory lives in its own tab, not the header.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

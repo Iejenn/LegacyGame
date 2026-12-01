@@ -16,36 +16,31 @@ function needLevel(value: number): 'ok' | 'low' | 'critical' {
   return value < 20 ? 'critical' : value < 50 ? 'low' : 'ok';
 }
 
+// Compact on purpose: one line for identity + cash, one line for all needs,
+// so the screen stays free for the story and actions (and future stats).
 export function StatusBar({ state }: { state: GameState }) {
   return (
     <header className="hud">
       <div className="hud-top">
+        <div className="avatar" aria-hidden>
+          {state.name.charAt(0)}
+        </div>
         <div className="who">
-          <div className="avatar" aria-hidden>
-            {state.name.charAt(0)}
-          </div>
-          <div>
-            <div className="name">{state.name}</div>
-            <div className="sub">
-              {formatTime(state.day, state.hour)} · {state.tags.includes('has_address') ? 'Housed' : 'Homeless'}
-            </div>
+          <div className="name">{state.name}</div>
+          <div className="sub">
+            {formatTime(state.day, state.hour)} · {state.tags.includes('has_address') ? 'Housed' : 'Homeless'}
           </div>
         </div>
-        <div className="cash">
-          <span className="cash-label">Cash</span>
-          <span className="cash-value">${state.money.toLocaleString()}</span>
-        </div>
+        <div className="cash-value">${state.money.toLocaleString()}</div>
       </div>
 
       <div className="needs">
         {NEEDS.map(({ key, icon, label }) => {
           const value = state.needs[key];
           return (
-            <div key={key} className={`need ${needLevel(value)}`}>
+            <div key={key} className={`need ${needLevel(value)}`} title={`${label}: ${value}`}>
               <div className="need-row">
-                <span className="need-label">
-                  <span aria-hidden>{icon}</span> {label}
-                </span>
+                <span aria-label={label}>{icon}</span>
                 <span className="need-value">{value}</span>
               </div>
               <div className="bar">
@@ -55,16 +50,6 @@ export function StatusBar({ state }: { state: GameState }) {
           );
         })}
       </div>
-
-      {state.inventory.length > 0 && (
-        <div className="inventory">
-          {state.inventory.map((id) => (
-            <span key={id} className="chip">
-              {id.replaceAll('_', ' ')}
-            </span>
-          ))}
-        </div>
-      )}
     </header>
   );
 }

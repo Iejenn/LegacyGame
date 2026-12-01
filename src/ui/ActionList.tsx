@@ -51,6 +51,16 @@ export function ActionList({ state, onAction }: Props) {
     <div className="play">
       <CategoryRail active={category} onSelect={setCategory} state={state} />
       <div className="cards">
+        {category === 'shop' && state.inventory.length > 0 && (
+          <div className="owned">
+            You own:{' '}
+            {state.inventory.map((id) => (
+              <span key={id} className="chip">
+                {id.replaceAll('_', ' ')}
+              </span>
+            ))}
+          </div>
+        )}
         {actions.map((action) => {
           const reason = action.unavailableReason(state);
           return (

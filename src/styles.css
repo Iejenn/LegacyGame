@@ -42,33 +42,35 @@ button { font: inherit; color: inherit; }
   gap: 12px;
 }
 
-/* ---------- HUD ---------- */
+/* ---------- HUD (compact, sticky) ---------- */
 .hud {
-  background: linear-gradient(180deg, var(--panel-2), var(--panel));
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 14px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -12px -12px 0;
+  padding: 10px 14px 10px;
+  background: rgba(15, 13, 10, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
 }
-.hud-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.who { display: flex; align-items: center; gap: 12px; }
+.hud-top { display: flex; align-items: center; gap: 10px; }
 .avatar {
-  width: 46px; height: 46px; flex: none;
+  width: 34px; height: 34px; flex: none;
   display: grid; place-items: center;
   border-radius: 50%;
-  font-family: var(--serif); font-size: 24px; font-weight: 600;
+  font-family: var(--serif); font-size: 18px; font-weight: 700;
   color: #1a1408;
   background: radial-gradient(circle at 30% 30%, var(--gold-hi), var(--gold) 55%, var(--gold-deep));
-  box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px var(--gold-deep);
 }
-.name { font-family: var(--serif); font-size: 22px; font-weight: 600; line-height: 1.1; }
-.sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-.cash { text-align: right; }
-.cash-label { display: block; color: var(--muted); font-size: 12px; }
+.who { flex: 1; }
+.name { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .cash-value {
   font-family: var(--serif);
-  font-size: clamp(26px, 7vw, 34px);
+  font-size: 26px;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   background: linear-gradient(180deg, var(--gold-hi), var(--gold) 50%, var(--gold-deep));
   -webkit-background-clip: text;
@@ -76,28 +78,20 @@ button { font: inherit; color: inherit; }
   color: transparent;
 }
 
-.needs {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 10px 16px;
-}
-.need-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-.need-label { color: var(--muted); }
-.need-value { font-variant-numeric: tabular-nums; font-weight: 700; }
-.bar { height: 6px; background: #26221a; border-radius: 99px; overflow: hidden; }
+.needs { margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.need-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 3px; }
+.need-value { font-variant-numeric: tabular-nums; font-weight: 800; }
+.bar { height: 4px; background: #26221a; border-radius: 99px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width 0.4s ease; }
 .need.low .bar-fill { background: var(--low); }
 .need.low .need-value { color: var(--low); }
 .need.critical .bar-fill { background: var(--critical); }
 .need.critical .need-value { color: var(--critical); }
 
-.inventory { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.owned { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .chip {
   font-size: 12px; padding: 3px 10px; border-radius: 99px;
-  border: 1px solid var(--line); color: var(--muted); text-transform: capitalize;
+  border: 1px solid var(--line); color: var(--ink); text-transform: capitalize;
 }
 
 /* ---------- Story feed ---------- */
@@ -123,7 +117,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Rail + action cards ---------- */
 .play { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: start; }
-.rail { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 12px; }
+.rail { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 84px; }
 .rail-tab {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
