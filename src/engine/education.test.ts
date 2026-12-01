@@ -47,6 +47,8 @@ describe('education', () => {
     let s = tick(base({ day: 1, hour: 10, money: 0, tags: ['has_address'] }), 'loan_ged');
     for (const day of [8, 9, 10, 11]) s = processBills({ ...s, day, money: 0 });
     expect(s.tags).toContain('bad_credit');
-    expect(s.bills.find((b) => b.id === 'loan_ged')!.amount).toBeGreaterThan(25);
+    const loan = s.bills.find((b) => b.id === 'loan_ged')!;
+    expect(loan.amount).toBe(25); // no compounding
+    expect(loan.remainingPayments).toBeGreaterThan(15); // missed + late fee added to the end
   });
 });

@@ -19,6 +19,12 @@ function richLife(): GameState {
 }
 
 describe('storylets', () => {
+  it('every choice event has at least one option with no requirements', () => {
+    for (const st of STORYLETS.filter((x) => x.choices)) {
+      expect(st.choices!.some((c) => !c.requires), st.id).toBe(true);
+    }
+  });
+
   it('ids are unique', () => {
     const ids = STORYLETS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);

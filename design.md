@@ -162,6 +162,12 @@ After v0.2 the engine should barely change — most work becomes content.
 
 - **Cost of living.** (Built 2026-12-01, after a simulated warehouse worker retired with $1.5M.) Progressive income tax on wages (10/22/32%); cash work, gigs and crime untaxed. Weekly costs by home (room $25, apartment $80, house $120) plus phone plan ($20) and car upkeep ($30). Rent +3%/year, wages +2%/year. Lifestyle setting (Frugal 15% / Normal 50% / Comfortable 75% of pay *above essentials*, trading savings for mood). Medical bills more likely with age and poor health; insurance ($35/week) covers 90%; unpaid bills become medical debt. Things wear out (phone 3y, laptop 4y, bike 5y…), clothes wear out after ~8 months and hurt interviews and office work. Result at 65: stuck at entry level ≈ $40k in day-1 money; manager in a room ≈ $430k; manager with apartment, phone and car ≈ $260k.
 
+- **World events.** (Built 2026-12-01.) About one every four months, lasting weeks: recession (fewer hires, lower pay, layoffs, markets −15%), boom, heatwave, cold snap (rough sleeping dangerous, shelters full), police crackdown, festival season, flu season. Shown in the header; systems read `worldMod()`.
+- **Events.** 80 storylets. Conditions can check your partner/children/friends, your age, a child's age and the world event; `{partner}`/`{child}`/`{friend}`/`{pet}` are filled with real names; effects can change closeness. Choice events have cooldowns (default 30 days) and never appear when every option is locked.
+- **Money tab.** (Built 2026-12-01.) Net worth; savings (~3%/yr, needs an address), index fund (~7%/yr average, swings), crypto (wild, can crash) — instant deposits/withdrawals; house value tracked and sellable. Heirs inherit 70% of accounts. While skipping, the routine dips into savings when cash runs short.
+- **Businesses.** (Built 2026-12-01.) Dog-walking ($500), cleaning ($2.5k), taco truck ($8k), recording studio ($25k), security firm ($40k), restaurant ($120k), each with requirements. Weekly profit from reputation × economy × luck; work there 2+ days a week or hire a manager; neglect loses money; bankruptcy if you can't cover a loss. At 3 days/week: taco truck ~$30k/yr, studio ~$60k/yr, restaurant ~$240k/yr. Passed on to heirs.
+- **Debt.** Missing payments on a debt adds payments to the end (linear) instead of compounding fees.
+
 ## 10. Open questions
 
 - Setting: real-world currency/city (US $ / Dutch €) or fictional?

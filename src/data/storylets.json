@@ -749,7 +749,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 30
   },
   {
     "id": "choice_rosa_double",
@@ -794,7 +795,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 14
   },
   {
     "id": "choice_shelter_recruiter",
@@ -905,7 +907,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 7
   },
   {
     "id": "choice_crew_offer",
@@ -1289,7 +1292,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 45
   },
   {
     "id": "ch_partner_anniversary",
@@ -1356,7 +1360,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 300
   },
   {
     "id": "ch_partner_ex_text",
@@ -1422,7 +1427,8 @@
           "effects": {}
         }
       }
-    ]
+    ],
+    "cooldownDays": 180
   },
   {
     "id": "ch_partner_wants_kids",
@@ -1657,7 +1663,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 90
   },
   {
     "id": "ch_child_wants_phone",
@@ -1862,7 +1869,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 60
   },
   {
     "id": "ch_friend_loan",
@@ -1918,7 +1926,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 120
   },
   {
     "id": "ch_friend_wedding",
@@ -2093,7 +2102,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 120
   },
   {
     "id": "ev_dog_park_friend",
@@ -2186,7 +2196,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 21
   },
   {
     "id": "ch_coworker_credit",
@@ -2229,7 +2240,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 90
   },
   {
     "id": "ch_job_poached",
@@ -2271,7 +2283,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 365
   },
   {
     "id": "ev_work_bonus",
@@ -2327,7 +2340,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 180
   },
   {
     "id": "ch_street_outreach",
@@ -2460,7 +2474,7 @@
   {
     "id": "ch_scam_call",
     "text": "A call from \"your bank\": suspicious activity, please confirm your card details.",
-    "chance": 0.04,
+    "chance": 0.02,
     "when": {
       "hasTags": [
         "has_phone"
@@ -2501,7 +2515,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 180
   },
   {
     "id": "ch_lottery",
@@ -2542,7 +2557,8 @@
           "effects": {}
         }
       }
-    ]
+    ],
+    "cooldownDays": 30
   },
   {
     "id": "ch_found_cash",
@@ -2608,7 +2624,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 365
   },
   {
     "id": "ch_doctor_checkup",
@@ -2652,7 +2669,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 365
   },
   {
     "id": "ch_midlife",
@@ -2816,7 +2834,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 60
   },
   {
     "id": "ev_heatwave_fan",
@@ -2888,7 +2907,8 @@
           }
         }
       }
-    ]
+    ],
+    "cooldownDays": 10
   },
   {
     "id": "ev_festival_crowd",

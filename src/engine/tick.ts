@@ -116,10 +116,17 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     const storylet = STORYLETS[(offset + k) % STORYLETS.length];
     const seenTag = `seen_${storylet.id}`;
     if (storylet.once && state.tags.includes(seenTag)) continue;
+    const lastSeen = state.counters[`seen_day_${storylet.id}`];
+    const cooldown = storylet.cooldownDays ?? (storylet.choices ? 30 : 0);
+    if (lastSeen !== undefined && state.day - lastSeen < cooldown) continue;
     if (!conditionsPass(state, storylet.when, actionId)) continue;
     if (!rng.chance(storylet.chance)) continue;
 
-    const marked = storylet.once ? { ...state, tags: [...state.tags, seenTag] } : state;
+    // Never pause on a choice you can't answer: at least one option must be open.
+    if (storylet.choices && storylet.choices.every((c) => choiceBlocker(state, c) !== null)) continue;
+
+    const seen = { ...state, counters: { ...state.counters, [`seen_day_${storylet.id}`]: state.day } };
+    const marked = storylet.once ? { ...seen, tags: [...seen.tags, seenTag] } : seen;
     if (storylet.choices) {
       return { ...addLog(marked, fillNames(marked, storylet.text), 'choice'), pendingChoice: storylet.id };
     }

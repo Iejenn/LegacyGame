@@ -45,15 +45,17 @@ export function processBills(state: GameState): GameState {
     const missed = bill.missed + 1;
     if (missed > bill.graceDays && bill.keepOnDefault) {
       // Debt collectors: the debt stays, gets a late fee, and hurts your credit.
+      // (The missed payment itself is added back too, hence +2 below.)
       s = {
         ...s,
         tags: [...new Set([...s.tags, ...(bill.onDefaultAddTags ?? [])])],
       };
       s = log(s, bill.onDefaultText, 'warning');
+      // Late fee: one extra payment on the end (linear, never explosive).
       kept.push({
         ...bill,
         missed: 0,
-        amount: Math.round(bill.amount * 1.1),
+        remainingPayments: bill.remainingPayments !== undefined ? bill.remainingPayments + 2 : undefined,
         nextDueDay: bill.nextDueDay + bill.everyDays,
       });
       continue;

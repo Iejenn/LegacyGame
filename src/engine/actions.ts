@@ -128,7 +128,10 @@ const BASE_ACTIONS: ActionDef[] = [
     icon: '🍔',
     label: 'Fast food ($6)',
     hint: '1 hour · food +45 · greasy, health −1',
-    unavailableReason: (s) => (s.money < 6 ? 'You need $6.' : null),
+    unavailableReason: (s) => {
+      if (s.money < 6) return 'You need $6.';
+      return s.needs.food >= 95 ? "You're not hungry." : null;
+    },
     resolve: () => ({
       hours: 1,
       mode: 'awake',

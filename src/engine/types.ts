@@ -232,6 +232,8 @@ export interface StoryletDef {
   choices?: ChoiceDef[];
   /** Fire at most once per life. */
   once?: boolean;
+  /** Days before it can happen again (choice events default to 30). */
+  cooldownDays?: number;
 }
 
 export interface ChoiceOutcome {

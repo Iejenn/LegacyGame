@@ -15,6 +15,7 @@ import { getCareer } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
 import { MOTEL_PRICE } from './housing';
+import { balance, moveMoney } from './money';
 import { NEED_WARNINGS, tick } from './tick';
 import type { GameState, LogEntry } from './types';
 
@@ -120,6 +121,20 @@ export function pauseReason(entries: LogEntry[], s: GameState): string | null {
   return null;
 }
 
+/** Cash running low? Dip into savings, then the index fund, then crypto,
+ *  so a skip never leaves you starving with money in the bank. */
+function topUpCash(s: GameState): GameState {
+  const needed = billsReserve(s) + 60;
+  if (s.money >= needed) return s;
+  let st = s;
+  for (const account of ['savings', 'index', 'crypto'] as const) {
+    const short = needed + 200 - st.money;
+    if (short <= 0) break;
+    if (balance(st, account) > 0) st = moveMoney(st, account, -short);
+  }
+  return st;
+}
+
 /** Fast-forwards until the target morning or until something needs you. */
 export function skip(state: GameState, length: SkipLength): GameState {
   if (!state.alive || state.pendingChoice) return state;
@@ -133,6 +148,7 @@ export function skip(state: GameState, length: SkipLength): GameState {
   // Hard cap so a bug can never freeze the game.
   for (let i = 0; i < 2000; i++) {
     if (s.day > targetDay || (s.day === targetDay && s.hour >= WAKE_HOUR)) break;
+    s = topUpCash(s);
     const lastBefore = s.log[s.log.length - 1];
     let next = tick(s, routineAction(s));
     if (next === s) next = tick(s, 'wait'); // routine picked something unavailable
