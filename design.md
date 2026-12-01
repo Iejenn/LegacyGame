@@ -1,0 +1,133 @@
+# Legacy — Game Design
+
+> **Pitch:** BitLife's format, RimWorld's consequences.
+> A text/menu-driven life sim where every system connects, every item matters, and death is part of the game.
+
+---
+
+## 1. Premise
+
+- Short intro: you lost your job, your parents kicked you out. You're alone on the streets with **$25**.
+- Goal: survive and build a life. You *will* die eventually — the question is what you leave behind.
+- Fully sandbox: beg, commit crimes, find a job, build a career, rent, buy, build a house, find a partner (any gender), have kids, own pets.
+
+## 2. Design pillars
+
+1. **Everything connects.** Rent, job, debt, pets, partner all pull on the same money and time. A feature that doesn't connect to other systems is just a random popup — cut it.
+2. **Everything has a function.** Every item, document or possession must **unlock** something, **change** something, or carry a **cost/risk**. If it does none of these, it doesn't go in the game.
+3. **Readable cause and effect.** Outcomes must be traceable ("interview failed because you slept rough and hygiene was 20"). Players accept losing when they understand why.
+4. **Time that feels right.** Hours/days when survival is tight; speed up to weeks/months once life is stable. Homeless should feel slow and hard.
+5. **Death has a point.** The Legacy mechanic: when you die, continue as your child/heir, who inherits part of your house, money and reputation.
+6. **Fair monetisation.** No BitLife-style paywalls on core features ("God Mode", bitizenship) or ad spam.
+
+## 3. How we beat BitLife
+
+| BitLife | Legacy |
+|---|---|
+| A year per tap, choices barely felt | Hour/day granularity when it matters, faster when stable |
+| Items are mostly status symbols | Items grant tags that unlock jobs, travel, events |
+| Outcomes feel like coin flips | Outcomes trace back to stats/needs |
+| Choices are isolated | Choices stack and compete for money/time |
+| Death = game over | Death = handover to heir (Legacy) |
+| Heavy paywalls/ads | Fair model |
+
+## 4. Architecture: code systems, not stories
+
+- **No AI narrator running the game.** It can't be trusted with rules (forgets money, contradicts itself), costs money per turn, and is slow.
+- AI is optional **flavour only**: rewriting event text for variety, or writing a life story at death. The game decides *what* happens; AI only phrases it.
+- Core logic is a pure function: `tick(state, action) => newState`. Content lives in JSON data files.
+- Seeded RNG so runs are reproducible (debugging, future leaderboards).
+- Stack: React/TypeScript + Vite, single-player and client-side to start. Supabase only later for cloud saves/leaderboards (which would bring anti-cheat back into play — server-side logic at that point).
+
+### Three layers
+
+1. **Simulation core** — clock (hours/days), needs (hunger, sleep, health, hygiene, mood, money), skills/stats, reputation (street, police, work). Every action costs time and changes numbers.
+2. **Storylets (content engine)** — small events as data with conditions + effects. E.g. *if homeless AND night AND mood < 30 → "A stranger offers you a bed…"*. Add hundreds without touching the engine.
+3. **Generated people & places** — NPCs with random traits, moods and relationship scores. Partners, kids and pets are entities with needs that tie into yours.
+
+## 5. Tags & capabilities (the "everything has a function" system)
+
+Items don't run special code. They **grant tags and modifiers**; every other system checks for tags.
+
+| Thing | Unlocks | Changes | Cost / risk |
+|---|---|---|---|
+| Bike | Bike courier job, jobs across town | Travel time −50% | Stolen without a lock |
+| E-scooter | As bike + faster delivery tier | Travel −70%, less tiredness | Needs charging → needs housing with power |
+| Driver's license | Driving jobs, buying a car | — | Costs money/lessons, can be revoked |
+| Phone | Online job board, contacting NPCs | More job offers per search | Monthly bill |
+| Address | Warehouse/retail jobs | — | Rent |
+| Dog | Companion events | Mood up, safer sleeping rough | Food, vet, banned from some shelters |
+
+Example item:
+
+```json
+{
+  "id": "e_scooter",
+  "price": 350,
+  "grants": ["has_vehicle", "fast_vehicle"],
+  "modifiers": { "travelTime": -0.7, "energyCostTravel": -0.3 },
+  "upkeep": { "requiresTag": "has_power_outlet" },
+  "risks": [{ "event": "vehicle_stolen", "chancePerDay": 0.02, "unless": "has_lock" }]
+}
+```
+
+Rule: requirements check **tags, never specific items** (`"requires": { "tags": ["has_vehicle"] }`). A new item (e.g. moped) automatically works with every existing job, storylet and location.
+
+This creates progression chains: rent a room → can charge a scooter → faster deliveries → more money → save for a license.
+
+## 6. Careers (data-driven pool)
+
+- Build the **career system once**; careers themselves are data entries in a pool.
+- **Job search:** filter pool by player situation → weight → offer **3**.
+  - No address / bad hygiene → cash-in-hand only (dishwasher, flyering, day labour).
+  - Rent a room → warehouse, retail.
+  - Diploma/skills → office jobs.
+- Careers have levels (promotions), requirements, pay, skills gained, and `eventTags` linking to storylets (back injury, coworker offering stolen goods, strike).
+- **Crime uses the same system:** pickpocket, dealer, burglar = careers with risk instead of fixed pay, police reputation instead of promotion.
+
+Example career:
+
+```json
+{
+  "id": "warehouse",
+  "name": "Warehouse Worker",
+  "requires": { "hasAddress": true, "hygiene": 40 },
+  "levels": [
+    { "title": "Picker", "payPerShift": 70, "hours": 8, "promoteAfter": 20 },
+    { "title": "Forklift Driver", "payPerShift": 95, "requiresSkill": { "driving": 2 } },
+    { "title": "Shift Lead", "payPerShift": 130, "requiresSkill": { "leadership": 3 } }
+  ],
+  "skillsGained": ["fitness", "discipline"],
+  "eventTags": ["warehouse", "physical_work"]
+}
+```
+
+Build order for careers:
+1. Generic engine: requirements, shifts, promotions, firing, 3-pick job board.
+2. 2–3 careers in depth that feel very different (dishwasher, warehouse, retail → store manager) to find engine gaps.
+3. Then widen the pool — mostly JSON + a few storylets per job.
+
+## 7. Replayability
+
+- Fixed intro, but randomised traits, city, season, starting items.
+- Multiple viable paths with real trade-offs (crime = fast money + risk; career = slow + stable).
+- World events: recession, heatwave, police crackdown.
+- Legacy inheritance across generations.
+
+## 8. Roadmap
+
+- **v0.1** — one city, survival loop (begging, odd jobs), shelter tiers (street → shelter → motel → rented room), needs, death.
+- **v0.2** — career engine + 1 career path + 1 crime path, ~50 storylets.
+- **v0.3** — relationships + a dog.
+- **Later** — housing/building a house, kids, Legacy inheritance, more careers/items/storylets.
+
+After v0.2 the engine should barely change — most work becomes content.
+
+## 9. Decisions
+
+- **Presentation: text and menus only.** No visual assets — keeps scope small and all effort goes into systems and content. (Decided 2026-12-01.)
+
+## 10. Open questions
+
+- Setting: real-world currency/city (US $ / Dutch €) or fictional?
+- Platform: web first, mobile wrapper later?
