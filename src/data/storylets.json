@@ -10,7 +10,8 @@
       "minMoney": 5,
       "lacksTags": [
         "has_lock",
-        "trait_light_sleeper"
+        "trait_light_sleeper",
+        "has_dog"
       ]
     },
     "effects": {
@@ -238,7 +239,8 @@
         "has_bike"
       ],
       "lacksTags": [
-        "has_lock"
+        "has_lock",
+        "has_dog"
       ]
     },
     "effects": {
@@ -1130,6 +1132,24 @@
     "effects": {
       "needs": {
         "mood": -4
+      }
+    }
+  },
+  {
+    "id": "dog_scares_thief",
+    "text": "In the middle of the night Biscuit growls low. A shadow backs away from your things and disappears.",
+    "chance": 0.12,
+    "when": {
+      "afterAction": [
+        "sleep_rough"
+      ],
+      "hasTags": [
+        "has_dog"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 6
       }
     }
   }

@@ -69,6 +69,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     label: 'Night shelter (free)',
     hint: 'Check-in 18:00–23:00 · beds run out, come early',
     unavailableReason: (s) => {
+      if (s.tags.includes('has_dog')) return 'No dogs allowed at the shelter.';
       if (s.hour < 18 || s.hour > 23) return 'The shelter only checks people in from 18:00 to 23:00.';
       return tooAwakeToSleep(s);
     },

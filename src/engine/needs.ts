@@ -6,6 +6,7 @@ import { processBirthdayAtMidnight } from './age';
 import { processBills } from './bills';
 import { processJobAtMidnight } from './careers';
 import { processCrimeAtMidnight } from './crime';
+import { processPetsAtMidnight } from './pets';
 import { processTalentsAtMidnight } from './talents';
 import type { ActivityMode, GameState, NeedKey, Needs } from './types';
 
@@ -75,6 +76,7 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
       s = processCrimeAtMidnight(s);
       s = processTalentsAtMidnight(s);
       s = processBirthdayAtMidnight(s);
+      s = processPetsAtMidnight(s);
     }
 
     if (needs.health === 0) {

@@ -9,6 +9,7 @@ import { CAREER_ACTIONS } from './careers';
 import { CRIME_ACTIONS } from './crime';
 import { EDUCATION_ACTIONS } from './education';
 import { FOOD_ACTIONS } from './food';
+import { PET_ACTIONS } from './pets';
 import { PURCHASE_ACTIONS } from './purchases';
 import { TALENT_ACTIONS } from './talents';
 import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
@@ -70,7 +71,7 @@ const BASE_ACTIONS: ActionDef[] = [
     unavailableReason: () => null,
     resolve: (state, rng) => {
       // Clean, daytime begging earns more: cause and effect players can learn.
-      const hygieneFactor = 0.5 + state.needs.hygiene / 200;
+      const hygieneFactor = (0.5 + state.needs.hygiene / 200) * (state.tags.includes('has_dog') ? 1.3 : 1);
       const max = isDaytime(state.hour) ? 8 : 2;
       const earned = Math.round(rng.int(0, max) * hygieneFactor);
       return {
@@ -214,7 +215,7 @@ function itemActions(): ActionDef[] {
   }));
 }
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...itemActions()];
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...PET_ACTIONS, ...itemActions()];
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);
