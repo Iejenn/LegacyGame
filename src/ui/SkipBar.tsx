@@ -11,7 +11,7 @@ const OPTIONS: { length: SkipLength; label: string }[] = [
 
 export function SkipBar({ onSkip }: { onSkip: (length: SkipLength) => void }) {
   return (
-    <div className="skip">
+    <div className="skip" title="Skip ahead. Your routine works, eats and sleeps, but won't look for jobs, shop or take chances.">
       <div className="skip-buttons">
         {OPTIONS.map((o) => (
           <button key={o.length} className="skip-btn" onClick={() => onSkip(o.length)} aria-label={`Skip a ${o.length}`}>
@@ -19,9 +19,6 @@ export function SkipBar({ onSkip }: { onSkip: (length: SkipLength) => void }) {
           </button>
         ))}
       </div>
-      <p className="skip-hint">
-        Skip ahead. Your routine works, eats and sleeps, but won't look for jobs, shop or take chances.
-      </p>
     </div>
   );
 }

@@ -100,35 +100,42 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- Story feed ---------- */
+/* Compact: about two lines (the newest entry). Tap to expand. */
 .feed {
+  position: relative;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 2px 14px;
-  max-height: 30vh;
-  overflow-y: auto;
+  border-radius: 14px;
+  padding: 8px 28px 8px 12px;
+  max-height: calc(2 * 15px * 1.35 + 16px); /* exactly two lines of story text */
+  overflow: hidden;
+  cursor: pointer;
+  line-height: 1.35;
 }
-.story { padding: 9px 0; border-bottom: 1px solid var(--line); }
-.story:last-child { border-bottom: 0; }
-.story-time { font-size: 11px; color: var(--gold); font-weight: 700; margin-bottom: 2px; }
-.story-text { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.4; color: #d9d0bd; }
-.story.latest .story-text { font-size: 17px; color: var(--ink); }
+.feed.open { max-height: 50vh; overflow-y: auto; }
+.feed-toggle { position: absolute; top: 8px; right: 10px; font-size: 10px; color: var(--muted); }
+.story { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.story:first-child { padding-top: 0; }
+.story:last-of-type { border-bottom: 0; }
+.story-time { font-family: var(--sans); font-size: 11px; color: var(--gold); font-weight: 700; margin-right: 4px; }
+.story-text { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.35; color: #d9d0bd; }
+.story.latest .story-text { color: var(--ink); }
 .story:not(.latest) { opacity: 0.75; }
 .story-event .story-text { color: var(--gold-hi); }
-.story-warning .story-time, .story-warning .story-text { color: var(--low); }
-.story-death .story-time, .story-death .story-text { color: var(--critical); }
+.story-warning .story-text, .story-warning .story-time { color: var(--low); }
+.story-death .story-text, .story-death .story-time { color: var(--critical); }
 .story.latest { animation: rise 0.35s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---------- Skip bar ---------- */
 .skip-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .skip-btn {
-  min-height: 52px;
-  padding: 10px 6px;
+  min-height: 38px;
+  padding: 6px 4px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 10px;
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 15px;
   font-style: italic;
   font-weight: 600;
   color: #1a1408;
@@ -138,7 +145,7 @@ button { font: inherit; color: inherit; }
 }
 .skip-btn:active { transform: scale(0.98); }
 .skip-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
-.skip-hint { margin: 6px 2px 0; font-size: 12px; color: var(--muted); }
+.skip-buttons { gap: 6px; }
 
 /* ---------- Rail + action cards ---------- */
 /* Left menu column runs the full height under the header. */
@@ -280,7 +287,6 @@ button { font: inherit; color: inherit; }
 @media (max-width: 420px) {
   .layout { grid-template-columns: 60px minmax(0, 1fr); gap: 8px; }
   .rail-tab { min-height: 56px; padding: 8px 2px 6px; }
-  .skip-btn { font-size: 15px; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .card { min-height: 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; }
   .card-icon { grid-row: span 2; align-self: center; }
