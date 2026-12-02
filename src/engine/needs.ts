@@ -37,8 +37,9 @@ export function addNeeds(needs: Needs, delta: Partial<Needs>): Needs {
 }
 
 /** Why the player died, based on what was empty. Readable cause & effect. */
-function deathCause(needs: Needs): string {
-  if (needs.food === 0) return 'You starved on the street.';
+function deathCause(needs: Needs, s: GameState): string {
+  // Say where it happened: starving at home reads very differently.
+  if (needs.food === 0) return s.tags.includes('has_address') ? 'You starved to death at home.' : 'You starved on the street.';
   if (needs.energy === 0) return 'Your body collapsed from exhaustion.';
   return 'Your body finally gave out.';
 }
@@ -53,7 +54,8 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
     // Empty needs start hurting health; this is what eventually kills you.
     const harm: Partial<Needs> = {};
     if (needs.food === 0) {
-      harm.health = (harm.health ?? 0) - 3;
+      // Asleep you burn less, so hunger hurts slower: one bad night shouldn't kill you.
+      harm.health = (harm.health ?? 0) - (mode === 'sleeping' ? 1 : 3);
       harm.mood = (harm.mood ?? 0) - 2;
     }
     if (needs.energy === 0) {
@@ -91,7 +93,7 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
     }
 
     if (s.alive && needs.health === 0) {
-      s = killPlayer(s, deathCause(needs));
+      s = killPlayer(s, deathCause(needs, s));
     }
   }
   return s;

@@ -10,8 +10,8 @@ import type { ActionDef } from './actions';
 import { worldMod } from './world';
 import type { Bill, GameState } from './types';
 
-export const ROOM_RENT = 150;
-export const ROOM_DEPOSIT = 150;
+export const ROOM_RENT = 110;
+export const ROOM_DEPOSIT = 110;
 export const MOTEL_PRICE = 40;
 
 export function tooAwakeToSleep(s: GameState): string | null {
@@ -73,7 +73,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     category: 'home',
     icon: '🏚️',
     label: 'Night shelter (free)',
-    hint: 'Check-in 18:00–23:00 · beds run out, come early',
+    hint: 'Check-in 18:00–23:00 · before 20:00 you almost always get a bed, after 22:00 it\'s a gamble',
     unavailableReason: (s) => {
       if (s.tags.includes('has_dog')) return 'No dogs allowed at the shelter.';
       if (s.hour < 18 || s.hour > 23) return 'The shelter only checks people in from 18:00 to 23:00.';
@@ -122,7 +122,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     hidden: (s) => s.tags.includes('has_apartment') || s.tags.includes('owns_house'),
     icon: '🔑',
     label: `Rent a room ($${ROOM_RENT + ROOM_DEPOSIT})`,
-    hint: `$${ROOM_RENT}/week + $${ROOM_DEPOSIT} deposit · gives you an address`,
+    hint: `$${ROOM_RENT}/week + $${ROOM_DEPOSIT} deposit · gives you an address · landlords want hygiene 40+`,
     unavailableReason: (s) => {
       if (hasRoom(s)) return 'You already rent a room.';
       if (s.hour < 9 || s.hour >= 19) return 'Landlords only show rooms from 9:00 to 19:00.';

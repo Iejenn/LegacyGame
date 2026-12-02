@@ -29,11 +29,11 @@
     "levels": [
       {
         "title": "Order picker",
-        "payPerShift": 70
+        "payPerShift": 80
       },
       {
         "title": "Forklift driver",
-        "payPerShift": 95,
+        "payPerShift": 105,
         "minDaysAtPrevious": 21,
         "minPerformance": 60,
         "requiresTags": [
@@ -128,11 +128,11 @@
     "levels": [
       {
         "title": "Dishwasher",
-        "payPerShift": 55
+        "payPerShift": 62
       },
       {
         "title": "Prep cook",
-        "payPerShift": 70,
+        "payPerShift": 80,
         "minDaysAtPrevious": 30,
         "minPerformance": 60,
         "requiresTags": [
@@ -217,11 +217,11 @@
     "levels": [
       {
         "title": "Bike courier",
-        "payPerShift": 65
+        "payPerShift": 72
       },
       {
         "title": "Senior courier",
-        "payPerShift": 80,
+        "payPerShift": 90,
         "minDaysAtPrevious": 45,
         "minPerformance": 65,
         "requiresSkills": {
@@ -302,11 +302,11 @@
     "levels": [
       {
         "title": "Shelf stocker",
-        "payPerShift": 62
+        "payPerShift": 70
       },
       {
         "title": "Cashier",
-        "payPerShift": 72,
+        "payPerShift": 88,
         "minDaysAtPrevious": 30,
         "minPerformance": 60,
         "requiresSkills": {
@@ -403,11 +403,11 @@
     "levels": [
       {
         "title": "Security guard",
-        "payPerShift": 85
+        "payPerShift": 92
       },
       {
         "title": "Senior guard",
-        "payPerShift": 100,
+        "payPerShift": 115,
         "minDaysAtPrevious": 60,
         "minPerformance": 65,
         "requiresSkills": {

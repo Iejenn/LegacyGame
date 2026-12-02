@@ -8,7 +8,7 @@
 
 import { isWorkday } from './calendar';
 import { TAG_NAMES } from './careers';
-import { COURSES } from './content';
+import { COURSES, getCareer } from './content';
 import type { ActionDef } from './actions';
 import type { Bill, CourseDef, GameState } from './types';
 
@@ -30,6 +30,11 @@ function enrolBlocker(s: GameState, c: CourseDef): string | null {
     if (!s.tags.includes(tag)) return `Needs ${TAG_NAMES[tag] ?? tag}.`;
   }
   if (!isWorkday(s.day) || s.hour < 9 || s.hour >= 17) return 'The admissions office is open Mon–Fri, 9:00–17:00.';
+  // Evening classes (18:00–21:00) don't fit around a late shift; say so up front.
+  const shift = s.job ? getCareer(s.job.careerId)?.shift : undefined;
+  if (shift && shift.onTimeBy < 21 && shift.onTimeBy + shift.hours > 18) {
+    return `Classes are weekdays 18:00–21:00, but your shift runs ${shift.onTimeBy}:00–${(shift.onTimeBy + shift.hours) % 24}:00.`;
+  }
   return null;
 }
 
@@ -93,7 +98,7 @@ function courseActions(c: CourseDef): ActionDef[] {
       category: 'study',
       icon: '📝',
       label: `Attend class: ${c.name}`,
-      hint: 'Weekdays 18:00 · 3 hours',
+      hint: 'Weekdays 18:00–21:00 · sandwich at the break',
       hidden: (s) => !isEnrolled(s, c),
       unavailableReason: (s) => {
         if (!isEnrolled(s, c)) return "You're not enrolled.";
@@ -115,7 +120,8 @@ function courseActions(c: CourseDef): ActionDef[] {
               [`class_day_${c.id}`]: s.day - (s.counters[`class_day_${c.id}`] ?? 0),
             },
             addSkillXp: c.skillsPerSession,
-            needs: { mood: finished ? 35 : 1 },
+            // There's a sandwich at the break, since class runs through dinner.
+            needs: { mood: finished ? 35 : 1, food: 15 },
             ...(finished ? { addTags: c.grants, removeTags: [enrolledTag(c)] } : {}),
           },
           text: finished

@@ -466,3 +466,37 @@ button { font: inherit; color: inherit; }
 .avatar-btn { border: 0; cursor: pointer; padding: 0; }
 .avatar-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .menu-btn { grid-column: 1 / -1; justify-self: start; }
+
+/* ---------- Playtest round 1 (v0.8) ---------- */
+.main-stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* The log opens over the page instead of pushing the actions down. */
+.feed-wrap { position: relative; min-height: calc(2 * 15px * 1.35 + 18px); }
+.feed.open {
+  position: absolute; inset: 0 0 auto 0; z-index: 6; max-height: 60vh;
+  border-color: var(--gold-deep); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+}
+
+.offer-odds { font-size: 12.5px; color: var(--muted); }
+.offer-odds strong { color: var(--gold); }
+
+.menu-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.start-links { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+.sheet.help h3 { margin: 6px 0 0; font-family: var(--serif); font-size: 18px; color: var(--gold); }
+.help-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: #d9d0bd; }
+.help-list strong { color: var(--ink); }
+.release h3 { font-size: 16px; }
+
+/* Desktop: bigger text, wider page, and the story gets its own column. */
+@media (min-width: 1100px) {
+  .game { max-width: 1240px; zoom: 1.12; }
+  .main-col { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
+  .main-stack { grid-column: 1; grid-row: 1; }
+  .feed-wrap { grid-column: 2; grid-row: 1; position: sticky; top: 96px; min-height: 0; }
+  .feed, .feed.open {
+    position: static; max-height: calc(100vh / 1.12 - 120px); overflow-y: auto;
+    cursor: default; box-shadow: none; border-color: var(--line);
+  }
+  .feed-toggle { display: none; }
+}

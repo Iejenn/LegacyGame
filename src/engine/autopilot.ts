@@ -14,7 +14,10 @@ import { isWorkday } from './calendar';
 import { getCareer } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
-import { MOTEL_PRICE } from './housing';
+import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
+
+// Homeless: keep this much aside for a room before spending on motels.
+const ROOM_SAVINGS = ROOM_RENT + ROOM_DEPOSIT + 300;
 import { balance, moveMoney } from './money';
 import { NEED_WARNINGS, tickDetailed } from './tick';
 import type { GameState, LogEntry } from './types';
@@ -31,15 +34,19 @@ const can = (s: GameState, id: string) => {
 
 /** Money to keep aside for bills due in the next week. */
 function billsReserve(s: GameState): number {
-  const bills = s.bills.filter((b) => b.nextDueDay <= s.day + 7).reduce((sum, b) => sum + b.amount, 0);
+  // Overdue bills count double: they're what gets you evicted.
+  const bills = s.bills
+    .filter((b) => b.nextDueDay <= s.day + 7 || b.missed > 0)
+    .reduce((sum, b) => sum + b.amount * (b.missed > 0 ? 2 : 1), 0);
   return bills + weeklyLivingCosts(s).reduce((sum, c) => sum + c.amount, 0);
 }
 
 /** Best place to sleep right now. Never spends rent money on a motel. */
 function bestSleep(s: GameState): string | null {
   const options = ['sleep_room', 'sleep_couch', 'sleep_car', 'sleep_shelter'];
-  // Motel only when it doesn't put the next rent payment at risk.
-  if (s.money >= MOTEL_PRICE + billsReserve(s) + 60) options.splice(3, 0, 'sleep_motel');
+  // Motel only when money is no worry: never with your rent or room savings.
+  const saving = s.tags.includes('has_address') ? billsReserve(s) + 60 : ROOM_SAVINGS;
+  if (s.money >= MOTEL_PRICE + saving) options.splice(3, 0, 'sleep_motel');
   options.push('sleep_rough');
   return options.find((id) => can(s, id)) ?? null;
 }
@@ -109,7 +116,7 @@ export function pauseReason(entries: LogEntry[], s: GameState): string | null {
   if (entries.some((e) => e.text.startsWith('Released.'))) return "You're out of jail.";
   // Inside, bill notices can't be acted on, so they don't stop the skip.
   // You'll see the consequences in the log when you get out.
-  if (isJailed(s)) return s.needs.health < 25 ? 'Your health is getting dangerously low.' : null;
+  if (isJailed(s)) return s.needs.health < 40 ? 'Your health is getting dangerously low.' : null;
   // Hungry/tired/smelly/sad warnings are the routine's job to handle; anything
   // else (overdue rent, no-shows, getting fired, illness) needs you. Starving
   // with no money is checked separately below.
@@ -120,7 +127,7 @@ export function pauseReason(entries: LogEntry[], s: GameState): string | null {
   if (promo) return 'You got promoted!';
   const big = entries.find((e) => /^(👶|🎓)/.test(e.text));
   if (big) return big.text.startsWith('👶') ? 'Your baby is born!' : 'You graduated!';
-  if (s.needs.health < 25) return 'Your health is getting dangerously low.';
+  if (s.needs.health < 40) return 'Your health is getting dangerously low.';
   const canEat = ['cook_home', 'eat_cheap', 'soup_kitchen', 'dumpster_dive'].some((id) => can(s, id));
   if (s.needs.food < 15 && !canEat && s.money < 6) return "You're starving and can't afford food.";
   return null;

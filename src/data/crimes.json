@@ -9,14 +9,14 @@
     "hours": 1,
     "payout": [
       0,
-      35
+      20
     ],
-    "catchChance": 0.12,
+    "catchChance": 0.15,
     "heat": 4,
     "rep": 1,
     "jailDays": [
-      2,
-      5
+      3,
+      7
     ],
     "fine": 100
   },

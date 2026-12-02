@@ -72,6 +72,10 @@ export interface Job {
   performance: number; // 0–100, starts at 50
   startedLevelDay: number; // day you reached this level
   lastShiftDay: number;
+  /** Day you were hired: no shift is expected that day. */
+  hiredDay?: number;
+  /** Pay advance on hire, taken back from the first paycheck. */
+  advance?: number;
   missedShifts: number; // in a row; resets when you show up
   unpaidWages: number; // paid out on Friday night
 }
@@ -212,6 +216,8 @@ export interface Conditions {
   lacksTags?: string[];
   /** Someone in your life with one of these roles (partner, child...). */
   hasRole?: PersonRole[];
+  /** Someone in hasRole must be at least this close (weddings, loans...). */
+  minCloseness?: number;
   lacksRole?: PersonRole[];
   /** Your own age range. */
   minAge?: number;

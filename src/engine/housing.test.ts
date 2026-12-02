@@ -10,7 +10,7 @@ const richAt = (hour: number, money: number) => ({ ...newGame(1), hour, money })
 describe('housing', () => {
   it('renting a room costs rent + deposit and gives an address', () => {
     const s = tick(richAt(10, 400), 'rent_room');
-    expect(s.money).toBe(100);
+    expect(s.money).toBe(400 - 110 - 110); // first week + deposit
     expect(s.tags).toContain('has_address');
     expect(s.bills.map((b) => b.id)).toEqual(['rent']);
     expect(s.bills[0].nextDueDay).toBe(8);
@@ -25,7 +25,7 @@ describe('housing', () => {
     let s = tick(richAt(10, 400), 'rent_room');
     s = { ...s, day: 8, money: 200 };
     s = processBills(s);
-    expect(s.money).toBe(50);
+    expect(s.money).toBe(90);
     expect(s.bills[0].nextDueDay).toBe(15);
   });
 

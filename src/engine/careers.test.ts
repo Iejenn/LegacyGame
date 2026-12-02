@@ -79,15 +79,15 @@ describe('careers', () => {
     s = tick(s, 'work_shift'); // 16:00 → 00:00
     expect(s.hour).toBe(0);
     expect(s.job!.missedShifts).toBe(0);
-    expect(s.job!.unpaidWages).toBe(55);
+    expect(s.job!.unpaidWages).toBe(62);
   });
 
   it('a shift adds wages that are paid on Friday night', () => {
     let s = tick(employed({ day: 5, hour: 7 }), 'work_shift'); // Friday
-    expect(s.job!.unpaidWages).toBe(70);
+    expect(s.job!.unpaidWages).toBe(80);
     s = passHours(s, 24 - s.hour, 'awake'); // to Saturday 00:00
     expect(s.job!.unpaidWages).toBe(0);
-    expect(s.money).toBe(25 + 70 - 7); // $7 tax; nothing above essentials, so no lifestyle spend
+    expect(s.money).toBe(25 + 80 - 8); // $8 tax; nothing above essentials, so no lifestyle spend
   });
 
   it('weekend has no shifts', () => {

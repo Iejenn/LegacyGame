@@ -21,6 +21,17 @@ import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
+import { HowToPlay, WhatsNew } from './ui/HelpSheets';
+
+// The guide opens by itself the first time someone starts a life.
+const HOWTO_KEY = 'legacy-howto-seen';
+const seenHowTo = () => {
+  try {
+    return localStorage.getItem(HOWTO_KEY) === '1';
+  } catch {
+    return true;
+  }
+};
 
 export default function App() {
   const [slots, setSlots] = useState<Slots>(() => loadSlots());
@@ -29,6 +40,19 @@ export default function App() {
   const [category, setCategory] = useState<ActionCategory>('street');
   // The job offers popup opens right after a job search, for that search only.
   const [offersFrom, setOffersFrom] = useState<string | null>(null);
+  const [help, setHelp] = useState<'howto' | 'news' | null>(null);
+  const closeHelp = () => {
+    if (help === 'howto') {
+      try {
+        localStorage.setItem(HOWTO_KEY, '1');
+      } catch {
+        // Private mode: the guide may show again next time, that's fine.
+      }
+    }
+    setHelp(null);
+  };
+  const helpSheet =
+    help === 'howto' ? <HowToPlay onClose={closeHelp} /> : help === 'news' ? <WhatsNew onClose={closeHelp} /> : null;
 
   // The life being played lives in its slot.
   const state = slot === null ? null : slots[slot];
@@ -52,11 +76,24 @@ export default function App() {
   const newLifeIn = (i: number) => {
     setSlots(saveSlot(i, newGame()));
     openSlot(i);
+    if (!seenHowTo()) setHelp('howto');
   };
   const removeSlot = (i: number) => setSlots(deleteSlot(i));
 
   if (slot === null || !state) {
-    return <StartScreen slots={slots} onContinue={openSlot} onNew={newLifeIn} onDelete={removeSlot} />;
+    return (
+      <>
+        <StartScreen
+          slots={slots}
+          onContinue={openSlot}
+          onNew={newLifeIn}
+          onDelete={removeSlot}
+          onHelp={() => setHelp('howto')}
+          onNews={() => setHelp('news')}
+        />
+        {helpSheet}
+      </>
+    );
   }
 
   // In jail the only actions live in the Crime tab, so show that.
@@ -87,32 +124,38 @@ export default function App() {
         <CategoryRail active={shownCategory} onSelect={setCategory} state={state} />
 
         <div className="main-col">
-          <LifeLog entries={state.log} />
+          <div className="feed-wrap">
+            <LifeLog entries={state.log} />
+          </div>
 
-          {!state.alive && (
-            <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} onMenu={backToMenu} />
-          )}
+          <div className="main-stack">
+            {!state.alive && (
+              <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} onMenu={backToMenu} />
+            )}
 
-          {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
-          {state.alive && !state.pendingChoice && (
-            <>
-              <SkipBar onSkip={handleSkip} />
-              <ActionPanel
-                category={shownCategory}
-                state={state}
-                onAction={handleAction}
-                onInteract={handleInteract}
-                onLifestyle={handleLifestyle}
-                onMove={handleMove}
-                onMenu={backToMenu}
-              />
-            </>
-          )}
+            {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
+            {state.alive && !state.pendingChoice && (
+              <>
+                <SkipBar onSkip={handleSkip} />
+                <ActionPanel
+                  category={shownCategory}
+                  state={state}
+                  onAction={handleAction}
+                  onInteract={handleInteract}
+                  onLifestyle={handleLifestyle}
+                  onMove={handleMove}
+                  onMenu={backToMenu}
+                  onHelp={() => setHelp('howto')}
+                />
+              </>
+            )}
+          </div>
         </div>
       </div>
       {offersFrom && state.alive && !state.pendingChoice && (
         <OffersSheet state={state} source={offersFrom} onApply={handleAction} onClose={() => setOffersFrom(null)} />
       )}
+      {helpSheet}
     </main>
   );
 }

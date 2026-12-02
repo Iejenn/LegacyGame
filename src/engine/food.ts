@@ -71,10 +71,11 @@ export const FOOD_ACTIONS: ActionDef[] = [
     category: 'care',
     icon: '🥣',
     label: 'Soup kitchen (free)',
-    hint: '2 hours in the queue · lunch 12–13, dinner 18–19',
+    hint: '2 hours in the queue · breakfast 6–7, lunch 12–13, dinner 18–19',
     unavailableReason: (s) => {
-      const open = (s.hour >= 12 && s.hour <= 13) || (s.hour >= 18 && s.hour <= 19);
-      if (!open) return 'Serving lunch 12:00–13:00 and dinner 18:00–19:00.';
+      // Breakfast lets people with early shifts eat before work.
+      const open = (s.hour >= 6 && s.hour <= 7) || (s.hour >= 12 && s.hour <= 13) || (s.hour >= 18 && s.hour <= 19);
+      if (!open) return 'Serving breakfast 6:00–7:00, lunch 12:00–13:00 and dinner 18:00–19:00.';
       return full(s);
     },
     resolve: () => ({
@@ -86,7 +87,7 @@ export const FOOD_ACTIONS: ActionDef[] = [
   },
   {
     id: 'dumpster_dive',
-    category: 'care',
+    category: 'street',
     icon: '🗑️',
     label: 'Dig through restaurant bins',
     hint: '1 hour · night · free, but you might get sick',
@@ -94,12 +95,13 @@ export const FOOD_ACTIONS: ActionDef[] = [
       if (s.hour >= 6 && s.hour < 22) return 'Only after closing time (22:00–6:00).';
       return full(s);
     },
-    resolve: (_s, rng) => {
+    resolve: (s, rng) => {
       if (rng.chance(0.15)) {
         return {
           hours: 1,
           mode: 'awake',
-          effects: { needs: { food: 20, health: -14, mood: -10, hygiene: -15 } },
+          // Bad, but never the thing that kills you outright.
+          effects: { needs: { food: 20, health: -Math.max(0, Math.min(14, s.needs.health - 5)), mood: -10, hygiene: -15 } },
           text: 'The chicken smelled fine. It was not fine. You spend the night doubled over.',
         };
       }

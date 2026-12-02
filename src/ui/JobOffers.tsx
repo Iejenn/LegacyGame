@@ -3,7 +3,7 @@
 
 import { useEffect } from 'react';
 import { getAction } from '../engine/actions';
-import { hireChecklist } from '../engine/careers';
+import { hireChecklist, interviewChance, interviewTips } from '../engine/careers';
 import { getCareer } from '../engine/content';
 import { payFor } from '../engine/economy';
 import type { GameState, Lead } from '../engine/types';
@@ -52,6 +52,7 @@ function OfferCards({ state, leads, onApply }: ListProps) {
                 ))}
               </ul>
             )}
+            {blocker === null && <Odds state={state} />}
             <button className="primary offer-apply" disabled={blocker !== null} onClick={() => onApply(actionId)}>
               Apply · 2 hour interview
             </button>
@@ -59,6 +60,18 @@ function OfferCards({ state, leads, onApply }: ListProps) {
           </article>
         );
       })}
+    </div>
+  );
+}
+
+/** Interview odds and what would raise them. */
+function Odds({ state }: { state: GameState }) {
+  const pct = Math.round(interviewChance(state) * 100);
+  const tips = interviewTips(state);
+  return (
+    <div className="offer-odds">
+      Interview odds: <strong>{pct}%</strong>
+      {tips.length > 0 && <span> · to improve: {tips.join(', ')}</span>}
     </div>
   );
 }
@@ -83,7 +96,9 @@ export function OfferRows({ state, leads, onApply }: ListProps) {
                 {career.levels[0].title} <span>${payFor(career.levels[0].payPerShift, state.day)}/shift</span>
               </div>
               <div className={missing.length ? 'offer-row-sub missing' : 'offer-row-sub'}>
-                {missing.length ? `Missing: ${missing.map((m) => m.label).join(', ')}` : blocker ?? 'Ready to apply'}
+                {missing.length
+                  ? `Missing: ${missing.map((m) => m.label).join(', ')}`
+                  : (blocker ?? `Interview odds ${Math.round(interviewChance(state) * 100)}%`)}
               </div>
             </div>
             <button className="mini-btn offer-row-btn" disabled={blocker !== null} onClick={() => onApply(actionId)}>
