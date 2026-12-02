@@ -89,7 +89,7 @@ const BASE_ACTIONS: ActionDef[] = [
       // Clean, daytime begging earns more: cause and effect players can learn.
       const hygieneFactor =
         (0.5 + state.needs.hygiene / 200) * (state.tags.includes('has_dog') ? 1.3 : 1) * worldMod(state, 'begPay');
-      const max = isDaytime(state.hour) ? 8 : 2;
+      const max = isDaytime(state.hour) ? 10 : 2;
       const earned = Math.round(rng.int(0, max) * hygieneFactor);
       return {
         hours: 2,
@@ -155,10 +155,10 @@ const BASE_ACTIONS: ActionDef[] = [
   },
   {
     id: 'day_labour',
-    category: 'work',
+    category: 'street', // street-corner work, next to begging
     icon: '🔨',
     label: 'Wait for day labour',
-    hint: 'Pickup 6:00–9:00 · 8 hours work · $60',
+    hint: 'Pickup 6:00–9:00 · 8 hours · $70 cash · no address needed',
     unavailableReason: (s) => {
       if (s.hour < 6 || s.hour > 9) return 'The pickup spot is only busy from 6:00 to 9:00.';
       if (s.needs.energy < 40) return 'You are too tired to do physical work (energy 40+).';
@@ -166,7 +166,7 @@ const BASE_ACTIONS: ActionDef[] = [
     },
     resolve: (state, rng) => {
       // Hiring odds depend on how you look and whether the foreman knows you.
-      let chance = 0.35 + 0.3 * (state.needs.hygiene / 100);
+      let chance = 0.45 + 0.3 * (state.needs.hygiene / 100);
       if (state.tags.includes('foreman_knows_you')) chance += 0.3;
       if (!rng.chance(chance)) {
         return {
@@ -179,8 +179,8 @@ const BASE_ACTIONS: ActionDef[] = [
       return {
         hours: 8,
         mode: 'working',
-        effects: { money: 60, needs: { mood: 5 } },
-        text: 'You get picked and haul drywall for eight hours. $60 cash.',
+        effects: { money: 70, needs: { mood: 5 } },
+        text: 'You get picked and haul drywall for eight hours. $70 cash.',
       };
     },
   },

@@ -32,7 +32,7 @@ describe('economy', () => {
     let s = tick(base({ hour: 10, money: 400, needs: { ...newGame(1).needs, hygiene: 80 } }), 'rent_room');
     const bill = s.bills[0];
     s = processBills({ ...s, day: bill.nextIncreaseDay!, money: 1000, bills: [{ ...bill, nextDueDay: bill.nextIncreaseDay! }] });
-    expect(s.bills[0].amount).toBe(155);
+    expect(s.bills[0].amount).toBe(113); // $110 + 3%
   });
 
   it('things wear out', () => {

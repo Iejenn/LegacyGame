@@ -23,7 +23,7 @@
   },
   {
     "id": "robbed_at_shelter",
-    "text": "In the morning your bag has been opened. Some of your cash is gone.",
+    "text": "While you sleep, someone goes through your bag. Some of your cash is gone.",
     "chance": 0.15,
     "when": {
       "afterAction": [
@@ -589,18 +589,18 @@
           "effects": {
             "money": 60,
             "needs": {
-              "mood": -3
+              "mood": -8
             }
           }
         }
       },
       {
         "label": "Return it",
-        "chance": 0.6,
+        "chance": 0.85,
         "success": {
-          "text": "A young woman opens the door, nearly crying. She insists you take $25 and writes down her number. \"If you ever need anything.\"",
+          "text": "A young woman opens the door, nearly crying. She insists you take $30 and writes down her number. \"If you ever need anything.\"",
           "effects": {
-            "money": 25,
+            "money": 30,
             "needs": {
               "mood": 15
             },
@@ -617,10 +617,10 @@
           }
         },
         "fail": {
-          "text": "The man at the door snatches it, counts the cash, and slams the door.",
+          "text": "The man at the door snatches it and slams the door. At least you can look yourself in the mirror.",
           "effects": {
             "needs": {
-              "mood": -5
+              "mood": 4
             }
           }
         }
@@ -1880,7 +1880,8 @@
       "hasRole": [
         "friend"
       ],
-      "minMoney": 300
+      "minMoney": 300,
+      "minCloseness": 40
     },
     "effects": {},
     "choices": [
@@ -1936,7 +1937,8 @@
     "when": {
       "hasRole": [
         "friend"
-      ]
+      ],
+      "minCloseness": 60
     },
     "effects": {},
     "choices": [
@@ -1993,7 +1995,8 @@
       ],
       "hasTags": [
         "has_phone"
-      ]
+      ],
+      "minCloseness": 25
     },
     "effects": {
       "needs": {
@@ -2005,7 +2008,8 @@
         ],
         "delta": 5
       }
-    }
+    },
+    "cooldownDays": 60
   },
   {
     "id": "ch_friend_business_idea",
@@ -2015,7 +2019,8 @@
       "hasRole": [
         "friend"
       ],
-      "minMoney": 2000
+      "minMoney": 2000,
+      "minCloseness": 40
     },
     "effects": {},
     "choices": [
@@ -2539,13 +2544,13 @@
             "money": -5
           }
         },
-        "chance": 0.92,
+        "chance": 0.9,
         "fail": {
-          "text": "Three cherries. You won $500! You check it four times.",
+          "text": "Two matching symbols. $20! Not life-changing, but you'll take it.",
           "effects": {
-            "money": 495,
+            "money": 15,
             "needs": {
-              "mood": 25
+              "mood": 8
             }
           }
         }
@@ -2562,7 +2567,7 @@
   },
   {
     "id": "ch_found_cash",
-    "text": "There's $100 in an envelope on the bus seat next to you. No name.",
+    "text": "There's $40 in an envelope on the bus seat next to you. No name.",
     "chance": 0.02,
     "when": {},
     "effects": {},
@@ -2570,20 +2575,26 @@
       {
         "label": "Keep it",
         "success": {
-          "text": "$100 richer, a bit guilty.",
+          "text": "$40 richer, a bit guilty.",
           "effects": {
-            "money": 100
+            "money": 40,
+            "needs": {
+              "mood": -3
+            }
           }
         }
       },
       {
         "label": "Hand it to the driver",
         "success": {
-          "text": "The driver shrugs and pockets it. Great.",
+          "text": "The driver radios it in. An old woman two stops back gets it back and waves at you through the window.",
           "effects": {
             "needs": {
-              "mood": -2
-            }
+              "mood": 10
+            },
+            "addTags": [
+              "good_samaritan"
+            ]
           }
         }
       }
@@ -2598,28 +2609,29 @@
       "hasTags": [
         "has_address"
       ],
-      "minAge": 20
+      "minAge": 20,
+      "minMoney": 150
     },
     "effects": {},
     "choices": [
       {
         "label": "Open it",
         "success": {
-          "text": "A refund! $340 you overpaid.",
+          "text": "A refund! $80 you overpaid.",
           "effects": {
-            "money": 340,
+            "money": 80,
             "needs": {
-              "mood": 8
+              "mood": 6
             }
           }
         },
         "chance": 0.6,
         "fail": {
-          "text": "You owe $280 in back taxes. Of course you do.",
+          "text": "You owe $60 in back taxes. Of course you do.",
           "effects": {
-            "money": -280,
+            "money": -60,
             "needs": {
-              "mood": -10
+              "mood": -8
             }
           }
         }

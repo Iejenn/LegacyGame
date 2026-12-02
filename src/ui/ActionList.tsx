@@ -79,9 +79,10 @@ interface PanelProps {
   onLifestyle: (id: number) => void;
   onMove: (account: AccountId, amount: number) => void;
   onMenu: () => void;
+  onHelp: () => void;
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove, onMenu }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove, onMenu, onHelp }: PanelProps) {
   // Applications live in the offers list (with their checklist), not as loose tiles.
   const actions = sortForTab(
     category,
@@ -92,9 +93,14 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
     <div className="cards">
       {category === 'me' && <ProfilePanel state={state} />}
       {category === 'me' && (
-        <button className="mini-btn menu-btn" onClick={onMenu}>
-          ⏏ Save and go to the start screen
-        </button>
+        <div className="menu-row">
+          <button className="mini-btn" onClick={onHelp}>
+            ❓ How to play
+          </button>
+          <button className="mini-btn" onClick={onMenu}>
+            ⏏ Save and go to the start screen
+          </button>
+        </div>
       )}
       {category === 'work' && <JobGuide state={state} />}
       {category === 'work' && <JobPanel state={state} />}

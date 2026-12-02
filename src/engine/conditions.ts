@@ -29,6 +29,11 @@ export function conditionsPass(state: GameState, when: Conditions, actionId?: st
   if (when.hasTags && !when.hasTags.every((t) => state.tags.includes(t))) return false;
   if (when.lacksTags && when.lacksTags.some((t) => state.tags.includes(t))) return false;
   if (when.hasRole && !state.people.some((p) => when.hasRole!.includes(p.role))) return false;
+  if (
+    when.minCloseness !== undefined &&
+    !state.people.some((p) => (when.hasRole ?? ['friend']).includes(p.role) && p.closeness >= when.minCloseness!)
+  )
+    return false;
   if (when.lacksRole && state.people.some((p) => when.lacksRole!.includes(p.role))) return false;
   if (when.minAge !== undefined && ageOn(state, state.day) < when.minAge) return false;
   if (when.maxAge !== undefined && ageOn(state, state.day) > when.maxAge) return false;

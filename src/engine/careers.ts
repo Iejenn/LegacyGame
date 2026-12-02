@@ -110,8 +110,8 @@ export function processJobAtMidnight(state: GameState): GameState {
   if (!s.job) return s;
   const yesterday = s.day - 1;
 
-  // Missed a workday? (Hire day counts as present via lastShiftDay.)
-  if (isWorkday(yesterday) && s.job.lastShiftDay < yesterday) {
+  // Missed a workday? (Nobody expects you on the day you were hired.)
+  if (isWorkday(yesterday) && s.job.lastShiftDay < yesterday && (s.job.hiredDay ?? -1) !== yesterday) {
     const missed = s.job.missedShifts + 1;
     s = { ...s, job: { ...s.job, missedShifts: missed, performance: Math.max(0, s.job.performance - 12) } };
     if (missed >= FIRE_AFTER_MISSED) return fire(s, 'You missed too many shifts.');
@@ -128,11 +128,12 @@ export function processJobAtMidnight(state: GameState): GameState {
     const gross = s.job.unpaidWages;
     const tax = incomeTax(gross);
     const life = lifestyleSpend(s, gross - tax);
-    const kept = gross - tax - life;
-    s = { ...s, money: s.money + kept, job: { ...s.job, unpaidWages: 0 } };
+    const advance = Math.min(s.job.advance ?? 0, gross - tax - life);
+    const kept = gross - tax - life - advance;
+    s = { ...s, money: s.money + kept, job: { ...s.job, unpaidWages: 0, advance: 0 } };
     s = log(
       s,
-      `Payday from ${getCareer(s.job!.careerId)!.employer}: $${gross} − $${tax} tax${life ? ` − $${life} ${lifestyleOf(s).name.toLowerCase()} living` : ''} = $${kept} saved.`,
+      `Payday from ${getCareer(s.job!.careerId)!.employer}: $${gross} − $${tax} tax${life ? ` − $${life} ${lifestyleOf(s).name.toLowerCase()} living` : ''}${advance ? ` − $${advance} advance` : ''} = $${kept} saved.`,
       'event',
     );
   }
@@ -174,8 +175,25 @@ export function hireChecklist(state: GameState, career: CareerDef): CheckItem[] 
       ok: state.needs.hygiene >= career.hire.minHygiene,
     });
   }
-  if (state.job) items.push({ label: 'no current job (quit first)', ok: false });
   return items;
+}
+
+/** Odds an interview goes well, so it's never a hidden dice roll. */
+export function interviewChance(state: GameState): number {
+  let chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
+  if (state.tags.includes('trait_smooth_talker')) chance += 0.2;
+  if (state.tags.includes('worn_clothes')) chance -= 0.15;
+  chance += worldMod(state, 'hire');
+  return Math.max(0.05, Math.min(0.95, chance));
+}
+
+/** What moves your interview odds, in plain words. */
+export function interviewTips(state: GameState): string[] {
+  const tips: string[] = [];
+  if (state.needs.hygiene < 80) tips.push('wash first');
+  if (state.needs.mood < 50) tips.push('better mood');
+  if (state.tags.includes('worn_clothes')) tips.push('new clothes');
+  return tips;
 }
 
 /** Picks `count` random employers you don't already work for or have a lead at. */
@@ -184,6 +202,13 @@ function drawLeads(state: GameState, rng: Rng, count: number, source: string): L
     (c) => c.id !== state.job?.careerId && !state.leads.some((l) => l.careerId === c.id),
   );
   const picked: Lead[] = [];
+  // Usually lead with a job you qualify for, so a homeless start isn't a wall of ✗.
+  const doable = pool.filter((c) => hireBlocker(state, c) === null);
+  if (doable.length > 0 && rng.chance(0.7)) {
+    const career = doable[rng.int(0, doable.length - 1)];
+    pool.splice(pool.indexOf(career), 1);
+    picked.push({ careerId: career.id, expiresDay: state.day + LEAD_DAYS - 1, source });
+  }
   while (picked.length < count && pool.length > 0) {
     const [career] = pool.splice(rng.int(0, pool.length - 1), 1);
     picked.push({ careerId: career.id, expiresDay: state.day + LEAD_DAYS - 1, source });
@@ -291,17 +316,12 @@ function applyActions(): ActionDef[] {
       unavailableReason: (s: GameState) => {
         const l = lead(s);
         if (!l) return 'No job offer from them right now.';
-        if (s.job) return 'You already have a job. Quit first.';
         if (s.hour < APPLY_FROM || s.hour >= APPLY_UNTIL) return `Employers take applications ${APPLY_FROM}:00–${APPLY_UNTIL}:00.`;
         const blocker = hireBlocker(s, career);
         return blocker ? `Can't apply yet: ${blocker}.` : null;
       },
       resolve: (state: GameState, rng: Rng): ActionOutcome => {
-        let chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
-        if (state.tags.includes('trait_smooth_talker')) chance += 0.2;
-        if (state.tags.includes('worn_clothes')) chance -= 0.15;
-        chance += worldMod(state, 'hire');
-        if (!rng.chance(chance)) {
+        if (!rng.chance(interviewChance(state))) {
           return {
             hours: 2,
             mode: 'awake',
@@ -314,15 +334,28 @@ function applyActions(): ActionDef[] {
           level: 0,
           performance: 50,
           startedLevelDay: state.day,
-          lastShiftDay: state.day, // hire day doesn't count as a no-show
+          lastShiftDay: state.day - 1,
+          hiredDay: state.day, // hire day doesn't count as a no-show
           missedShifts: 0,
           unpaidWages: 0,
+          // Broke on day one? Pay is weekly, so they front you some of it.
+          advance: !state.job && state.money < 100 ? 60 : 0,
         };
+        // Already employed? You switch: last wages paid out, old job ends.
+        const old = state.job ? getCareer(state.job.careerId) : undefined;
+        const switchText = old ? ` You hand in your notice at ${old.employer} and get your last $${state.job!.unpaidWages}.` : '';
         return {
           hours: 2,
           mode: 'awake',
-          effects: { setJob: job, addTags: [career.jobTag], removeLeads: [career.id], needs: { mood: 20 } },
-          text: `${career.employer} hires you as ${career.levels[0].title.toLowerCase()}. Shifts start at ${career.shift.onTimeBy}:00, Monday to Friday. Pay is weekly.`,
+          effects: {
+            setJob: job,
+            money: (job.advance ?? 0) + (old ? state.job!.unpaidWages : 0),
+            addTags: [career.jobTag],
+            removeTags: old ? [old.jobTag] : [],
+            removeLeads: [career.id],
+            needs: { mood: 20 },
+          },
+          text: `${career.employer} hires you as ${career.levels[0].title.toLowerCase()}. Shifts start at ${career.shift.onTimeBy}:00, Monday to Friday. Pay is weekly, on Friday night.${job.advance ? ` Your manager sees you're broke and gives you a $${job.advance} advance on your first pay.` : ''}${switchText}`,
         };
       },
     };
@@ -344,8 +377,15 @@ const workShift: ActionDef = {
     if (!isWorkday(s.day)) return 'No shift today. It is the weekend.';
     if (s.job.lastShiftDay === s.day) return "You've already worked today.";
     if (s.hour < shift.earliestStart) return `Your shift starts at ${shift.onTimeBy}:00 (doors open ${shift.earliestStart}:00).`;
-    if (s.hour > shift.latestStart) return 'Too late, your shift has started without you.';
+    if (s.hour > shift.latestStart) {
+      return s.job.hiredDay === s.day
+        ? `You start on the next workday at ${shift.onTimeBy}:00.`
+        : 'Too late, your shift has started without you.';
+    }
     if (s.needs.energy < 20) return 'You are too exhausted to work (energy 20+).';
+    // An 8-hour shift on an empty stomach with low health can kill you.
+    if (s.needs.health < 25) return 'You are too sick to work. Eat, rest and get your health above 25.';
+    if (s.needs.food < 20 && s.needs.health < 50) return 'You are too weak to work. Eat something first.';
     return null;
   },
   resolve: (state, rng) => {

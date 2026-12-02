@@ -9,12 +9,15 @@ import { netWorth } from '../engine/money';
 import type { GameState } from '../engine/types';
 import type { Slots } from '../saves';
 import { Skyline } from './Skyline';
+import { VERSION } from '../changelog';
 
 interface Props {
   slots: Slots;
   onContinue: (slot: number) => void;
   onNew: (slot: number) => void;
   onDelete: (slot: number) => void;
+  onHelp: () => void;
+  onNews: () => void;
 }
 
 function homeLabel(s: GameState): string {
@@ -95,7 +98,7 @@ function LifeCard({ s, onContinue, onDelete }: { s: GameState; onContinue: () =>
   );
 }
 
-export function StartScreen({ slots, onContinue, onNew, onDelete }: Props) {
+export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews }: Props) {
   const lives = slots.filter(Boolean).length;
   // Only the first empty slot gets the big invitation; the rest stay quiet.
   const firstEmpty = slots.findIndex((s) => s === null);
@@ -137,6 +140,14 @@ export function StartScreen({ slots, onContinue, onNew, onDelete }: Props) {
         )}
       </section>
 
+      <div className="start-links">
+        <button className="mini-btn" onClick={onHelp}>
+          How to play
+        </button>
+        <button className="mini-btn" onClick={onNews}>
+          v{VERSION} · What's new
+        </button>
+      </div>
       <p className="start-foot">Lives are saved in this browser.</p>
     </main>
   );

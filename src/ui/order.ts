@@ -5,12 +5,11 @@
 // free before paid; cheap before expensive; leaving/cancelling last.
 
 export const TAB_ORDER: Record<string, string[]> = {
-  street: ['beg', 'wait'],
+  street: ['day_labour', 'beg', 'dumpster_dive', 'wait'],
   care: [
     'wash',
     'cook_home',
     'soup_kitchen',
-    'dumpster_dive',
     'eat_cheap',
     'buy_groceries',
     'healthy_bowl',
@@ -38,7 +37,6 @@ export const TAB_ORDER: Record<string, string[]> = {
     'search_newspaper',
     'search_phone',
     'apply_*',
-    'day_labour',
     'buy_food_handler_cert',
     'buy_security_license',
     'buy_forklift_cert',

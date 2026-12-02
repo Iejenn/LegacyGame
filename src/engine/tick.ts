@@ -228,6 +228,16 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
         s = addLog(s, NEED_WARNINGS[key], 'warning');
       }
     }
+    // Health warnings come early and say why, so death never comes out of nowhere.
+    for (const level of [50, 30]) {
+      if (before.health >= level && s.needs.health < level) {
+        const cause =
+          s.needs.food === 0 ? 'Food is at 0: you lose health every hour until you eat.'
+          : s.needs.energy === 0 ? 'Energy is at 0: you lose health every hour until you sleep.'
+          : 'Rest, eat well, or see a doctor.';
+        s = addLog(s, `⚠️ Health ${level === 30 ? 'critical' : 'falling'} (${s.needs.health}). ${cause}`, 'warning');
+      }
+    }
   }
 
   return { state: { ...s, log: capLog(s.log), rngState: rng.state }, actionMoney };
