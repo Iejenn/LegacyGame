@@ -78,6 +78,7 @@ export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
         <>
           <p className="death-legacy">
             Your legacy: ${inherit.money.toLocaleString()}
+            {inherit.tax ? ` (after $${inherit.tax.toLocaleString()} inheritance tax)` : ''}
             {inherit.trust ? ` plus a $${inherit.trust.toLocaleString()} trust fund` : ''}
             {inherit.house ? ', the house' : ''}
             {inherit.car ? ', the car' : ''}
