@@ -49,7 +49,7 @@ describe('housing', () => {
   it('Pay rent now catches up on overdue rent', () => {
     let s = tick(richAt(10, 400), 'rent_room');
     s = processBills({ ...s, day: 13, money: 0 }); // missed
-    s = { ...s, day: 13, hour: 12, money: 150 };
+    s = { ...s, day: 13, hour: 12, money: 150, pendingChoice: null }; // a random event can pop up; not what this test is about
     s = tick(s, 'pay_rent');
     expect(s.money).toBe(40);
     expect(s.bills[0]).toMatchObject({ missed: 0, nextDueDay: 20 });

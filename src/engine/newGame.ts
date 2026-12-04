@@ -59,7 +59,10 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
   const rng = new Rng(seed | 0);
   const background = BACKGROUNDS[rng.int(0, BACKGROUNDS.length - 1)];
   const traits = rollTraits(rng);
-  const startAge = rng.int(18, 26);
+  // Everyone is kicked out at 18 (playing from birth, you choose when to leave).
+  // The roll stays so every seed still gives the same life as before.
+  rng.int(18, 26);
+  const startAge = 18;
   const birthdayDoy = rng.int(0, 364);
 
   let state: GameState = {
