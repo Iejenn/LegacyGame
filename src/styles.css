@@ -612,3 +612,4 @@ button { font: inherit; color: inherit; }
 .menu-reset { margin: 8px 0 12px; width: 100%; }
 /* Larger text setting (GameMenu.tsx) */
 html[data-text='large'] body { zoom: 1.12; }
+.card.locked.group-card { cursor: pointer; } /* still opens, to browse */

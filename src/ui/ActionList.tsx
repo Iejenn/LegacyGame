@@ -11,7 +11,8 @@ import { neighbourhood } from '../engine/purchases';
 import { MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
+import { groupActions } from './groups';
 import { Sheet } from './HelpSheets';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
@@ -93,26 +94,27 @@ interface PanelProps {
 
 export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onMenu, onHelp, onGo }: PanelProps) {
   const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
-  const [searching, setSearching] = useState(false);
+  // The group whose picker is open (Look for jobs, Eat, Courses...: groups.ts).
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   // Applications live in the offers list (with their checklist), not as loose tiles.
-  // The three ways to find work sit behind one "Look for jobs" card.
   const actions = sortForTab(
     category,
-    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state) && !a.id.startsWith('apply_') && !a.id.startsWith('search_')),
+    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state) && !a.id.startsWith('apply_')),
   );
-  const searches = ACTIONS.filter((a) => a.id.startsWith('search_') && !a.hidden?.(state));
-  const openSearch = searches.find((a) => a.unavailableReason(state) === null);
-  const searchCard = category === 'work' && searches.length > 0 && (
-    <button className={`card ${openSearch ? '' : 'locked'}`} disabled={!openSearch} onClick={() => setSearching(true)}>
-      <span className="card-icon" aria-hidden>
-        🔍
-      </span>
-      <span className="card-label">Look for jobs</span>
-      <span className="card-hint">{openSearch ? 'Notice board, newspaper or phone' : '🔒 Nothing new until tomorrow.'}</span>
-    </button>
-  );
-  // With a job, "Look for jobs" goes right under your shift; without one it's first.
-  const hasShiftCard = actions.some((a) => a.id === 'work_shift');
+  const items = groupActions(category, actions);
+  const picker = items.find((i) => i.kind === 'group' && i.id === openGroup);
+  const actionCard = (action: (typeof actions)[number], onPick: () => void) => {
+    const reason = action.unavailableReason(state);
+    return (
+      <button key={action.id} className={`card ${reason ? 'locked' : ''}`} disabled={reason !== null} onClick={onPick}>
+        <span className="card-icon" aria-hidden>
+          {action.icon}
+        </span>
+        <span className="card-label">{action.label}</span>
+        <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="cards">
@@ -178,67 +180,45 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           ))}
         </div>
       )}
-      {searching && (
+      {items.map((item) => {
+        if (item.kind === 'card') return actionCard(item.action, () => onAction(item.action.id));
+        const open = item.members.filter((m) => m.unavailableReason(state) === null);
+        // Nothing available? Still openable (to browse prices and requirements).
+        // Show why the first option is locked: usually the cheapest or the main one.
+        const lockedHint = `🔒 ${item.members[0].unavailableReason(state) ?? 'Nothing available right now'}`;
+        return (
+          <button key={item.id} className={`card group-card ${open.length ? '' : 'locked'}`} onClick={() => setOpenGroup(item.id)}>
+            <span className="card-icon" aria-hidden>
+              {item.def.icon}
+            </span>
+            <span className="card-label">{item.def.label(item.members.map((m) => m.label), item.key)}</span>
+            <span className="card-hint">
+              {open.length ? `${item.def.hint} · ${open.length} of ${item.members.length} available` : lockedHint}
+            </span>
+          </button>
+        );
+      })}
+      {picker?.kind === 'group' && (
         <Sheet
-          label="Look for jobs"
-          onClose={() => setSearching(false)}
+          label={picker.def.question}
+          onClose={() => setOpenGroup(null)}
           footer={
-            <button className="mini-btn sheet-close" onClick={() => setSearching(false)}>
+            <button className="mini-btn sheet-close" onClick={() => setOpenGroup(null)}>
               Cancel
             </button>
           }
         >
-          <div className="sheet-kicker">Where do you look?</div>
+          <div className="sheet-kicker">{picker.def.question}</div>
           <div className="cards">
-            {searches.map((action) => {
-              const reason = action.unavailableReason(state);
-              return (
-                <button
-                  key={action.id}
-                  className={`card ${reason ? 'locked' : ''}`}
-                  disabled={reason !== null}
-                  onClick={() => {
-                    setSearching(false);
-                    onAction(action.id);
-                  }}
-                >
-                  <span className="card-icon" aria-hidden>
-                    {action.icon}
-                  </span>
-                  <span className="card-label">{action.label}</span>
-                  <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
-                </button>
-              );
-            })}
+            {picker.members.map((m) =>
+              actionCard(m, () => {
+                setOpenGroup(null);
+                onAction(m.id);
+              }),
+            )}
           </div>
         </Sheet>
       )}
-      {!hasShiftCard && searchCard}
-      {actions.map((action) => {
-        const reason = action.unavailableReason(state);
-        const card = (
-          <button
-            key={action.id}
-            className={`card ${reason ? 'locked' : ''}`}
-            disabled={reason !== null}
-            onClick={() => onAction(action.id)}
-          >
-            <span className="card-icon" aria-hidden>
-              {action.icon}
-            </span>
-            <span className="card-label">{action.label}</span>
-            <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
-          </button>
-        );
-        return action.id === 'work_shift' ? (
-          <Fragment key={action.id}>
-            {card}
-            {searchCard}
-          </Fragment>
-        ) : (
-          card
-        );
-      })}
     </div>
   );
 }
