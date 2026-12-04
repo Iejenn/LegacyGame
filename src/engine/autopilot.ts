@@ -73,7 +73,14 @@ export function routineAction(s: GameState): string {
   const shelterTime = !s.tags.includes('has_address') && !(s.counters.couch_nights > 0) && s.hour >= 18;
 
   if (isJailed(s)) return 'serve_time';
-  // Don't miss a shift for breakfast: work first unless you're starving.
+  // Breakfast before a shift when there's still an hour to spare: a shift
+  // burns ~40 food, so starting it half-empty means starving by the afternoon.
+  const onTimeBy = s.job ? getCareer(s.job.careerId)?.shift.onTimeBy : undefined;
+  if (n.food < 60 && onTimeBy !== undefined && s.hour < onTimeBy && can(s, 'work_shift')) {
+    if (can(s, 'cook_home')) return 'cook_home';
+    if (can(s, 'eat_cheap')) return 'eat_cheap';
+  }
+  // Otherwise don't miss a shift for breakfast: work first unless you're starving.
   if (n.food >= 15 && can(s, 'work_shift')) return 'work_shift';
   // Probation check-ins are part of the routine (after work): missing one means jail.
   if (can(s, 'probation_checkin')) return 'probation_checkin';
@@ -120,7 +127,7 @@ export function routineAction(s: GameState): string {
   // About to have a shift? Wait for it instead of wandering off.
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
   // An evening (before begging takes it): practise your favourite talent once a day, so hobbies keep growing while you skip.
-  if (!sick && s.hour >= 15 && s.hour <= 20 && n.energy >= 45 && n.food >= 30) {
+  if (!sick && s.hour >= 15 && s.hour <= 20 && n.energy >= 55 && n.food >= 30) {
     const favourite = TALENTS.filter((t) => (s.skills[t.skill] ?? 0) > 0 && s.counters[`practice_day_${t.id}`] !== s.day)
       .sort((a, b) => (s.skills[b.skill] ?? 0) - (s.skills[a.skill] ?? 0))
       .find((t) => can(s, `practice_${t.id}`));

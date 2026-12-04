@@ -134,6 +134,29 @@ function fire(state: GameState, reason: string): GameState {
   return s;
 }
 
+/** 1 = normal layoff risk; top performers with years in are much safer (down to ~0.25). */
+export function layoffShield(s: GameState): number {
+  const job = s.job!;
+  const years = (s.day - (job.hiredDay ?? job.startedLevelDay ?? s.day)) / 365;
+  return (1 - job.performance / 150) * (years >= 2 ? 0.75 : 1);
+}
+
+/** Laid off: not your fault, so no bad reference, and two weeks' severance. */
+function layOff(state: GameState): GameState {
+  const job = state.job!;
+  const career = getCareer(job.careerId)!;
+  const severance = (career.levels[job.level]?.payPerShift ?? 0) * 10;
+  let s: GameState = {
+    ...state,
+    money: state.money + job.unpaidWages + severance,
+    job: null,
+    tags: state.tags.filter((t) => t !== career.jobTag),
+  };
+  s = log(s, `📉 ${career.employer} is cutting staff, and your name is on the list. You're laid off. Not your fault: it's the recession.`, 'warning');
+  s = log(s, `Final paycheck $${job.unpaidWages} plus two weeks' severance: $${severance}.`, 'event');
+  return s;
+}
+
 /** Runs at midnight: expired leads, no-shows and payday. */
 export function processJobAtMidnight(state: GameState): GameState {
   let s: GameState = { ...state, leads: state.leads.filter((l) => l.expiresDay >= state.day) };
@@ -155,9 +178,15 @@ export function processJobAtMidnight(state: GameState): GameState {
     }
   }
 
-  // Recessions: some Saturdays, people get laid off.
-  if (isSaturday(s.day) && s.job && dayRoll(s.day, 201) < worldMod(s, 'layoffs')) {
-    return fire(s, 'The company is cutting staff. Your name is on the list.');
+  // Recessions: some Saturdays, people get laid off. Good workers with a few
+  // years in are the last to go; there are rumours first, and severance pay.
+  if (isSaturday(s.day) && s.job) {
+    const risk = worldMod(s, 'layoffs') * layoffShield(s);
+    const roll = dayRoll(s.day, 201);
+    if (roll < risk) return layOff(s);
+    if (roll < risk * 3 && dayRoll(s.day, 202) < 0.5) {
+      s = log(s, `👀 Rumours of layoffs at ${getCareer(s.job.careerId)?.employer}. Good time to be on time and on form.`, 'event');
+    }
   }
 
   // Wages for the week land on Friday night.
