@@ -72,6 +72,8 @@ export const FOOD_ACTIONS: ActionDef[] = [
     icon: '🥣',
     label: 'Soup kitchen (free)',
     hint: '2 hours in the queue · breakfast 6–7, lunch 12–13, dinner 18–19',
+    // For people without a home; with a kitchen of your own you cook or buy food.
+    hidden: (s) => s.tags.includes('has_address'),
     unavailableReason: (s) => {
       // Breakfast lets people with early shifts eat before work.
       const open = (s.hour >= 6 && s.hour <= 7) || (s.hour >= 12 && s.hour <= 13) || (s.hour >= 18 && s.hour <= 19);

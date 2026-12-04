@@ -149,12 +149,30 @@ const BASE_ACTIONS: ActionDef[] = [
     icon: '🚿',
     label: 'Wash up in a public restroom',
     hint: '1 hour · hygiene +35 · open 7:00–21:00',
+    // With a shower at home you'd use that (shower_home below).
+    hidden: (s) => s.tags.includes('has_shower'),
     unavailableReason: (s) => (isDaytime(s.hour) ? null : 'The restrooms are closed at night.'),
     resolve: () => ({
       hours: 1,
       mode: 'awake',
       effects: { needs: { hygiene: 35, mood: 3 } },
       text: 'You wash your face and arms in a station restroom sink.',
+    }),
+  },
+  {
+    // Your own bathroom: any hour, no queue.
+    id: 'shower_home',
+    category: 'care',
+    icon: '🛁',
+    label: 'Shower at home',
+    hint: '1 hour · hygiene +60 · any time',
+    hidden: (s) => !s.tags.includes('has_shower'),
+    unavailableReason: (s) => (s.needs.hygiene >= 95 ? "You're already squeaky clean." : null),
+    resolve: () => ({
+      hours: 1,
+      mode: 'awake',
+      effects: { needs: { hygiene: 60, mood: 4 } },
+      text: 'A long hot shower in your own bathroom. Nobody banging on the door.',
     }),
   },
   {

@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.7',
+    title: 'Your own bathroom',
+    notes: [
+      'New: shower at home, any time of day, once you have a place with a shower.',
+      'With a home, the public restroom and the soup kitchen are gone from the Care tab.',
+    ],
+  },
+  {
     version: '0.12.6',
     title: 'Smoother skipping',
     notes: [
