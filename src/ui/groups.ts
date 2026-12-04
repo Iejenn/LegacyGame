@@ -17,8 +17,9 @@ export interface GroupDef {
 const inList = (ids: string[], name: string) => (id: string) => (ids.includes(id) ? name : null);
 const stripPrice = (label: string) => label.replace(/\s*\(\$[\d,]+\)$/, '');
 
-const SHOP_BASICS = ['buy_clothes', 'buy_sleeping_bag', 'buy_backpack_lock', 'buy_bike', 'buy_phone', 'buy_laptop', 'buy_notebook', 'buy_car'];
+const SHOP_BASICS = ['buy_clothes', 'buy_sleeping_bag', 'buy_backpack_lock', 'buy_bike', 'buy_phone', 'buy_laptop', 'buy_notebook'];
 const SHOP_HOBBY = ['buy_drumsticks', 'buy_paints', 'buy_guitar', 'buy_camera', 'buy_drum_kit'];
+const SHOP_CARS = ['buy_car', 'upgrade_car_new', 'upgrade_car_sports', 'upgrade_car_luxury'];
 const SHOP_LUXURY = ['buy_designer_watch', 'buy_diamond_ring', 'buy_art_painting', 'buy_yacht'];
 
 export const TAB_GROUPS: Record<string, GroupDef[]> = {
@@ -74,11 +75,18 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
       key: (id) => id.match(/^biz_(?:work|manager|fire_manager|sell)_(.+)$/)?.[1] ?? null,
       icon: '🏪',
       label: (labels) => `Run your ${labels.find((l) => l.startsWith('Sell the '))?.slice(9) ?? 'business'}`,
-      hint: 'Work there, manager, sell',
+      hint: 'Run it yourself, a manager, or sell',
       question: 'What do you do?',
     },
   ],
   people: [
+    {
+      key: (id) => (id === 'private_school' || id === 'stop_private_school' || id === 'college_fund' || id.startsWith('trust_fund_') ? 'kids' : null),
+      icon: '👪',
+      label: () => "Your kids' future",
+      hint: 'Private school, a college fund, a trust fund',
+      question: 'What do you give them?',
+    },
     {
       key: (id) => (id.startsWith('dating_app') ? 'dating' : null),
       icon: '💘',
@@ -87,7 +95,37 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
       question: 'Who are you looking for?',
     },
   ],
+  activities: [
+    {
+      key: (id) => (id.startsWith('casino_') || id === 'lottery_ticket' || id === 'horse_races' ? 'casino' : null),
+      icon: '🎰',
+      label: () => 'Casino & betting',
+      hint: 'Roulette, blackjack, the horses, the lottery',
+      question: 'Feeling lucky?',
+    },
+    {
+      key: (id) => (id.startsWith('trip_') || id === 'take_vacation' ? 'trips' : null),
+      icon: '✈️',
+      label: () => 'Holidays',
+      hint: 'A week off, the beach, a city trip, the world',
+      question: 'Where to?',
+    },
+  ],
   home: [
+    {
+      key: (id) => (id.startsWith('hire_') || id.startsWith('dismiss_') ? 'staff' : null),
+      icon: '🛎️',
+      label: () => 'Household staff',
+      hint: 'A cleaner, a chef, a personal trainer',
+      question: 'Who do you hire?',
+    },
+    {
+      key: (id) => (id.startsWith('upgrade_home_') ? 'upgrade' : null),
+      icon: '🏰',
+      label: () => 'Move up in the world',
+      hint: 'A villa, a penthouse or a mansion',
+      question: 'Your next home?',
+    },
     {
       key: inList(['sleep_rough', 'sleep_couch', 'sleep_shelter', 'sleep_motel', 'sleep_car'], 'sleep'),
       icon: '🛏️',
@@ -104,8 +142,9 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
     },
   ],
   shop: [
-    { key: inList(SHOP_BASICS, 'basics'), icon: '🎒', label: () => 'Basics', hint: 'Clothes, phone, bike, laptop, car', question: 'What do you need?' },
+    { key: inList(SHOP_BASICS, 'basics'), icon: '🎒', label: () => 'Basics', hint: 'Clothes, phone, bike, laptop', question: 'What do you need?' },
     { key: inList(SHOP_HOBBY, 'hobby'), icon: '🎨', label: () => 'Hobby gear', hint: 'Instruments, paints, a camera', question: 'What do you want to get into?' },
+    { key: inList(SHOP_CARS, 'cars'), icon: '🚗', label: () => 'Cars', hint: 'From a used car to a luxury car', question: 'Which car?' },
     { key: inList(SHOP_LUXURY, 'luxury'), icon: '💎', label: () => 'Luxury', hint: 'For when money is no object', question: 'Treat yourself to…' },
   ],
 };

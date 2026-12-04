@@ -11,7 +11,7 @@ export function GoalsPanel({ state, onGo }: { state: GameState; onGo: (tab: Acti
   const reached = reachedMilestones(state);
   const children = heirs(state);
   const inherit = inheritanceSummary(state);
-  const total = inherit.money + inherit.investments;
+  const total = inherit.money + inherit.investments + inherit.trust;
 
   return (
     <>

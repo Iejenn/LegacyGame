@@ -21,7 +21,7 @@ export function upbringingOf(p: Person): Record<Upbringing, number> {
 
 /** What a childhood gives the heir: skill xp, and a trait when it was a big
  *  part of growing up. */
-export function upbringingGifts(child: Person): { skills: Record<string, number>; traitIds: string[]; lines: string[] } {
+export function upbringingGifts(child: Person): { skills: Record<string, number>; traitIds: string[]; lines: string[]; tags: string[] } {
   const u = upbringingOf(child);
   const skills: Record<string, number> = {};
   const add = (k: string, v: number) => v > 0 && (skills[k] = (skills[k] ?? 0) + v);
@@ -48,7 +48,14 @@ export function upbringingGifts(child: Person): { skills: Record<string, number>
     traitIds.push('gloomy');
     lines.push('Your parent was never really there. It left a mark.');
   }
-  return { skills, traitIds, lines };
+  // Three years or more of private school (wealth.ts): a diploma and good habits.
+  const tags: string[] = [];
+  if ((child.upbringing?.school ?? 0) >= 150) {
+    tags.push('has_diploma');
+    add('discipline', 150);
+    lines.push('Private school paid off: you leave with a diploma and good study habits. 🎓');
+  }
+  return { skills, traitIds, lines, tags };
 }
 
 /** A child who barely knew you won't carry on your name. */
