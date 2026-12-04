@@ -12,6 +12,7 @@
 import { addNeeds, passHours } from './needs';
 import { firstNameFor, freshFirstName, isFamily, rollOccupation } from './family';
 import { getCareer } from './content';
+import { carBonus } from './wealth';
 import { Rng } from './rng';
 import type { ActionDef } from './actions';
 import type { Personality } from './types';
@@ -75,7 +76,8 @@ export const PERSONALITIES: Record<Personality, { name: string; what: string }> 
 
 /** Everyone gets a character, spread evenly and the same on replay. */
 /** Good looks open doors in dating: −10% to +15%. */
-export const looksBonus = (s: GameState) => ((s.counters.looks ?? 50) - 50) / 270;
+/** Looks, plus a nice car (wealth.ts): both help when meeting people. */
+export const looksBonus = (s: GameState) => ((s.counters.looks ?? 50) - 50) / 270 + carBonus(s);
 
 export function rollPersonality(seed: number): Personality {
   const all = Object.keys(PERSONALITIES) as Personality[];

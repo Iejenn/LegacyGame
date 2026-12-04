@@ -8,6 +8,7 @@
 
 import type { ActionDef } from './actions';
 import { getCareer } from './content';
+import { homeMoodBonus } from './wealth';
 import { worldMod } from './world';
 import { paydayOnOrAfter, shortDate } from './calendar';
 import type { Bill, GameState } from './types';
@@ -248,7 +249,8 @@ export const HOUSING_ACTIONS: ActionDef[] = [
       // Better homes = better nights. A cat on the bed helps too.
       const house = s.tags.includes('owns_house');
       const flat = s.tags.includes('has_apartment');
-      const cat = s.tags.includes('has_cat') ? 3 : 0;
+      // A villa, penthouse or mansion: even better nights (wealth.ts).
+      const cat = (s.tags.includes('has_cat') ? 3 : 0) + homeMoodBonus(s);
       return {
         hours: 8,
         mode: 'sleeping',

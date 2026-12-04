@@ -87,8 +87,11 @@ function actionsFor(def: BusinessDef): ActionDef[] {
       id: `biz_work_${def.id}`,
       category: 'money',
       icon: '🛠️',
-      label: `Work at your ${def.name.toLowerCase()}`,
-      hint: '8 hours · reputation up · work 2+ days a week to keep it growing',
+      // Rentals: you don't "work at" a flat, you fix it up for the tenants.
+      label: def.id.startsWith('rental') ? `Fix up your ${def.name.toLowerCase()}` : `Work at your ${def.name.toLowerCase()}`,
+      hint: def.id.startsWith('rental')
+        ? '8 hours · repairs and tenant visits · keeps tenants happy'
+        : '8 hours · reputation up · work 2+ days a week to keep it growing',
       hidden: (s) => !owned(s, def.id),
       unavailableReason: (s) => {
         const b = owned(s, def.id);

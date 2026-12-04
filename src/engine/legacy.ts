@@ -34,6 +34,7 @@ export function inheritanceSummary(s: GameState) {
     house: s.tags.includes('owns_house'),
     items: s.inventory.map((id) => getItem(id)?.name ?? id),
     car: s.tags.includes('has_car'),
+    trust: s.counters.trust_fund ?? 0,
   };
 }
 
@@ -87,6 +88,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   const keepTags = new Set<string>([
     ...(inherit.house ? HOUSE_TAGS : []),
     ...(inherit.car ? ['has_car', 'has_vehicle'] : []),
+    ...gifts.tags,
   ]);
   for (const id of parent.inventory) for (const t of getItem(id)?.grants ?? []) keepTags.add(t);
   const bills = parent.bills.filter((b) =>
@@ -117,7 +119,8 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     name: `${firstName} ${familyName}`,
     day,
     hour: 9,
-    money: inherit.money,
+    // A trust fund passes on in full (wealth.ts), on top of the 70% inheritance.
+    money: inherit.money + (parent.counters.trust_fund ?? 0),
     needs: { food: 70, energy: 80, hygiene: 80, health: 95, mood: 35 },
     tags: [
       ...keepTags,
@@ -139,7 +142,10 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
       // Takes after the parent, give or take.
       looks: Math.max(15, Math.min(95, (parent.counters.looks ?? 50) + rng.int(-15, 15))),
       ...inheritedAccounts,
-      ...(inherit.house ? { house_value: parent.counters.house_value ?? 0 } : {}),
+      ...(inherit.house ? { house_value: parent.counters.house_value ?? 0, home_tier: parent.counters.home_tier ?? 0 } : {}),
+      ...(inherit.car ? { car_tier: parent.counters.car_tier ?? 0 } : {}),
+      // The college fund is for this generation's studies (education.ts).
+      ...(parent.counters.college_fund ? { college_fund: parent.counters.college_fund } : {}),
       ...Object.fromEntries(Object.entries(parent.counters).filter(([k]) => k.startsWith('bought_'))),
     },
     backgroundId: 'heir',
@@ -172,6 +178,8 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     ...(reputation === 'respected' ? ['The family name carries weight around here. People return your calls.'] : []),
     `Your traits: ${traits.map((t) => t.name).join(' and ')}.${traits.some((t) => parent.traitIds.includes(t.id)) ? ` (${traits.find((t) => parent.traitIds.includes(t.id))!.name} runs in the family.)` : ''}`,
     `${parent.name} died at ${parentAge}.${yearsLater ? ' Relatives raised you until you turned 18.' : ''} You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
+    ...(parent.counters.trust_fund ? [`💼 The trust fund pays out: $${parent.counters.trust_fund.toLocaleString()}, all of it yours.`] : []),
+    ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (Study tab).`] : []),
     `You inherit $${inherit.money.toLocaleString()}${inherit.investments ? ` plus $${inherit.investments.toLocaleString()} in savings and investments` : ''}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];
   return { ...state, log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };

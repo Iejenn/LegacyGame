@@ -18,6 +18,7 @@ import { MONEY_ACTIONS } from './money';
 import { MEET_ACTIONS } from './people';
 import { PET_ACTIONS } from './pets';
 import { PURCHASE_ACTIONS } from './purchases';
+import { WEALTH_ACTIONS } from './wealth';
 import { TALENT_ACTIONS } from './talents';
 import { HOUSING_ACTIONS, tooAwakeToSleep } from './housing';
 import type { Rng } from './rng';
@@ -278,7 +279,7 @@ const jailLock = (a: ActionDef): ActionDef =>
         unavailableReason: (s) => (isJailed(s) ? "You're in jail." : a.unavailableReason(s)),
       };
 
-export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...ECONOMY_ACTIONS, ...MONEY_ACTIONS, ...BUSINESS_ACTIONS, ...HEALTH_ACTIONS, ...ACTIVITY_ACTIONS, ...itemActions()].map(jailLock);
+export const ACTIONS: ActionDef[] = [...CAREER_ACTIONS, ...EDUCATION_ACTIONS, ...TALENT_ACTIONS, ...CRIME_ACTIONS, ...BASE_ACTIONS, ...FOOD_ACTIONS, ...HOUSING_ACTIONS, ...PURCHASE_ACTIONS, ...MEET_ACTIONS, ...PET_ACTIONS, ...ECONOMY_ACTIONS, ...MONEY_ACTIONS, ...BUSINESS_ACTIONS, ...HEALTH_ACTIONS, ...ACTIVITY_ACTIONS, ...WEALTH_ACTIONS, ...itemActions()].map(jailLock);
 
 export function getAction(id: string): ActionDef | undefined {
   return ACTIONS.find((a) => a.id === id);

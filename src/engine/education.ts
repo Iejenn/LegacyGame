@@ -20,8 +20,16 @@ const graduated = (s: GameState, c: CourseDef) => c.grants.every((t) => s.tags.i
 /** Scholarship: disciplined students (Discipline 4+) pay half for college. */
 export function feeFor(s: GameState, c: CourseDef): number {
   const scholarship = c.cost >= 10000 && (s.skills.discipline ?? 0) >= 800;
-  return scholarship ? Math.round(c.cost / 2) : c.cost;
+  const fee = scholarship ? Math.round(c.cost / 2) : c.cost;
+  // A college fund from your parent (wealth.ts) pays first.
+  return Math.max(0, fee - (s.counters.college_fund ?? 0));
 }
+
+/** How much of this course the college fund covers. */
+export const fundCovers = (s: GameState, c: CourseDef) => {
+  const scholarship = c.cost >= 10000 && (s.skills.discipline ?? 0) >= 800;
+  return Math.min(s.counters.college_fund ?? 0, scholarship ? Math.round(c.cost / 2) : c.cost);
+};
 
 /** Weekly payment for a student loan: 20% interest, at least $25/week. */
 export function loanPayment(c: CourseDef): { amount: number; payments: number } {
@@ -58,8 +66,8 @@ function courseActions(c: CourseDef): ActionDef[] {
       resolve: (s) => ({
         hours: 1,
         mode: 'awake',
-        effects: { money: -feeFor(s, c), addTags: [enrolledTag(c)], needs: { mood: 10 } },
-        text: `You enrol at ${c.school} and pay ${feeFor(s, c) < c.cost ? `$${feeFor(s, c).toLocaleString()} (half: a scholarship for your discipline!)` : 'in full'}. Classes are weekday evenings, 18:00.`,
+        effects: { money: -feeFor(s, c), addTags: [enrolledTag(c)], needs: { mood: 10 }, counters: { college_fund: -fundCovers(s, c) } },
+        text: `You enrol at ${c.school} and pay ${fundCovers(s, c) > 0 ? `$${feeFor(s, c).toLocaleString()} (the college fund covers $${fundCovers(s, c).toLocaleString()})` : feeFor(s, c) < c.cost ? `$${feeFor(s, c).toLocaleString()} (half: a scholarship for your discipline!)` : 'in full'}. Classes are weekday evenings, 18:00.`,
       }),
     },
     {

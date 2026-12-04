@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.13',
+    title: 'Money well spent',
+    notes: [
+      '🛎️ Household staff (Home tab): a cleaner, a private chef and a personal trainer. Paid weekly, they keep you clean, fed and fit every day.',
+      '🏰 Move up in the world: trade your house in for a villa, a penthouse or a mansion. Better nights, a better mood, and your heir inherits it.',
+      '🚗 Better cars (Shop): brand-new, sports or luxury. They turn heads (better luck on dates) and pass to your heir.',
+      '👪 Your kids\' future (People tab): private school (3+ years gives your heir a diploma), a $40,000 college fund that pays for their studies, and a trust fund that passes on in full instead of 70%.',
+      '🎰 The casino, horse races and lottery are one "Casino & betting" button, and trips are one "Holidays" button.',
+      'Rental properties: "Fix up your flat" instead of "Work at your flat".',
+    ],
+  },
+  {
     version: '0.12.14',
     title: 'Fewer recessions',
     notes: [
