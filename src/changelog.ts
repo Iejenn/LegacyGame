@@ -13,6 +13,7 @@ export const CHANGELOG: Release[] = [
     title: 'Your own bathroom',
     notes: [
       'New: shower at home, any time of day, once you have a place with a shower.',
+      'New: nap on the couch at home for an hour, for a bit of energy.',
       'With a home, the public restroom and the soup kitchen are gone from the Care tab.',
     ],
   },

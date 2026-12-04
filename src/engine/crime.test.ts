@@ -164,3 +164,15 @@ describe('being sick with a job', () => {
     throw new Error('no workday found');
   });
 });
+
+describe('at home', () => {
+  it('shower and nap at home; no restroom or soup kitchen', async () => {
+    const { getAction } = await import('./actions');
+    const home = tick({ ...newGame(2), hour: 10, money: 400 }, 'rent_room');
+    expect(getAction('soup_kitchen')!.hidden?.(home)).toBe(true);
+    expect(getAction('wash')!.hidden?.(home)).toBe(true);
+    const dirty = { ...home, hour: 2, pendingChoice: null, needs: { ...home.needs, hygiene: 20, energy: 40 } };
+    expect(tick(dirty, 'shower_home').needs.hygiene).toBeGreaterThan(60);
+    expect(tick(dirty, 'nap_home').needs.energy).toBeGreaterThan(50);
+  });
+});

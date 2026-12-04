@@ -29,6 +29,7 @@ export const TAB_ORDER: Record<string, string[]> = {
     'sleep_motel',
     'rent_room',
     'sleep_room',
+    'nap_home',
     'pay_rent',
     'rent_apartment',
     'rent_apartment_nice',

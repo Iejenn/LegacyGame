@@ -202,6 +202,22 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     }),
   },
   {
+    // A quick recharge between things, without losing the whole night.
+    id: 'nap_home',
+    category: 'home',
+    icon: '🛋️',
+    label: 'Nap on the couch',
+    hint: '1 hour · energy +15 · any time',
+    hidden: (s) => !hasRoom(s),
+    unavailableReason: (s) => (s.needs.energy >= 85 ? "You're not tired enough to nap." : null),
+    resolve: () => ({
+      hours: 1,
+      mode: 'sleeping', // sleeping gives +10 energy an hour; the effect adds the rest
+      effects: { needs: { energy: 5, mood: 2 } },
+      text: 'You doze off on the couch with the TV on. Not a real sleep, but it helps.',
+    }),
+  },
+  {
     id: 'sleep_room',
     category: 'home',
     icon: '🏠',
