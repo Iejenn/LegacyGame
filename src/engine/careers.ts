@@ -170,7 +170,7 @@ function layOff(state: GameState): GameState {
     job: null,
     tags: state.tags.filter((t) => t !== career.jobTag),
     // They'd take you back at the same level once things pick up.
-    counters: { ...state.counters, [`rehire_${career.id}`]: job.level + 1 },
+    counters: { ...state.counters, [`rehire_${career.id}`]: job.level + 1, laid_off_until: state.counters.world_until ?? state.day },
   };
   s = log(s, `📉 ${career.employer} is cutting staff, and your name is on the list. You're laid off. Not your fault: it's the recession.`, 'warning');
   s = log(s, `Final paycheck $${job.unpaidWages} plus two weeks' severance: $${severance}.`, 'event');
@@ -200,7 +200,8 @@ export function processJobAtMidnight(state: GameState): GameState {
 
   // Recessions: some Saturdays, people get laid off. Good workers with a few
   // years in are the last to go; there are rumours first, and severance pay.
-  if (isSaturday(s.day) && s.job) {
+  // One round of cuts per recession: once you've been laid off, you're safe until it ends.
+  if (isSaturday(s.day) && s.job && (s.counters.laid_off_until ?? 0) < s.day) {
     const risk = worldMod(s, 'layoffs') * layoffShield(s);
     const roll = dayRoll(s.day, 201);
     if (roll < risk) return layOff(s);

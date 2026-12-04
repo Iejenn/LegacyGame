@@ -27,6 +27,8 @@ export interface WorldEventDef {
   start: string;
   end: string;
   days: [number, number];
+  /** How likely this one is picked when something happens (default 1). */
+  weight?: number;
   mods: Partial<Record<WorldModKey, number>>;
 }
 
@@ -38,7 +40,9 @@ export const WORLD_EVENTS: WorldEventDef[] = [
     start: '📉 The news says recession. Shops close, hiring freezes, people hold on to their change.',
     end: 'The recession is officially over. Slowly, the city starts spending again.',
     days: [30, 60],
-    mods: { hire: -0.15, gigPay: 0.7, begPay: 0.7, layoffs: 0.03, marketShock: -0.15, houseShock: -0.06, business: 0.7 },
+    // Rarer than the rest: roughly one every 8 years, not every 3.
+    weight: 0.2,
+    mods: { hire: -0.15, gigPay: 0.7, begPay: 0.7, layoffs: 0.02, marketShock: -0.15, houseShock: -0.06, business: 0.7 },
   },
   {
     id: 'boom',
@@ -137,7 +141,10 @@ export function processWorldAtMidnight(s: GameState): GameState {
   }
   if (currentWorldEvent(st) || dayRoll(st.day, 101) > 1 / 120) return st;
 
-  const ev = WORLD_EVENTS[Math.floor(dayRoll(st.day, 102) * WORLD_EVENTS.length)];
+  // Weighted pick (recessions are rarer than heatwaves).
+  const total = WORLD_EVENTS.reduce((sum, w) => sum + (w.weight ?? 1), 0);
+  let pick = dayRoll(st.day, 102) * total;
+  const ev = WORLD_EVENTS.find((w) => (pick -= w.weight ?? 1) < 0) ?? WORLD_EVENTS[WORLD_EVENTS.length - 1];
   const length = ev.days[0] + Math.floor(dayRoll(st.day, 103) * (ev.days[1] - ev.days[0] + 1));
   const counters: Record<string, number> = {
     ...st.counters,
