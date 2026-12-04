@@ -535,3 +535,6 @@ button { font: inherit; color: inherit; }
 .lifestyle .segmented button { min-height: 24px; font-size: 11.5px; }
 .lifestyle .seg-icon { display: none; }
 .owned .chip { padding: 2px 8px; font-size: 11.5px; }
+
+/* Slimmer Day / Week / Month: same weight as the setting bars, takes less room. */
+.skip-btn { min-height: 28px; padding: 3px 4px; font-size: 13.5px; border-radius: 999px; }
