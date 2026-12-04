@@ -9,6 +9,27 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9',
+    title: 'Goals, fair rent timing and a smarter autopilot',
+    notes: [
+      'Rent is due on Saturday, right after payday. A new job always pays before your first rent.',
+      'Pay rent now button, and payday is shown next to your bills in the Home tab.',
+      'Payday shows what is really left after this week\'s rent and bills.',
+      'Promotions show your odds at the Friday review, and the odds go up every week you wait.',
+      'Next goals in the You tab: what to aim for, what it costs and what it unlocks.',
+      '13 milestones per life, shown on the death screen as the story of that life.',
+      'Your legacy: the You tab shows what your heir would get if you died today.',
+      'Alarm clock in the Home tab (5:00, 6:00 or 7:00), e.g. to catch day labour after a late shift.',
+      'Autopilot shops for groceries and cooks instead of eating fast food, and takes day labour when you have no job.',
+      'A room costs $260 to move in ($110/week + $150 deposit): the start was a bit too easy.',
+      'The scam call takes $150, not everything.',
+      'Small events no longer repeat within two weeks. "Energy 30+" now means 30 is enough.',
+      'Health warnings name every empty bar (food and energy).',
+      'Day labour says when you started and finished.',
+      'Wider start screen on desktop.',
+    ],
+  },
+  {
     version: '0.8',
     title: 'Playtest fixes: a fairer economy and real explanations',
     notes: [

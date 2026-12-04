@@ -2,6 +2,7 @@
 
 import { ageOn } from '../engine/age';
 import { heirs, inheritanceSummary } from '../engine/legacy';
+import { reachedMilestones } from '../engine/goals';
 import { personAge } from '../engine/people';
 import type { GameState } from '../engine/types';
 
@@ -27,6 +28,16 @@ export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
         Died at {ageOn(state, state.day)} · left ${state.money.toLocaleString()}
         {state.tags.includes('owns_house') ? ' and a house' : ''}
       </p>
+      {/* A life in milestones: the summary of what this life added up to. */}
+      {reachedMilestones(state).length > 0 && (
+        <div className="owned death-milestones">
+          {reachedMilestones(state).map(({ milestone, day }) => (
+            <span key={milestone.id} className="chip">
+              {milestone.icon} {milestone.title} · day {day - state.startDay + 1}
+            </span>
+          ))}
+        </div>
+      )}
 
       {children.length > 0 ? (
         <>

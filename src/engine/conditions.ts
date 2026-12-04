@@ -23,7 +23,8 @@ export function conditionsPass(state: GameState, when: Conditions, actionId?: st
   }
   if (when.needsAbove) {
     for (const [key, limit] of Object.entries(when.needsAbove)) {
-      if (state.needs[key as NeedKey] <= (limit as number)) return false;
+      // "Energy 30+" means 30 is enough, so this is inclusive.
+      if (state.needs[key as NeedKey] < (limit as number)) return false;
     }
   }
   if (when.hasTags && !when.hasTags.every((t) => state.tags.includes(t))) return false;

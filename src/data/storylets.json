@@ -275,7 +275,8 @@
         "food": 30,
         "mood": 8
       }
-    }
+    },
+    "cooldownDays": 21
   },
   {
     "id": "courier_near_miss",
@@ -2500,9 +2501,9 @@
         },
         "chance": 0.0,
         "fail": {
-          "text": "Two days later $500 is gone. It was not your bank.",
+          "text": "Two days later $150 is gone from your account. The bank shrugs: you gave them the code.",
           "effects": {
-            "money": -500,
+            "money": -150,
             "needs": {
               "mood": -20
             }

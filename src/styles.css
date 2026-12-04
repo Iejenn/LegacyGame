@@ -500,3 +500,30 @@ button { font: inherit; color: inherit; }
   }
   .feed-toggle { display: none; }
 }
+
+/* v0.9: the start screen uses the full desktop width too. */
+@media (min-width: 1100px) {
+  .start { max-width: 1240px; zoom: 1.12; }
+  .start-hero { margin: 0; border-radius: 0 0 24px 24px; height: min(46vh, 380px); }
+  .lives { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .lives-head { grid-column: 1 / -1; }
+  .slot-free { min-height: 76px; }
+}
+
+/* v0.9: goals in the You tab. */
+.goals { display: grid; gap: 8px; }
+.goal {
+  display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; cursor: pointer;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+}
+.goal:hover { border-color: var(--gold-deep); }
+.goal:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.goal-icon { font-size: 22px; flex: none; }
+.goal-body { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.goal-body strong { font-size: 14.5px; }
+.goal-body small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.goal-body .bar { display: block; }
+.goal-body .bar-fill { display: block; height: 100%; }
+.goal-go { color: var(--gold); font-weight: 800; }
+.death-milestones { justify-content: center; }
+.segmented.seg4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

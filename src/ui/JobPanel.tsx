@@ -1,7 +1,7 @@
 // Shows your job at the top of the Work tab: where you are on the ladder,
 // how you're doing, and exactly what stands between you and the next step.
 
-import { currentLevel, promotionBlockers, skillLevel } from '../engine/careers';
+import { currentLevel, promotionBlockers, promotionChance, skillLevel } from '../engine/careers';
 import { getCareer } from '../engine/content';
 import { payFor } from '../engine/economy';
 import type { GameState } from '../engine/types';
@@ -50,7 +50,7 @@ export function JobPanel({ state }: { state: GameState }) {
           Next: <strong>{next.title}</strong> (${payFor(next.payPerShift, state.day)}/shift) —{' '}
           {blockers && blockers.length > 0
             ? `needs ${blockers.join(', ')}`
-            : 'you qualify. Promotions are decided at the Friday review when a spot opens.'}
+            : `you qualify. Chance at Friday's review: ${Math.round(promotionChance(state) * 100)}% (goes up every week you wait). Work Friday's shift to be reviewed.`}
         </div>
       ) : (
         <div className="job-line">You're at the top of this ladder.</div>

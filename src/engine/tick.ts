@@ -5,6 +5,8 @@
 
 import { getAction } from './actions';
 import { isJailed } from './crime';
+import { sleepHours } from './housing';
+import { checkMilestones } from './goals';
 import { afterBusinessAction } from './business';
 import { addPerson } from './people';
 import { conditionsPass } from './conditions';
@@ -117,7 +119,8 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     const seenTag = `seen_${storylet.id}`;
     if (storylet.once && state.tags.includes(seenTag)) continue;
     const lastSeen = state.counters[`seen_day_${storylet.id}`];
-    const cooldown = storylet.cooldownDays ?? (storylet.choices ? 30 : 0);
+    // Even small flavour events wait two weeks, so the same line doesn't repeat.
+    const cooldown = storylet.cooldownDays ?? (storylet.choices ? 30 : 14);
     if (lastSeen !== undefined && state.day - lastSeen < cooldown) continue;
     if (!conditionsPass(state, storylet.when, actionId)) continue;
     if (!rng.chance(storylet.chance)) continue;
@@ -173,6 +176,7 @@ export function resolveChoice(state: GameState, index: number): GameState {
   s = addLog(s, fillNames(s, `→ ${choice.label}. ${outcome.text}`), 'action');
   s = applyEffects(s, outcome.effects);
   if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
+  if (s.alive) s = checkMilestones(s);
   return { ...s, log: capLog(s.log), rngState: rng.state };
 }
 
@@ -205,7 +209,11 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
 
   const rng = new Rng(state.rngState);
   const before = state.needs;
-  const outcome = action.resolve(state, rng);
+  const resolved = action.resolve(state, rng);
+  // The alarm clock cuts any sleep short.
+  const hours = resolved.mode === 'sleeping' ? sleepHours(state, resolved.hours) : resolved.hours;
+  const outcome =
+    hours === resolved.hours ? resolved : { ...resolved, hours, text: `${resolved.text} Your alarm wakes you at ${(state.hour + hours) % 24}:00.` };
 
   let s = addLog(state, outcome.text, 'action');
   if (outcome.before) s = applyEffects(s, outcome.before);
@@ -219,6 +227,7 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
     actionMoney = s.money - moneyBefore;
     s = rollStorylet(s, actionId, rng);
     if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
+    if (s.alive) s = checkMilestones(s);
   }
 
   // Warn only when a need *drops past* the threshold, so the log isn't spam.
@@ -231,9 +240,11 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
     // Health warnings come early and say why, so death never comes out of nowhere.
     for (const level of [50, 30]) {
       if (before.health >= level && s.needs.health < level) {
-        const cause =
-          s.needs.food === 0 ? 'Food is at 0: you lose health every hour until you eat.'
-          : s.needs.energy === 0 ? 'Energy is at 0: you lose health every hour until you sleep.'
+        // Name every empty need, not just the first one.
+        const empty = [s.needs.food === 0 && 'Food', s.needs.energy === 0 && 'Energy'].filter(Boolean);
+        const fix = [s.needs.food === 0 && 'eat', s.needs.energy === 0 && 'sleep'].filter(Boolean).join(' and ');
+        const cause = empty.length
+          ? `${empty.join(' and ')} ${empty.length > 1 ? 'are' : 'is'} at 0: you lose health every hour until you ${fix}.`
           : 'Rest, eat well, or see a doctor.';
         s = addLog(s, `⚠️ Health ${level === 30 ? 'critical' : 'falling'} (${s.needs.health}). ${cause}`, 'warning');
       }

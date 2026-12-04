@@ -3,9 +3,10 @@
 // (design pillar 3: readable cause and effect).
 
 import { ACTIONS, type ActionCategory } from '../engine/actions';
-import { shortDate } from '../engine/calendar';
+import { paydayOnOrAfter, shortDate } from '../engine/calendar';
 import { weeklyLivingCosts } from '../engine/economy';
 import { LifestyleBar } from './LifestyleBar';
+import { AlarmBar } from './AlarmBar';
 import { MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
@@ -16,6 +17,7 @@ import { JobGuide, OfferRows } from './JobOffers';
 import type { InteractionKind } from '../engine/people';
 import { PeoplePanel } from './PeoplePanel';
 import { ProfilePanel } from './ProfilePanel';
+import { GoalsPanel } from './GoalsPanel';
 import { StudyPanel } from './StudyPanel';
 import { TalentPanel } from './TalentPanel';
 
@@ -77,12 +79,14 @@ interface PanelProps {
   onAction: (actionId: string) => void;
   onInteract: (personId: number, kind: InteractionKind) => void;
   onLifestyle: (id: number) => void;
+  onAlarm: (hour: number | null) => void;
   onMove: (account: AccountId, amount: number) => void;
   onMenu: () => void;
   onHelp: () => void;
+  onGo: (tab: ActionCategory) => void;
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove, onMenu, onHelp }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onMenu, onHelp, onGo }: PanelProps) {
   // Applications live in the offers list (with their checklist), not as loose tiles.
   const actions = sortForTab(
     category,
@@ -91,6 +95,11 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
 
   return (
     <div className="cards">
+      {category === 'me' && (
+        <div className="profile">
+          <GoalsPanel state={state} onGo={onGo} />
+        </div>
+      )}
       {category === 'me' && <ProfilePanel state={state} />}
       {category === 'me' && (
         <div className="menu-row">
@@ -118,6 +127,7 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'home' && (
         <>
           <LifestyleBar state={state} onChange={onLifestyle} />
+          <AlarmBar state={state} onChange={onAlarm} />
           <div className="owned">
             <span className="chip bill">
               Weekly costs: ${weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0)}
@@ -132,6 +142,8 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
               {bill.label} ${bill.amount} · due {shortDate(bill.nextDueDay)}
             </span>
           ))}
+          {/* Payday next to the bills, so you can see if the money lands in time. */}
+          {state.job && <span className="chip">Payday {shortDate(paydayOnOrAfter(state.day + 1) - 1)} night</span>}
         </div>
       )}
       {category === 'shop' && state.inventory.length > 0 && (

@@ -14,7 +14,7 @@
 import { isFriday, isSaturday, isWorkday } from './calendar';
 import { CAREERS, getCareer } from './content';
 import { skillShort } from './skills';
-import { incomeTax, lifestyleOf, lifestyleSpend, payFor } from './economy';
+import { incomeTax, lifestyleOf, lifestyleSpend, payFor, weeklyLivingCosts } from './economy';
 import { dayRoll } from './rng';
 import { worldMod } from './world';
 import type { Rng } from './rng';
@@ -85,6 +85,16 @@ export function promotionBlockers(state: GameState): string[] | null {
   return blockers;
 }
 
+/** Odds a spot opens at the next Friday review, if you qualify. +15% for
+ *  every review you've already waited through. */
+export function promotionChance(state: GameState): number {
+  const job = state.job;
+  if (!job) return 0;
+  const next = getCareer(job.careerId)!.levels[job.level + 1];
+  if (!next) return 0;
+  return Math.min(1, (next.openingChance ?? 0) + 0.15 * (job.reviewsWaited ?? 0));
+}
+
 function log(state: GameState, text: string, kind: LogEntry['kind']): GameState {
   return { ...state, log: [...state.log, { day: state.day, hour: state.hour, text, kind }] };
 }
@@ -131,10 +141,16 @@ export function processJobAtMidnight(state: GameState): GameState {
     const advance = Math.min(s.job.advance ?? 0, gross - tax - life);
     const kept = gross - tax - life - advance;
     s = { ...s, money: s.money + kept, job: { ...s.job, unpaidWages: 0, advance: 0 } };
+    // Be honest about what's really left: rent and weekly costs come out next.
+    const dues =
+      s.bills.filter((b) => b.nextDueDay <= s.day + 6).reduce((sum, b) => sum + b.amount, 0) +
+      weeklyLivingCosts(s).reduce((sum, c) => sum + c.amount, 0);
+    const left = kept - dues;
     s = log(
       s,
-      `Payday from ${getCareer(s.job!.careerId)!.employer}: $${gross} − $${tax} tax${life ? ` − $${life} ${lifestyleOf(s).name.toLowerCase()} living` : ''}${advance ? ` − $${advance} advance` : ''} = $${kept} saved.`,
-      'event',
+      `Payday from ${getCareer(s.job!.careerId)!.employer}: $${gross} − $${tax} tax${life ? ` − $${life} ${lifestyleOf(s).name.toLowerCase()} living` : ''}${advance ? ` − $${advance} advance` : ''} = +$${kept}.` +
+        (dues ? ` Rent and bills this week: $${dues}, so ${left >= 0 ? `$${left} left over` : `$${-left} short`}.` : ''),
+      left < 0 ? 'warning' : 'event',
     );
   }
   return s;
@@ -439,10 +455,17 @@ const workShift: ActionDef = {
       const skillsAfter = { ...state.skills };
       for (const [k, v] of Object.entries(skillXp)) skillsAfter[k] = (skillsAfter[k] ?? 0) + v;
       const blockers = promotionBlockers({ ...state, job: { ...job, performance }, skills: skillsAfter });
-      if (next && blockers && blockers.length === 0 && rng.chance(next.openingChance ?? 0)) {
-        performance = Math.max(50, performance - 10); // new role, prove yourself again
-        Object.assign(change, { level: job.level + 1, startedLevelDay: state.day + 1, performance });
-        notes.push(`🎉 Promotion! You're the new ${next.title.toLowerCase()}: $${payFor(next.payPerShift, state.day)}/shift.`);
+      if (next && blockers && blockers.length === 0) {
+        if (rng.chance(promotionChance(state))) {
+          performance = Math.max(50, performance - 10); // new role, prove yourself again
+          Object.assign(change, { level: job.level + 1, startedLevelDay: state.day + 1, performance, reviewsWaited: 0 });
+          notes.push(`🎉 Promotion! You're the new ${next.title.toLowerCase()}: $${payFor(next.payPerShift, state.day)}/shift.`);
+        } else {
+          const waited = (job.reviewsWaited ?? 0) + 1;
+          change.reviewsWaited = waited;
+          const odds = Math.round(promotionChance({ ...state, job: { ...job, reviewsWaited: waited } }) * 100);
+          notes.push(`Friday review: you qualify for ${next.title.toLowerCase()}, but no spot opened this week. Next week's odds: ${odds}%.`);
+        }
       }
     }
 
