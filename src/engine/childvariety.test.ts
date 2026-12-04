@@ -1,6 +1,7 @@
 // Childhood variety: different lives get different moments, every age has choices.
 import { describe, expect, it } from 'vitest';
-import { answerMoment, focusesFor, liveYear, MOMENTS, nextYear, startChildhood } from './childhood';
+import { ageOn } from './age';
+import { answerMoment, canMoveOut, finishChildhood, focusesFor, liveYear, MOMENTS, moveOut, nextYear, startChildhood } from './childhood';
 import { newGame } from './newGame';
 
 const live = (seed: number) => {
@@ -36,5 +37,40 @@ describe('childhood variety', () => {
     const runs = Array.from({ length: 40 }, (_, i) => live(100 + i));
     const divorces = runs.filter((r) => r.includes('divorce')).length;
     expect(divorces).toBeLessThan(25);
+  });
+});
+
+describe('moving out', () => {
+  const grow = (s: ReturnType<typeof newGame>, toAge: number) => {
+    while (s.childhood && s.childhood.age < toAge) {
+      s = liveYear(s, 'study');
+      if (s.childhood?.moment) s = answerMoment(s, 0);
+      s = nextYear(s);
+    }
+    return s;
+  };
+
+  it('a new life from birth chooses when to leave home', () => {
+    let s = grow(startChildhood(newGame(7), 0), 20);
+    expect(s.childhood?.age).toBe(20);
+    expect(canMoveOut(s)).toBe(true);
+    s = liveYear(s, 'study');
+    if (s.childhood?.moment) s = answerMoment(s, 0);
+    s = moveOut(s);
+    expect(s.childhood).toBeUndefined();
+    expect(s.startAge).toBe(20);
+    expect(ageOn(s, s.day)).toBe(20);
+  });
+
+  it('at 26 you have to go', () => {
+    const s = grow(startChildhood(newGame(8), 0), 30);
+    expect(s.childhood).toBeUndefined();
+    expect(s.startAge).toBe(26);
+  });
+
+  it('skipping as a new life starts you at 18 with $250', () => {
+    const s = finishChildhood(startChildhood(newGame(9), 3), true);
+    expect(s.startAge).toBe(18);
+    expect(s.money).toBe(250);
   });
 });
