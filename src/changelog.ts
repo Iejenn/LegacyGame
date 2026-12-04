@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.13',
+    title: 'Fairer layoffs, proper breakfasts, welcome back',
+    notes: [
+      'Employers remember you. Laid off, or quit on good terms? Come back at the same level. Quit otherwise, or switched jobs? One level lower. Fired? The bottom rung.',
+      'Recession layoffs are fairer: good workers with a couple of years in are much less likely to go, there are rumours first, and a layoff pays two weeks\' severance without a bad reference.',
+      'Skipping time: the routine now eats breakfast before a shift when there\'s time, instead of working hungry and starving by the afternoon.',
+    ],
+  },
+  {
     version: '0.12.12',
     title: 'Are you sure? And smoother months',
     notes: [

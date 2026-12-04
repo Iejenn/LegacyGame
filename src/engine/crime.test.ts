@@ -293,3 +293,51 @@ describe('skipping a month', () => {
     expect(stops).toBeLessThanOrEqual(1);
   });
 });
+
+describe('layoffs', () => {
+  it('top performers with years in are much safer', async () => {
+    const { layoffShield } = await import('./careers');
+    const job = (performance: number, hiredDay: number) => ({ ...newGame(1), day: 1000, job: { careerId: 'gym', level: 0, performance, startedLevelDay: hiredDay, lastShiftDay: 0, missedShifts: 0, unpaidWages: 0, hiredDay } }) as GameState;
+    expect(layoffShield(job(100, 1))).toBeLessThan(0.3);
+    expect(layoffShield(job(30, 990))).toBeGreaterThan(0.75);
+  });
+
+  it('being laid off pays severance and leaves no bad reference', async () => {
+    const { processJobAtMidnight } = await import('./careers');
+    // In a recession, find a Saturday where you get laid off.
+    for (let day = 2; day < 2000; day++) {
+      const s = { ...newGame(1), day, counters: { ...newGame(1).counters, world_event: 1, world_until: 9999 }, job: { careerId: 'gym', level: 0, performance: 0, startedLevelDay: day, lastShiftDay: day - 1, missedShifts: 0, unpaidWages: 0, hiredDay: day } } as GameState;
+      const out = processJobAtMidnight({ ...s, tags: [...s.tags] });
+      if (out.log.some((e) => e.text.includes('laid off'))) {
+        expect(out.money).toBeGreaterThan(s.money);
+        expect(out.counters.ref_bad).toBeUndefined();
+        return;
+      }
+    }
+    throw new Error('never laid off');
+  });
+});
+
+describe('the routine eats before work', () => {
+  it('a settled worker is rarely starving', () => {
+    let s: GameState = { ...newGame(1), hour: 10, money: 4000 };
+    s = { ...tick(s, 'rent_room'), pendingChoice: null };
+    s = { ...s, job: { careerId: 'gym', level: 0, performance: 60, startedLevelDay: 1, lastShiftDay: 0, missedShifts: 0, unpaidWages: 0, hiredDay: 1 } as never, tags: [...s.tags, 'job_gym'] };
+    for (let i = 0; i < 3; i++) s = { ...skip(s, 'month'), pendingChoice: null };
+    expect(s.log.filter((e) => e.text.includes('starving')).length).toBeLessThan(5);
+  });
+});
+
+describe('going back to an old employer', () => {
+  it('quitting on good terms keeps your level; switching costs one level', async () => {
+    const { rehireLevel } = await import('./careers');
+    const { getCareer } = await import('./content');
+    const gym = getCareer('gym')!;
+    const working = { ...newGame(16), day: 400, hour: 10, tags: [...newGame(16).tags, 'has_address', 'has_trainer_cert'], job: { careerId: 'gym', level: 2, performance: 90, startedLevelDay: 1, lastShiftDay: 399, missedShifts: 0, unpaidWages: 0, hiredDay: 1 } } as GameState;
+    const quit = tick(working, 'quit_job');
+    expect(quit.job).toBeNull();
+    expect(rehireLevel(quit, gym)).toBe(2);
+    const sloppy = tick({ ...working, job: { ...working.job!, performance: 40 } }, 'quit_job');
+    expect(rehireLevel(sloppy, gym)).toBe(1);
+  });
+});
