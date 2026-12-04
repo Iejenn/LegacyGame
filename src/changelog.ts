@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.2',
+    title: 'A childhood worth playing',
+    notes: [
+      'Every childhood is different now: moments are picked at random for each life, not the same ones every time.',
+      'Over 40 childhood moments instead of 11, with a few at every age, from your first steps to your school dance.',
+      'Some choices are a gamble: climb the tall tree, cheat on the test, ask someone to the dance.',
+      'New ways to spend a year: Family time, Books, Explore, Draw & make, Video games and Help at home (extra pocket money). Babies and toddlers now have more than "Play".',
+      'Heavy moments like your parents fighting are rarer.',
+      'Fix: a life saved during childhood showed age 18 on the start screen.',
+    ],
+  },
+  {
     version: '0.12.1',
     title: 'The Activities tab',
     notes: [
