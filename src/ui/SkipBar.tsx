@@ -1,4 +1,4 @@
-// Next day / week / month. The routine plays for you and pauses when
+// Next day / week / month / year (the year asks first, see App). The routine plays for you and pauses when
 // something needs your attention (see engine/autopilot.ts).
 
 import type { SkipLength } from '../engine/autopilot';
@@ -7,6 +7,7 @@ const OPTIONS: { length: SkipLength; label: string }[] = [
   { length: 'day', label: 'Day' },
   { length: 'week', label: 'Week' },
   { length: 'month', label: 'Month' },
+  { length: 'year', label: 'Year' },
 ];
 
 export function SkipBar({ onSkip }: { onSkip: (length: SkipLength) => void }) {

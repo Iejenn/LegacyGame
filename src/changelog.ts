@@ -25,6 +25,7 @@ export const CHANGELOG: Release[] = [
       'Big decision: move to the big city (pay +30%, costs +$60/week), and start over.',
       'Talent breaks: record deals, gallery shows, book and magazine deals once you are well known.',
       'Careers are lifelong: senior steps take years, and with everything going right the top comes around age 40–45. Waiting at a review adds 5% (not 15%).',
+      'Year → skip, with a warning first: decisions are made for you (always the safe option), and it only stops for big things like losing your job or home, jail, a birth or a death.',
       'At most one decision every 6 days, so skipping stays smooth (about 3 a month).',
       '117 new events, including event chains (a friend\'s startup, your big break), life stages from 25 to 60+, and rare big moments.',
     ],

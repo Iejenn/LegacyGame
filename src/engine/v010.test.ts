@@ -71,3 +71,17 @@ describe('v0.10', () => {
     expect(conditionsPass(s, { minCounter: { rep_drugs: 25 } })).toBe(true);
   });
 });
+
+describe('year skip', () => {
+  it('runs up to a year, decides for you, and only stops for big things', async () => {
+    const { skip } = await import('./autopilot');
+    let s: GameState = {
+      ...newGame(3), money: 500, tags: ['has_address', 'has_kitchen', 'has_bed', 'job_retail'],
+      job: { careerId: 'retail', level: 0, performance: 60, startedLevelDay: 1, lastShiftDay: 1, missedShifts: 0, unpaidWages: 0 },
+    };
+    s = skip(s, 'year');
+    expect(s.pendingChoice).toBeNull();
+    expect(s.day).toBeGreaterThan(30); // not stopped by small stuff
+    expect(s.day).toBeLessThanOrEqual(1 + 366);
+  });
+});
