@@ -234,5 +234,45 @@
     "requiresTags": [
       "has_degree_law"
     ]
+  },
+  {
+    "id": "designer_watch",
+    "name": "Designer watch",
+    "icon": "⌚",
+    "price": 3000,
+    "description": "Tells the same time as a $10 watch. People notice it anyway.",
+    "grants": [
+      "luxury_watch"
+    ]
+  },
+  {
+    "id": "diamond_ring",
+    "name": "Diamond ring",
+    "icon": "💍",
+    "price": 2500,
+    "description": "For a proposal they'll never forget.",
+    "grants": [
+      "has_ring"
+    ]
+  },
+  {
+    "id": "art_painting",
+    "name": "Original painting",
+    "icon": "🖼️",
+    "price": 12000,
+    "description": "A real canvas by a rising artist. It might be worth a fortune one day.",
+    "grants": [
+      "owns_art"
+    ]
+  },
+  {
+    "id": "yacht",
+    "name": "Small yacht",
+    "icon": "🛥️",
+    "price": 85000,
+    "description": "Weekends on the water. The marina fees alone could feed a family.",
+    "grants": [
+      "has_yacht"
+    ]
   }
 ]

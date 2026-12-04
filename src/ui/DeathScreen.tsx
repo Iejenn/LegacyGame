@@ -2,7 +2,8 @@
 
 import { ageOn } from '../engine/age';
 import { heirs, inheritanceSummary } from '../engine/legacy';
-import { dynastyScore, refusesToInherit } from '../engine/dynasty';
+import { dynastyScore, refusesToInherit, rememberedAs, shareText } from '../engine/dynasty';
+import { useState } from 'react';
 import { LifeChart } from './LifePanels';
 import { reachedMilestones } from '../engine/goals';
 import { personAge } from '../engine/people';
@@ -10,13 +11,26 @@ import type { GameState } from '../engine/types';
 
 interface Props {
   state: GameState;
-  onHeir: (childId: number) => void;
+  onHeir: (childId: number, playChildhood?: boolean) => void;
   onNewLife: () => void;
   onMenu: () => void;
 }
 
 export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
   const children = heirs(state);
+  // Share: the phone's share sheet if there is one, otherwise copy the text.
+  const [copied, setCopied] = useState(false);
+  const share = async (text: string) => {
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+      }
+    } catch {
+      // Cancelled by the user: nothing to do.
+    }
+  };
   // Children who barely knew you refuse to carry on (dynasty.ts).
   const estranged = state.people.filter((p) => p.role === 'child' && refusesToInherit(p));
   const inherit = inheritanceSummary(state);
@@ -27,7 +41,11 @@ export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
         The end{state.generation > 1 ? ` · generation ${state.generation}` : ''}
       </div>
       <h2>{state.name}</h2>
+      <p className="remembered">Remembered as “{rememberedAs(state)}”</p>
       <p>{state.causeOfDeath}</p>
+      <button className="mini-btn share-btn" onClick={() => share(shareText(state))}>
+        {copied ? '✓ Copied' : '↗ Share this life'}
+      </button>
       <p className="death-stats">
         Died at {ageOn(state, state.day)} · left ${state.money.toLocaleString()}
         {state.tags.includes('owns_house') ? ' and a house' : ''}
@@ -66,11 +84,22 @@ export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
             Who carries it on?
           </p>
           <div className="heirs">
-            {children.map((c) => (
-              <button key={c.id} className="primary" onClick={() => onHeir(c.id)}>
-                Continue as {c.name} ({personAge(state, c)}) →
-              </button>
-            ))}
+            {children.map((c) =>
+              personAge(state, c) < 18 ? (
+                <div key={c.id} className="heir-young">
+                  <button className="primary" onClick={() => onHeir(c.id, true)}>
+                    Play {c.name}'s childhood ({personAge(state, c)}) →
+                  </button>
+                  <button className="mini-btn" onClick={() => onHeir(c.id)}>
+                    Skip to 18
+                  </button>
+                </div>
+              ) : (
+                <button key={c.id} className="primary" onClick={() => onHeir(c.id)}>
+                  Continue as {c.name} ({personAge(state, c)}) →
+                </button>
+              ),
+            )}
           </div>
           <button className="link-btn" onClick={onNewLife}>
             Or start a brand-new life here

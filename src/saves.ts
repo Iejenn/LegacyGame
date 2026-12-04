@@ -56,3 +56,24 @@ export function deleteSlot(index: number): Slots {
   write(slots);
   return slots;
 }
+
+// ---------- Backups ----------
+// Saves live in this browser only. A backup file lets you keep a life safe,
+// or move it to another phone or computer.
+
+export function backupFile(state: GameState): { name: string; text: string } {
+  const safe = state.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  return { name: `legacy-${safe}-gen${state.generation}.json`, text: JSON.stringify({ legacyBackup: VERSION, state }) };
+}
+
+/** A backup file's text → the life inside, or null if it doesn't look right. */
+export function readBackup(text: string): GameState | null {
+  try {
+    const data = JSON.parse(text) as { legacyBackup?: number; state?: GameState };
+    const s = data.state;
+    if (!s || typeof s.name !== 'string' || typeof s.day !== 'number' || !s.needs || !Array.isArray(s.people ?? [])) return null;
+    return { ...s, people: s.people ?? [] };
+  } catch {
+    return null;
+  }
+}

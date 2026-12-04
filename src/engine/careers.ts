@@ -13,7 +13,8 @@
 
 import { isFriday, isSaturday, isWorkday } from './calendar';
 import { CAREERS, getCareer } from './content';
-import { skillShort } from './skills';
+import { SKILL_INFO, skillShort } from './skills';
+import { ageOn } from './age';
 import { onLeave } from './health';
 import { automation } from './era';
 import { incomeTax, lifestyleOf, lifestyleSpend, payFor, weeklyLivingCosts } from './economy';
@@ -187,6 +188,10 @@ function hireBlocker(state: GameState, career: CareerDef): string | null {
   if (career.hire.minHygiene && state.needs.hygiene < career.hire.minHygiene) {
     return `you look too rough for an interview (hygiene ${career.hire.minHygiene}+)`;
   }
+  for (const [skill, lvl] of Object.entries(career.hire.minSkills ?? {})) {
+    if (skillLevel(state, skill) < lvl) return `they want ${SKILL_INFO[skill]?.name.toLowerCase() ?? skill} ${lvl}+`;
+  }
+  if (career.hire.maxAge && ageOn(state, state.day) > career.hire.maxAge) return `you're past it at ${ageOn(state, state.day)}`;
   return null;
 }
 
@@ -210,6 +215,10 @@ export function hireChecklist(state: GameState, career: CareerDef): CheckItem[] 
       ok: state.needs.hygiene >= career.hire.minHygiene,
     });
   }
+  for (const [skill, lvl] of Object.entries(career.hire.minSkills ?? {})) {
+    items.push({ label: `${SKILL_INFO[skill]?.name.toLowerCase() ?? skill} ${lvl}+ (you: ${skillLevel(state, skill)})`, ok: skillLevel(state, skill) >= lvl });
+  }
+  if (career.hire.maxAge) items.push({ label: `age ${career.hire.maxAge} or younger`, ok: ageOn(state, state.day) <= career.hire.maxAge });
   return items;
 }
 
@@ -225,6 +234,8 @@ export function interviewChance(state: GameState, careerId?: string): number {
   if (state.day - (state.counters.ref_bad ?? -9999) < 180) chance -= 0.1;
   // A record makes employers hesitate, unless you did the reentry program.
   if (state.tags.includes('has_record') && !state.tags.includes('reentry')) chance -= 0.1;
+  // Looks matter a little, unfairly.
+  chance += ((state.counters.looks ?? 50) - 50) / 1000;
   // The family name: respected opens doors, infamous closes them.
   if (state.tags.includes('family_respected')) chance += 0.05;
   if (state.tags.includes('family_infamous')) chance -= 0.05;

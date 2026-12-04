@@ -74,6 +74,9 @@ export const PERSONALITIES: Record<Personality, { name: string; what: string }> 
 };
 
 /** Everyone gets a character, spread evenly and the same on replay. */
+/** Good looks open doors in dating: −10% to +15%. */
+export const looksBonus = (s: GameState) => ((s.counters.looks ?? 50) - 50) / 270;
+
 export function rollPersonality(seed: number): Personality {
   const all = Object.keys(PERSONALITIES) as Personality[];
   return all[Math.abs(Math.imul(seed, 2654435761) >>> 0) % all.length];
@@ -169,7 +172,7 @@ export const MEET_ACTIONS: ActionDef[] = [
       return null;
     },
     resolve: (s, rng) => {
-      const met = rng.chance(0.45);
+      const met = rng.chance(0.45 + looksBonus(s));
       const name = newName(s, rng);
       return {
         hours: 3,
@@ -198,7 +201,7 @@ export const MEET_ACTIONS: ActionDef[] = [
     },
     resolve: (s, rng) => {
       // Being housed and employed makes your profile a lot more appealing.
-      const chance = 0.2 + (s.tags.includes('has_address') ? 0.15 : 0) + (s.job ? 0.1 : 0);
+      const chance = 0.2 + (s.tags.includes('has_address') ? 0.15 : 0) + (s.job ? 0.1 : 0) + looksBonus(s);
       const match = rng.chance(chance);
       const name = newName(s, rng);
       return {
@@ -393,7 +396,7 @@ export const INTERACTIONS: Interaction[] = [
     },
     run: (s, p, rng) => {
       const st = { ...s, money: s.money - RING_PRICE };
-      if (rng.chance(0.8)) {
+      if (rng.chance(s.tags.includes('has_ring') ? 0.95 : 0.8)) { // a ring helps
         return { s: { ...update(st, p.id, { role: 'spouse', closeness: closer(p, 10) }), needs: addNeeds(st.needs, { mood: 30 }) }, text: `💍 ${p.name} says yes. A small wedding at the town hall, cake from the supermarket. Perfect.` };
       }
       return { s: { ...update(st, p.id, { closeness: closer(p, -15) }), money: st.money + RING_PRICE / 2 }, text: `${p.name} says they're not ready. You sell the ring back for half.` };

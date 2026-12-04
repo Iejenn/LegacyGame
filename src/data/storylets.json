@@ -8045,5 +8045,810 @@
       }
     ],
     "cooldownDays": 200
+  },
+  {
+    "id": "talent_break_content",
+    "text": "A big brand wants you as the face of their summer campaign: $4,000.",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_content": 55
+      },
+      "lacksTags": [
+        "signed_content"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign it",
+        "success": {
+          "text": "You film in a sunny warehouse for two days. $4,000 lands, and a million people see your face.",
+          "effects": {
+            "money": 4000,
+            "addTags": [
+              "signed_content"
+            ],
+            "markDay": [
+              "signed_content_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_content": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Stay independent",
+        "success": {
+          "text": "Your followers love that you said no. Authenticity!",
+          "effects": {
+            "counters": {
+              "fame_content": 5
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_content",
+    "text": "The campaign numbers are in.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_content"
+      ],
+      "daysSince": {
+        "signed_content_day": 120
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Check your phone",
+        "success": {
+          "text": "It went viral. Brand deals flood in: $15,000.",
+          "effects": {
+            "money": 15000,
+            "counters": {
+              "fame_content": 20
+            },
+            "needs": {
+              "mood": 30
+            }
+          }
+        },
+        "fail": {
+          "text": "Solid, not spectacular. A few more followers and $800.",
+          "effects": {
+            "money": 800
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_break_acting",
+    "text": "A casting director saw you on stage. \"We're casting a TV series. You'd be perfect for the neighbour.\"",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_acting": 55
+      },
+      "lacksTags": [
+        "signed_acting"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take the role",
+        "success": {
+          "text": "Six months of filming. $5,000 up front.",
+          "effects": {
+            "money": 5000,
+            "addTags": [
+              "signed_acting"
+            ],
+            "markDay": [
+              "signed_acting_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_acting": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Hold out for a lead",
+        "success": {
+          "text": "You turn it down. Bold. Maybe foolish.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_acting",
+    "text": "The series airs tonight.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_acting"
+      ],
+      "daysSince": {
+        "signed_acting_day": 150
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Watch it",
+        "success": {
+          "text": "The neighbour steals the show. Fan mail, interviews, $20,000 for season two.",
+          "effects": {
+            "money": 20000,
+            "counters": {
+              "fame_acting": 25
+            },
+            "needs": {
+              "mood": 30
+            }
+          }
+        },
+        "fail": {
+          "text": "It gets cancelled after six episodes. Your scenes were good, though.",
+          "effects": {
+            "money": 1000,
+            "needs": {
+              "mood": -5
+            }
+          }
+        },
+        "chance": 0.25
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "sports_injury",
+    "text": "A bad tackle. Your knee makes a sound you'll never forget.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_sports"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -25,
+        "mood": -15
+      },
+      "performanceDelta": -10,
+      "markDay": [
+        "injured_day"
+      ]
+    },
+    "cooldownDays": 180
+  },
+  {
+    "id": "sports_goal",
+    "text": "You score in the last minute. The whole stadium chants your name.",
+    "chance": 0.04,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_sports"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 25
+      },
+      "performanceDelta": 6
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "sports_aging",
+    "text": "Your legs don't recover like they used to. The coach mentions \"your future\".",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_sports"
+      ],
+      "minAge": 32
+    },
+    "effects": {
+      "performanceDelta": -8,
+      "needs": {
+        "mood": -8
+      }
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "politics_scandal",
+    "text": "A journalist asks about an old photo of you at a party.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_politics"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Own it",
+        "success": {
+          "text": "\"I was young and stupid.\" Voters like the honesty.",
+          "effects": {
+            "performanceDelta": 4
+          }
+        },
+        "fail": {
+          "text": "The story grows legs. Your party is not amused.",
+          "effects": {
+            "performanceDelta": -10,
+            "needs": {
+              "mood": -12
+            }
+          }
+        },
+        "chance": 0.6
+      },
+      {
+        "label": "Deny everything",
+        "success": {
+          "text": "It goes away. Mostly.",
+          "effects": {
+            "performanceDelta": -2
+          }
+        }
+      }
+    ],
+    "cooldownDays": 200
+  },
+  {
+    "id": "politics_debate",
+    "text": "A live TV debate. Your opponent goes for the jugular.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_politics"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stay calm and on message",
+        "success": {
+          "text": "Boring but solid. The polls tick up.",
+          "effects": {
+            "performanceDelta": 4,
+            "addSkillXp": {
+              "people": 30
+            }
+          }
+        }
+      },
+      {
+        "label": "Hit back hard",
+        "success": {
+          "text": "A great clip, or a disaster.",
+          "effects": {
+            "performanceDelta": 10
+          }
+        },
+        "fail": {
+          "text": "You lose your temper on camera. It trends for the wrong reasons.",
+          "effects": {
+            "performanceDelta": -10
+          }
+        },
+        "chance": 0.45
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "politics_favour",
+    "text": "A developer offers a \"campaign donation\" if you support his tower block.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_politics"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Refuse",
+        "success": {
+          "text": "He leaves. Your conscience is clear.",
+          "effects": {
+            "performanceDelta": 2
+          }
+        }
+      },
+      {
+        "label": "Take it ($3,000)",
+        "success": {
+          "text": "The money helps. The risk stays.",
+          "effects": {
+            "money": 3000
+          }
+        },
+        "fail": {
+          "text": "An investigation. You resign in disgrace, with a record.",
+          "effects": {
+            "setJob": null,
+            "removeTags": [
+              "job_politics"
+            ],
+            "addTags": [
+              "has_record"
+            ],
+            "needs": {
+              "mood": -30
+            }
+          }
+        },
+        "chance": 0.7
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "lux_yacht_party",
+    "text": "You throw a party on your yacht. The sunset is unreal; so is the fuel bill.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "has_yacht"
+      ],
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "effects": {
+      "money": -400,
+      "needs": {
+        "mood": 25
+      },
+      "closeness": {
+        "roles": [
+          "friend",
+          "partner",
+          "spouse"
+        ],
+        "delta": 6
+      }
+    },
+    "cooldownDays": 45
+  },
+  {
+    "id": "lux_marina_fees",
+    "text": "The marina sends the season's mooring bill: $1,800.",
+    "chance": 0.05,
+    "when": {
+      "hasTags": [
+        "has_yacht"
+      ],
+      "months": [
+        3
+      ]
+    },
+    "effects": {
+      "money": -1800,
+      "needs": {
+        "mood": -4
+      }
+    },
+    "cooldownDays": 300
+  },
+  {
+    "id": "lux_art_value",
+    "text": "An auction house calls: the artist of your painting just had a museum show. It's now worth about $40,000.",
+    "chance": 0.002,
+    "when": {
+      "hasTags": [
+        "owns_art"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 15
+      },
+      "counters": {
+        "art_value": 40000
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "lux_watch_noticed",
+    "text": "At a meeting, someone notices your watch and suddenly takes you very seriously.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "luxury_watch"
+      ],
+      "employed": true
+    },
+    "effects": {
+      "performanceDelta": 2
+    },
+    "cooldownDays": 180
+  },
+  {
+    "id": "casino_hooked",
+    "text": "You've been at the casino every night this week. The dealer knows your name.",
+    "chance": 0.05,
+    "when": {
+      "minCounter": {
+        "gambling": 40
+      },
+      "afterAction": [
+        "casino_roulette",
+        "casino_blackjack"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stop for a while",
+        "success": {
+          "text": "You delete the casino from your maps. It's harder than it sounds.",
+          "effects": {
+            "counters": {
+              "gambling": -40
+            }
+          }
+        }
+      },
+      {
+        "label": "One more night",
+        "success": {
+          "text": "You win a little, lose a lot. Classic.",
+          "effects": {
+            "money": -200,
+            "needs": {
+              "mood": -6
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 30
+  },
+  {
+    "id": "fun_goose",
+    "text": "A goose blocks your path and hisses. It will not let you pass.",
+    "chance": 0.008,
+    "when": {},
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stand your ground",
+        "success": {
+          "text": "You and the goose stare at each other for four minutes. The goose wins.",
+          "effects": {
+            "needs": {
+              "mood": -3
+            }
+          }
+        }
+      },
+      {
+        "label": "Offer it bread",
+        "success": {
+          "text": "The goose accepts your tribute and follows you home.",
+          "effects": {
+            "needs": {
+              "mood": 8
+            }
+          }
+        }
+      },
+      {
+        "label": "Run",
+        "success": {
+          "text": "You run. The goose runs faster. Somebody films it.",
+          "effects": {
+            "needs": {
+              "energy": -10,
+              "mood": 5
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "fun_wrong_wedding",
+    "text": "You walk into the wrong wedding and nobody notices. The cake is excellent.",
+    "chance": 0.004,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 40,
+        "mood": 12
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fun_ghost",
+    "text": "Your new place makes noises at night. You're 80% sure it's the pipes.",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Talk to the ghost",
+        "success": {
+          "text": "\"Hello?\" Silence. Then the fridge hums. You decide that counts as a yes.",
+          "effects": {
+            "needs": {
+              "mood": 4
+            }
+          }
+        }
+      },
+      {
+        "label": "Call a plumber ($90)",
+        "success": {
+          "text": "It was the pipes. Probably.",
+          "effects": {
+            "money": -90
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "fun_doppelganger",
+    "text": "A stranger runs up and hugs you. \"Kevin!\" You are not Kevin. You let it happen.",
+    "chance": 0.006,
+    "when": {},
+    "effects": {
+      "needs": {
+        "mood": 6
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fun_pigeon",
+    "text": "A pigeon steals the sandwich straight out of your hand. Witnesses applaud the pigeon.",
+    "chance": 0.01,
+    "when": {},
+    "effects": {
+      "needs": {
+        "food": -10,
+        "mood": -2
+      }
+    },
+    "cooldownDays": 200
+  },
+  {
+    "id": "fun_parrot",
+    "text": "Your neighbour's parrot has learned your name and shouts it every morning at 6:00.",
+    "chance": 0.006,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -5,
+        "mood": 3
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fun_alien",
+    "text": "A man on the bus insists he's from the future. He tells you to \"never buy the blue car\". You don't own a car.",
+    "chance": 0.005,
+    "when": {},
+    "effects": {
+      "needs": {
+        "mood": 4
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fun_karaoke",
+    "text": "Karaoke night. You pick a ballad you don't know. You commit anyway.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "go_out_bar"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Give it everything",
+        "success": {
+          "text": "Standing ovation. A stranger buys you a drink. Your throat hurts for two days.",
+          "effects": {
+            "needs": {
+              "mood": 15
+            },
+            "addSkillXp": {
+              "singing": 30
+            }
+          }
+        }
+      },
+      {
+        "label": "Mumble through it",
+        "success": {
+          "text": "Polite applause. Nobody will remember. Except you, at 3 a.m., forever.",
+          "effects": {
+            "needs": {
+              "mood": -4
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 90
+  },
+  {
+    "id": "fun_dog_mayor",
+    "text": "A local dog is running for mayor as a joke. It's leading in the polls.",
+    "chance": 0.004,
+    "when": {
+      "minAge": 20
+    },
+    "effects": {
+      "needs": {
+        "mood": 8
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fun_lost_tourist",
+    "text": "A tourist asks for directions. You confidently send them the wrong way, then panic about it for an hour.",
+    "chance": 0.01,
+    "when": {},
+    "effects": {
+      "needs": {
+        "mood": -2
+      }
+    },
+    "cooldownDays": 200
+  },
+  {
+    "id": "fun_fortune",
+    "text": "A fortune teller grabs your hand. \"You will inherit... a great responsibility.\" Then she charges you $20.",
+    "chance": 0.006,
+    "when": {
+      "minMoney": 20
+    },
+    "effects": {
+      "money": -20,
+      "needs": {
+        "mood": 3
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fun_flash_mob",
+    "text": "You accidentally walk into the middle of a flash mob. Muscle memory takes over. You nail it.",
+    "chance": 0.004,
+    "when": {},
+    "effects": {
+      "needs": {
+        "mood": 12
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fun_typo",
+    "text": "You send a text meant for your boss to your mum, and one meant for your mum to your boss.",
+    "chance": 0.006,
+    "when": {
+      "employed": true,
+      "hasRole": [
+        "parent"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Explain to both",
+        "success": {
+          "text": "Your mum is fine. Your boss now knows you call him \"the walrus\".",
+          "effects": {
+            "performanceDelta": -3,
+            "needs": {
+              "mood": -4
+            }
+          }
+        }
+      },
+      {
+        "label": "Pretend it was a hack",
+        "success": {
+          "text": "Nobody believes you. Everybody pretends to.",
+          "effects": {
+            "needs": {
+              "mood": -2
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "fun_jail_cook",
+    "text": "The prison cook makes a cake that is, honestly, the best thing you've eaten in years.",
+    "chance": 0.03,
+    "when": {
+      "inJail": true,
+      "afterAction": [
+        "serve_time"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 8,
+        "food": 20
+      }
+    },
+    "once": true
   }
 ]

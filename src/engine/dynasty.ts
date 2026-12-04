@@ -74,6 +74,7 @@ export function recordLife(s: GameState): LifeRecord {
     job: bestJob(s),
     milestones: reachedMilestones(s).map(({ milestone }) => `${milestone.icon} ${milestone.title}`),
     children: s.people.filter((p) => p.role === 'child').map((p) => p.name),
+    title: rememberedAs(s),
     infamous: s.tags.includes('has_record') && crime >= 30,
     respected: netWorth(s) >= 50_000 || reachedMilestones(s).length >= 8,
   };
@@ -94,4 +95,41 @@ export function familyReputation(lineage: LifeRecord[]): 'infamous' | 'respected
   if (last.infamous) return 'infamous';
   if (last.respected) return 'respected';
   return null;
+}
+
+// ---------- Remembered as ----------
+
+/** One line that sums up a life, for the death screen and sharing. The most
+ *  remarkable thing wins. */
+export function rememberedAs(s: GameState): string {
+  const age = ageOn(s, s.day);
+  const worth = netWorth(s);
+  const crime = Math.max(...['rep_petty', 'rep_drugs', 'rep_cyber', 'rep_cars'].map((k) => s.counters[k] ?? 0));
+  const fame = Math.max(0, ...Object.entries(s.counters).filter(([k]) => k.startsWith('fame_')).map(([, v]) => v));
+  const kids = s.people.filter((p) => p.role === 'child').length;
+  const career = s.job ? getCareer(s.job.careerId) : undefined;
+  const atTop = !!career && s.job!.level === career.levels.length - 1;
+  if (crime >= 90) return 'The Kingpin';
+  if (worth >= 1_000_000) return 'The Millionaire';
+  if (atTop) return `The ${career!.levels[s.job!.level].title}`;
+  if (fame >= 80) return 'The Star';
+  if (s.tags.includes('fugitive')) return 'The One Who Got Away';
+  if (kids >= 3) return 'The Heart of a Big Family';
+  if (s.tags.includes('owns_house') && s.generation === 1) return 'From the Street to a Home';
+  if (age >= 90) return 'The Survivor';
+  if (s.tags.includes('has_record')) return 'The Outlaw';
+  if (!s.tags.includes('has_address')) return 'The Wanderer';
+  if (!s.careerHigh) return 'The Free Spirit';
+  return 'An Ordinary Life, Well Lived';
+}
+
+/** Text for the share button. */
+export function shareText(s: GameState): string {
+  const r = recordLife(s);
+  return (
+    `${s.name}, remembered as "${rememberedAs(s)}". ` +
+    `Died at ${r.age}${r.job ? ` as ${r.job}` : ''}, worth $${r.netWorth.toLocaleString()}` +
+    `${r.milestones.length ? `, ${r.milestones.length} milestones` : ''}. ` +
+    `Generation ${s.generation} of the family. Play Legacy: https://iejenn.github.io/LegacyGame/`
+  );
 }

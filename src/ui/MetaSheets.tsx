@@ -1,8 +1,9 @@
 // Start-screen sheets: choose a challenge, achievements, Hall of Fame.
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ACHIEVEMENTS, CHALLENGES } from '../engine/meta';
 import type { HallEntry } from '../metaStore';
+import type { Gender } from '../engine/types';
 
 function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
   // Only the popup scrolls, not the page behind it.
@@ -25,16 +26,46 @@ function Sheet({ label, onClose, children }: { label: string; onClose: () => voi
   );
 }
 
-export function ChallengeSheet({ onPick, onClose }: { onPick: (id?: string) => void; onClose: () => void }) {
+export interface NewLifeChoice {
+  challenge?: string;
+  fromBirth: boolean;
+  name?: string;
+  gender?: Gender;
+}
+
+export function ChallengeSheet({ onPick, onClose }: { onPick: (c: NewLifeChoice) => void; onClose: () => void }) {
+  const [birth, setBirth] = useState(false);
+  const [name, setName] = useState('');
+  const [gender, setGender] = useState<Gender | undefined>(undefined);
+  const pick = (challenge?: string) => onPick({ challenge, fromBirth: birth, name: name.trim() || undefined, gender });
   return (
     <Sheet label="New life" onClose={onClose}>
       <div className="sheet-kicker">A new life</div>
+      {/* Optional: leave empty for a random name and gender. */}
+      <input
+        className="name-input"
+        placeholder="Name (optional, e.g. Sam Rivera)"
+        value={name}
+        maxLength={30}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <div className="segmented seg4" role="radiogroup" aria-label="Gender">
+        {([undefined, 'woman', 'man', 'nonbinary'] as const).map((g) => (
+          <button key={g ?? 'random'} role="radio" aria-checked={gender === g} className={gender === g ? 'on' : ''} onClick={() => setGender(g)}>
+            {g === undefined ? 'Random' : g === 'nonbinary' ? 'Non-binary' : g === 'woman' ? 'Woman' : 'Man'}
+          </button>
+        ))}
+      </div>
+      <label className="year-dontask">
+        <input type="checkbox" checked={birth} onChange={(e) => setBirth(e.target.checked)} /> Play from birth (your
+        childhood, one tap per year, until you're kicked out at 18)
+      </label>
       <div className="challenges">
-        <button className="primary" onClick={() => onPick(undefined)}>
+        <button className="primary" onClick={() => pick(undefined)}>
           Normal start · $25 and a family
         </button>
         {CHALLENGES.map((c) => (
-          <button key={c.id} className="goal" onClick={() => onPick(c.id)}>
+          <button key={c.id} className="goal" onClick={() => pick(c.id)}>
             <span className="goal-icon" aria-hidden>
               {c.icon}
             </span>
@@ -81,7 +112,7 @@ export function HallSheet({ hall, onClose }: { hall: HallEntry[]; onClose: () =>
             <span>
               <strong>{h.name}</strong> · {h.age} · gen {h.generation}
               <br />
-              <small>{h.job ?? 'no steady job'}</small>
+              <small>{h.title ? `“${h.title}” · ` : ''}{h.job ?? 'no steady job'}</small>
             </span>
             <span>
               ${h.netWorth.toLocaleString()}

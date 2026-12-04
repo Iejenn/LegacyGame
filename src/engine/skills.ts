@@ -21,6 +21,8 @@ export const SKILL_INFO: Record<string, { name: string; icon: string; how: strin
   driving: { name: 'Driving', icon: '🚚', how: 'delivery and trucking jobs (needs a driving license)' },
   admin: { name: 'Admin', icon: '🗂️', how: 'office work, the bank, or a hotel' },
   teaching: { name: 'Teaching', icon: '📚', how: 'school jobs at Westside School' },
+  content: { name: 'Content', icon: '📱', how: 'film and post videos (Talent tab, needs a phone)' },
+  acting: { name: 'Acting', icon: '🎭', how: 'rehearse monologues and take small roles (Talent tab)' },
   stealth: { name: 'Stealth', icon: '🕶️', how: 'petty crime (Crime tab)' },
   singing: { name: 'Singing', icon: '🎤', how: 'practise and perform (Talent tab)' },
   guitar: { name: 'Guitar', icon: '🎸', how: 'practise and perform (Talent tab), needs a guitar' },

@@ -7,7 +7,7 @@ import { addNeeds } from './needs';
 import { addStartingFamily, randomFullName } from './family';
 import { applyChallenge } from './meta';
 import { Rng } from './rng';
-import type { GameState, StartEffects, TraitDef } from './types';
+import type { Gender, GameState, StartEffects, TraitDef } from './types';
 
 
 export const INTRO_TEXT = [
@@ -46,7 +46,13 @@ export function rollTraits(rng: Rng): TraitDef[] {
   return picked;
 }
 
-export function newGame(seed: number = Date.now(), challenge?: string): GameState {
+/** What the player picked on the new-life screen (all optional). */
+export interface StartChoices {
+  name?: string;
+  gender?: Gender;
+}
+
+export function newGame(seed: number = Date.now(), challenge?: string, choices: StartChoices = {}): GameState {
   const rng = new Rng(seed | 0);
   const background = BACKGROUNDS[rng.int(0, BACKGROUNDS.length - 1)];
   const traits = rollTraits(rng);
@@ -55,7 +61,8 @@ export function newGame(seed: number = Date.now(), challenge?: string): GameStat
 
   let state: GameState = {
     // 60 × 60 first and last names, picked from the seed.
-    name: randomFullName(rng),
+    name: choices.name?.trim() || randomFullName(rng),
+    gender: choices.gender ?? (['woman', 'man', 'nonbinary'] as const)[rng.int(0, 99) < 48 ? 0 : rng.int(0, 99) < 96 ? 1 : 2],
     day: 1,
     hour: 14, // kicked out after lunch
     money: 25,
@@ -67,7 +74,8 @@ export function newGame(seed: number = Date.now(), challenge?: string): GameStat
     job: null,
     leads: [],
     lastJobSearch: {},
-    counters: { clothes_day: 1 },
+    // Looks 20–90: helps with dating and a little at interviews.
+    counters: { clothes_day: 1, looks: 20 + (Math.abs(seed | 0) % 71) },
     backgroundId: background.id,
     startAge,
     birthdayDoy,

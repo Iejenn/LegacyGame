@@ -17,12 +17,16 @@ export function ProfilePanel({ state }: { state: GameState }) {
     <div className="profile">
       <div className="profile-block profile-id">
         <div>
-          <div className="profile-label">Age</div>
+          <div className="profile-label">Age{state.gender ? ` · ${state.gender === 'nonbinary' ? 'non-binary' : state.gender}` : ''}</div>
           <div className="profile-big">{ageOn(state, state.day)}</div>
         </div>
         <div>
           <div className="profile-label">Birthday</div>
           <div className="profile-big">{birthdayLabel(state)}</div>
+        </div>
+        <div>
+          <div className="profile-label">Looks</div>
+          <div className="profile-big">{state.counters.looks ?? 50}</div>
         </div>
         <div>
           <div className="profile-label">{state.generation > 1 ? 'Generation' : 'On your own'}</div>

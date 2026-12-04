@@ -572,3 +572,15 @@ button { font: inherit; color: inherit; }
 .ach.got { border-color: var(--gold-deep); color: var(--ink); }
 .ach strong { display: block; font-size: 13.5px; }
 .hall-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+
+/* v0.12: childhood */
+.childhood { display: grid; gap: 12px; padding: 18px 16px 30px; max-width: 640px; margin: 0 auto; }
+.childhood h2 { font-family: var(--serif); font-size: 30px; margin: 0; }
+.child-age-bar { height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+.child-age-bar span { display: block; height: 100%; background: var(--gold); }
+.focus-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.child-story { font-size: 13px; }
+.heir-young { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.name-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 15px; }
+.remembered { font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 18px; margin: 0; }
+.share-btn { justify-self: center; }

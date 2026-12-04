@@ -442,5 +442,172 @@
         "cooldownDays": 30
       }
     ]
+  },
+  {
+    "id": "content",
+    "name": "Social media",
+    "icon": "📱",
+    "skill": "content",
+    "requiresTags": [
+      "has_phone"
+    ],
+    "practice": {
+      "label": "Film and edit videos",
+      "hint": "2 hours · needs a phone · learn what gets views"
+    },
+    "gigs": [
+      {
+        "id": "post",
+        "icon": "🤳",
+        "label": "Post a video",
+        "hint": "1 hour · anytime · followers grow slowly",
+        "minSkill": 0,
+        "minFame": 0,
+        "hours": 1,
+        "fromHour": 8,
+        "toHour": 23,
+        "payout": [
+          0,
+          5
+        ],
+        "fame": 1,
+        "fameCap": 20
+      },
+      {
+        "id": "trend",
+        "icon": "🔥",
+        "label": "Jump on a trend",
+        "hint": "2 hours · fame 15+ · could blow up",
+        "minSkill": 4,
+        "minFame": 15,
+        "hours": 2,
+        "fromHour": 10,
+        "toHour": 22,
+        "payout": [
+          0,
+          40
+        ],
+        "fame": 4,
+        "cooldownDays": 3,
+        "fameCap": 60
+      },
+      {
+        "id": "sponsor",
+        "icon": "💸",
+        "label": "Sponsored post",
+        "hint": "2 hours · fame 40+ · brands pay",
+        "minSkill": 8,
+        "minFame": 40,
+        "hours": 2,
+        "fromHour": 9,
+        "toHour": 20,
+        "payout": [
+          150,
+          600
+        ],
+        "fame": 3,
+        "cooldownDays": 7
+      },
+      {
+        "id": "collab",
+        "icon": "🎬",
+        "label": "Collab with a big creator",
+        "hint": "A day · fame 75+",
+        "minSkill": 12,
+        "minFame": 75,
+        "hours": 6,
+        "fromHour": 11,
+        "toHour": 18,
+        "payout": [
+          800,
+          2500
+        ],
+        "fame": 8,
+        "cooldownDays": 30
+      }
+    ],
+    "requiresText": "You need a phone."
+  },
+  {
+    "id": "acting",
+    "name": "Acting",
+    "icon": "🎭",
+    "skill": "acting",
+    "practice": {
+      "label": "Rehearse monologues",
+      "hint": "2 hours · free · in front of the mirror"
+    },
+    "gigs": [
+      {
+        "id": "extra",
+        "icon": "🎬",
+        "label": "Work as a film extra",
+        "hint": "Day · walk past the camera, eat the catering",
+        "minSkill": 0,
+        "minFame": 0,
+        "hours": 8,
+        "fromHour": 7,
+        "toHour": 10,
+        "payout": [
+          60,
+          90
+        ],
+        "fame": 1,
+        "cooldownDays": 7,
+        "fameCap": 15
+      },
+      {
+        "id": "theatre",
+        "icon": "🎭",
+        "label": "Small theatre role",
+        "hint": "Evenings · fame grows with good reviews",
+        "minSkill": 5,
+        "minFame": 10,
+        "hours": 4,
+        "fromHour": 19,
+        "toHour": 20,
+        "payout": [
+          40,
+          120
+        ],
+        "fame": 4,
+        "cooldownDays": 3,
+        "fameCap": 60
+      },
+      {
+        "id": "ad",
+        "icon": "📺",
+        "label": "Shoot a TV advert",
+        "hint": "A day · fame 35+ · your face on TV",
+        "minSkill": 8,
+        "minFame": 35,
+        "hours": 8,
+        "fromHour": 8,
+        "toHour": 10,
+        "payout": [
+          500,
+          1500
+        ],
+        "fame": 5,
+        "cooldownDays": 30
+      },
+      {
+        "id": "film",
+        "icon": "🎞️",
+        "label": "Supporting role in a film",
+        "hint": "Weeks of shooting · fame 75+",
+        "minSkill": 12,
+        "minFame": 75,
+        "hours": 10,
+        "fromHour": 7,
+        "toHour": 9,
+        "payout": [
+          3000,
+          9000
+        ],
+        "fame": 10,
+        "cooldownDays": 60
+      }
+    ]
   }
 ]
