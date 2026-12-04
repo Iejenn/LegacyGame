@@ -1,7 +1,7 @@
 // Legacy: death isn't game over if you have children. Pick an heir and
 // continue as them, with what you leave behind:
 //
-//   - 70% of your money (the rest goes to the funeral and taxes)
+//   - your money minus inheritance tax (estateTax: the first $100k is free)
 //   - the house, if you own it (and its mortgage, if any)
 //   - your things (car, laptop, guitar...)
 //   - 20% of your skills, the way kids pick things up from their parents
@@ -18,7 +18,19 @@ import { HOUSE_TAGS } from './purchases';
 import { Rng } from './rng';
 import type { GameState, Person, TraitDef } from './types';
 
-const INHERIT_MONEY = 0.7;
+/** Inheritance tax on money and investments: the first $100k is tax-free,
+ *  20% on the part up to $1M, 40% above that. The family home, the car and a
+ *  trust fund (wealth.ts) pass on tax-free. */
+export function estateTax(estate: number): number {
+  const band = (from: number, to: number, rate: number) => Math.max(0, Math.min(estate, to) - from) * rate;
+  return Math.round(band(100_000, 1_000_000, 0.2) + band(1_000_000, Infinity, 0.4));
+}
+
+/** Share of money and investments the heir keeps after tax. */
+function keptShare(s: GameState): number {
+  const estate = Math.max(0, s.money) + ['acct_savings', 'acct_index', 'acct_crypto'].reduce((sum, k) => sum + Math.max(0, s.counters[k] ?? 0), 0);
+  return estate > 0 ? (estate - estateTax(estate)) / estate : 1;
+}
 const INHERIT_SKILLS = 0.2;
 
 /** Children who'll carry on. Someone who barely knew you won't. */
@@ -28,9 +40,11 @@ export function heirs(s: GameState): Person[] {
 
 export function inheritanceSummary(s: GameState) {
   const accounts = ['acct_savings', 'acct_index', 'acct_crypto'].reduce((sum, k) => sum + (s.counters[k] ?? 0), 0);
+  const kept = keptShare(s);
   return {
-    money: Math.floor(s.money * INHERIT_MONEY),
-    investments: Math.floor(accounts * INHERIT_MONEY),
+    money: Math.floor(s.money * kept),
+    investments: Math.floor(accounts * kept),
+    tax: estateTax(Math.max(0, s.money) + Math.max(0, accounts)),
     house: s.tags.includes('owns_house'),
     items: s.inventory.map((id) => getItem(id)?.name ?? id),
     car: s.tags.includes('has_car'),
@@ -81,7 +95,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   const inheritedAccounts = Object.fromEntries(
     ['acct_savings', 'acct_index', 'acct_crypto']
       .filter((k) => parent.counters[k])
-      .map((k) => [k, Math.floor(parent.counters[k] * INHERIT_MONEY)]),
+      .map((k) => [k, Math.floor(parent.counters[k] * keptShare(parent))]),
   );
 
   // What carries over.
@@ -119,7 +133,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     name: `${firstName} ${familyName}`,
     day,
     hour: 9,
-    // A trust fund passes on in full (wealth.ts), on top of the 70% inheritance.
+    // A trust fund passes on in full (wealth.ts), with no inheritance tax.
     money: inherit.money + (parent.counters.trust_fund ?? 0),
     needs: { food: 70, energy: 80, hygiene: 80, health: 95, mood: 35 },
     tags: [
@@ -180,6 +194,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     `${parent.name} died at ${parentAge}.${yearsLater ? ' Relatives raised you until you turned 18.' : ''} You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
     ...(parent.counters.trust_fund ? [`💼 The trust fund pays out: $${parent.counters.trust_fund.toLocaleString()}, all of it yours.`] : []),
     ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (Study tab).`] : []),
+    ...(inherit.tax ? [`🏛️ Inheritance tax takes $${inherit.tax.toLocaleString()}.`] : []),
     `You inherit $${inherit.money.toLocaleString()}${inherit.investments ? ` plus $${inherit.investments.toLocaleString()} in savings and investments` : ''}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];
   return { ...state, log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };

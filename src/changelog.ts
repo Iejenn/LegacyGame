@@ -9,13 +9,21 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.13.1',
+    title: 'Debts and death duties',
+    notes: [
+      'Pay off your mortgage (or your other loans) early from the Money tab: you pay what\'s left and skip the interest. A paid-off house passes to your heir free and clear.',
+      'Inheritance tax is now clear and fairer: the first $100,000 is tax-free, then 20% up to $1M and 40% above. The family home, the car and a trust fund pass on tax-free. (It used to be a flat 30% off everything.) The death screen shows what the tax took.',
+    ],
+  },
+  {
     version: '0.13',
     title: 'Money well spent',
     notes: [
       '🛎️ Household staff (Home tab): a cleaner, a private chef and a personal trainer. Paid weekly, they keep you clean, fed and fit every day.',
       '🏰 Move up in the world: trade your house in for a villa, a penthouse or a mansion. Better nights, a better mood, and your heir inherits it.',
       '🚗 Better cars (Shop): brand-new, sports or luxury. They turn heads (better luck on dates) and pass to your heir.',
-      '👪 Your kids\' future (People tab): private school (3+ years gives your heir a diploma), a $40,000 college fund that pays for their studies, and a trust fund that passes on in full instead of 70%.',
+      '👪 Your kids\' future (People tab): private school (3+ years gives your heir a diploma), a $40,000 college fund that pays for their studies, and a trust fund that passes on in full, with no inheritance tax.',
       '🎰 The casino, horse races and lottery are one "Casino & betting" button, and trips are one "Holidays" button.',
       'Rental properties: "Fix up your flat" instead of "Work at your flat".',
     ],

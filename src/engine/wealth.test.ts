@@ -49,3 +49,20 @@ describe('wealth', () => {
     expect(feeFor(heir, degree)).toBe(Math.max(0, degree.cost - 40000));
   });
 });
+
+describe('estate and loans', () => {
+  it('inheritance tax: first $100k free, 20% to $1M, 40% above', async () => {
+    const { estateTax } = await import('./legacy');
+    expect(estateTax(80_000)).toBe(0);
+    expect(estateTax(300_000)).toBe(40_000);
+    expect(estateTax(2_000_000)).toBe(180_000 + 400_000);
+  });
+
+  it('paying off the mortgage removes it and skips the interest', () => {
+    const mortgage = { id: 'mortgage', label: 'Mortgage', amount: 300, everyDays: 7, nextDueDay: 8, missed: 0, graceDays: 7, remainingPayments: 200, onDefaultRemoveTags: [], onDefaultText: '' };
+    const s: GameState = { ...newGame(22), hour: 10, money: 200_000, bills: [mortgage] };
+    const paid = tick(s, 'payoff_mortgage');
+    expect(paid.bills.some((b) => b.id === 'mortgage')).toBe(false);
+    expect(s.money - paid.money).toBeLessThan(mortgage.amount * mortgage.remainingPayments!);
+  });
+});

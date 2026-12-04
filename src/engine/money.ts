@@ -11,7 +11,7 @@
 import { HOUSE_TAGS } from './purchases';
 import { dayRoll } from './rng';
 import type { ActionDef } from './actions';
-import type { GameState, LogEntry } from './types';
+import type { Bill, GameState, LogEntry } from './types';
 
 export type AccountId = 'savings' | 'index' | 'crypto';
 
@@ -121,4 +121,44 @@ const sellHouse: ActionDef = {
   },
 };
 
-export const MONEY_ACTIONS: ActionDef[] = [sellHouse];
+// ---------- Paying loans off early ----------
+// You pay the principal that's left; the interest you'd still owe is waived.
+
+/** What it costs to clear this loan today. Sal the loan shark wants every cent. */
+export function payoffAmount(b: Bill): number {
+  const left = (b.remainingPayments ?? 0) * b.amount;
+  if (b.id === 'shark') return left;
+  return Math.round(left / (b.id === 'mortgage' ? 1.6 : 1.2));
+}
+
+const isDebt = (b: Bill) => b.remainingPayments !== undefined && (b.id === 'mortgage' || b.id === 'shark' || b.id.startsWith('loan_') || b.id.startsWith('medical_'));
+
+const payOff = (id: string, label: string, match: (b: Bill) => boolean, text: string): ActionDef => ({
+  id,
+  category: 'money',
+  icon: '🧾',
+  label,
+  hint: 'Pay what\'s left of the loan now and skip the interest',
+  hidden: (s) => !s.bills.some((b) => isDebt(b) && match(b)),
+  unavailableReason: (s) => {
+    const total = s.bills.filter((b) => isDebt(b) && match(b)).reduce((sum, b) => sum + payoffAmount(b), 0);
+    return s.money < total ? `You need $${total.toLocaleString()}.` : null;
+  },
+  resolve: (s) => {
+    const loans = s.bills.filter((b) => isDebt(b) && match(b));
+    const total = loans.reduce((sum, b) => sum + payoffAmount(b), 0);
+    return {
+      hours: 1,
+      mode: 'awake',
+      effects: { money: -total, removeBills: loans.map((b) => b.id), needs: { mood: 15 } },
+      text: text.replace('$X', `$${total.toLocaleString()}`),
+    };
+  },
+});
+
+export const PAYOFF_ACTIONS: ActionDef[] = [
+  payOff('payoff_mortgage', 'Pay off your mortgage', (b) => b.id === 'mortgage', 'You pay the bank $X. The house is yours, all of it. Your heir will get it free and clear.'),
+  payOff('payoff_debts', 'Pay off your other loans', (b) => b.id !== 'mortgage', 'You pay off $X of loans in one go. No more weekly payments.'),
+];
+
+export const MONEY_ACTIONS: ActionDef[] = [sellHouse, ...PAYOFF_ACTIONS];

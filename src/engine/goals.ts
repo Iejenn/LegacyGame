@@ -106,7 +106,7 @@ function candidates(s: GameState): (Goal | null)[] {
     s.people.some((p) => ['partner', 'spouse'].includes(p.role)) && !s.people.some((p) => p.role === 'child')
       ? {
           id: 'family', icon: '👶', title: 'Start a family', tab: 'people',
-          reward: 'Without children your line ends when you die. An heir inherits 70% of what you leave.',
+          reward: 'Without children your line ends when you die. An heir inherits what you leave, minus inheritance tax above $100k.',
         }
       : null,
     !has(s, 'owns_house') && has(s, 'has_apartment')
