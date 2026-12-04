@@ -327,3 +327,17 @@ describe('the routine eats before work', () => {
     expect(s.log.filter((e) => e.text.includes('starving')).length).toBeLessThan(5);
   });
 });
+
+describe('going back to an old employer', () => {
+  it('quitting on good terms keeps your level; switching costs one level', async () => {
+    const { rehireLevel } = await import('./careers');
+    const { getCareer } = await import('./content');
+    const gym = getCareer('gym')!;
+    const working = { ...newGame(16), day: 400, hour: 10, tags: [...newGame(16).tags, 'has_address', 'has_trainer_cert'], job: { careerId: 'gym', level: 2, performance: 90, startedLevelDay: 1, lastShiftDay: 399, missedShifts: 0, unpaidWages: 0, hiredDay: 1 } } as GameState;
+    const quit = tick(working, 'quit_job');
+    expect(quit.job).toBeNull();
+    expect(rehireLevel(quit, gym)).toBe(2);
+    const sloppy = tick({ ...working, job: { ...working.job!, performance: 40 } }, 'quit_job');
+    expect(rehireLevel(sloppy, gym)).toBe(1);
+  });
+});

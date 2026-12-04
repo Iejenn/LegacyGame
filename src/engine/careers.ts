@@ -126,13 +126,31 @@ function fire(state: GameState, reason: string): GameState {
     money: state.money + job.unpaidWages,
     job: null,
     tags: state.tags.filter((t) => t !== career.jobTag),
-    // Getting fired follows you: a bad reference for six months.
-    counters: { ...state.counters, ref_bad: state.day },
+    // Getting fired follows you: a bad reference for six months, and they won't
+    // have you back above the bottom rung.
+    counters: { ...state.counters, ref_bad: state.day, [`rehire_${career.id}`]: 0 },
   };
   s = log(s, `${reason} You're fired from ${career.employer}.`, 'warning');
   if (job.unpaidWages > 0) s = log(s, `Final paycheck: $${job.unpaidWages}.`, 'event');
   return s;
 }
+
+// ---------- Coming back ----------
+// Leave on decent terms and the employer remembers you: stored as
+// counters.rehire_<career> = level + 1 (0 = start at the bottom).
+
+/** The level you'd come back at: laid off or left on good terms = your old
+ *  level; quit = one lower; fired = the bottom. Never above what you qualify for. */
+export function rehireLevel(s: GameState, career: CareerDef): number {
+  let level = Math.min(career.levels.length - 1, Math.max(0, (s.counters[`rehire_${career.id}`] ?? 0) - 1));
+  while (level > 0 && !(career.levels[level].requiresTags ?? []).every((t) => s.tags.includes(t))) level--;
+  return level;
+}
+
+/** Counter delta that remembers `level` for this career (effects add counters). */
+const rememberLevel = (s: GameState, careerId: string, level: number) => ({
+  [`rehire_${careerId}`]: level + 1 - (s.counters[`rehire_${careerId}`] ?? 0),
+});
 
 /** 1 = normal layoff risk; top performers with years in are much safer (down to ~0.25). */
 export function layoffShield(s: GameState): number {
@@ -151,6 +169,8 @@ function layOff(state: GameState): GameState {
     money: state.money + job.unpaidWages + severance,
     job: null,
     tags: state.tags.filter((t) => t !== career.jobTag),
+    // They'd take you back at the same level once things pick up.
+    counters: { ...state.counters, [`rehire_${career.id}`]: job.level + 1 },
   };
   s = log(s, `📉 ${career.employer} is cutting staff, and your name is on the list. You're laid off. Not your fault: it's the recession.`, 'warning');
   s = log(s, `Final paycheck $${job.unpaidWages} plus two weeks' severance: $${severance}.`, 'event');
@@ -429,9 +449,10 @@ function applyActions(): ActionDef[] {
             text: `The interview at ${career.employer} goes nowhere. "We'll keep your CV on file."`,
           };
         }
+        const level = rehireLevel(state, career);
         const job: Job = {
           careerId: career.id,
-          level: 0,
+          level,
           performance: 50,
           startedLevelDay: state.day,
           lastShiftDay: state.day - 1,
@@ -454,8 +475,10 @@ function applyActions(): ActionDef[] {
             removeTags: [...(old ? [old.jobTag] : []), 'has_referral'], // the referral is used up
             removeLeads: [career.id],
             needs: { mood: 20 },
+            // Switching jobs counts as leaving on decent terms: one level lower if you return.
+            ...(old ? { counters: rememberLevel(state, old.id, Math.max(0, state.job!.level - 1)) } : {}),
           },
-          text: `${career.employer} hires you as ${career.levels[0].title.toLowerCase()}. Shifts start at ${career.shift.onTimeBy}:00, Monday to Friday. Pay is weekly, on Friday night.${job.advance ? ` Your manager sees you're broke and gives you a $${job.advance} advance on your first pay.` : ''}${switchText}`,
+          text: `${level > 0 ? `${career.employer} remembers you. Welcome back, ` : `${career.employer} hires you as `}${career.levels[level].title.toLowerCase()}. Shifts start at ${career.shift.onTimeBy}:00, Monday to Friday. Pay is weekly, on Friday night.${job.advance ? ` Your manager sees you're broke and gives you a $${job.advance} advance on your first pay.` : ''}${switchText}`,
         };
       },
     };
@@ -579,7 +602,9 @@ const quitJob: ActionDef = {
   hidden: (s) => !s.job,
   confirm: (s) => [
     `You leave ${getCareer(s.job!.careerId)?.employer ?? 'your job'} and your title (${getCareer(s.job!.careerId)?.levels[s.job!.level]?.title ?? 'your position'}).`,
-    'If you come back later, you start again at the bottom.',
+    s.job!.performance >= 70 && s.day - (s.job!.hiredDay ?? s.job!.startedLevelDay) >= 60
+      ? 'You leave on good terms: come back later and they\'ll take you back at the same level.'
+      : 'If you come back later, they\'ll take you back one level lower.',
   ],
   unavailableReason: (s) => (s.job ? null : "You don't have a job."),
   resolve: (state) => {
@@ -594,6 +619,8 @@ const quitJob: ActionDef = {
         removeTags: [career.jobTag],
         // Leaving on good terms after a solid run gets you a reference letter.
         ...(good ? { markDay: ['ref_good'] } : {}),
+        // They remember you: same level after a good run, otherwise one lower.
+        counters: rememberLevel(state, career.id, good ? state.job!.level : Math.max(0, state.job!.level - 1)),
       },
       text: `You hand in your notice at ${career.employer}.${good ? ' Your manager writes you a glowing reference.' : ''}`,
     };
