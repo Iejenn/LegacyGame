@@ -24,6 +24,7 @@ export const CHANGELOG: Release[] = [
       'Crime: a new car-theft path, boss rungs for every path, rival crews, informants, a loan shark, laundering through your business, probation and a reentry program.',
       'Big decision: move to the big city (pay +30%, costs +$60/week), and start over.',
       'Talent breaks: record deals, gallery shows, book and magazine deals once you are well known.',
+      'Careers are lifelong: senior steps take years, and with everything going right the top comes around age 40–45. Waiting at a review adds 5% (not 15%).',
       'At most one decision every 6 days, so skipping stays smooth (about 3 a month).',
       '117 new events, including event chains (a friend\'s startup, your big break), life stages from 25 to 60+, and rare big moments.',
     ],

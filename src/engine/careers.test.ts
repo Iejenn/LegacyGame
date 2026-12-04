@@ -118,7 +118,7 @@ describe('careers', () => {
   });
 
   it('regional manager needs a degree, so the ladder has a ceiling', () => {
-    const s = employed({ day: 2000, skills: { leadership: 5000 }, job: job({ level: 4, performance: 95 }) });
+    const s = employed({ day: 3000, skills: { leadership: 5000 }, job: job({ level: 4, performance: 95 }) });
     expect(promotionBlockers(s)).toEqual(['a college degree']);
   });
 });

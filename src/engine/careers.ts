@@ -90,14 +90,16 @@ export function promotionBlockers(state: GameState): string[] | null {
   return blockers;
 }
 
-/** Odds a spot opens at the next Friday review, if you qualify. +15% for
- *  every review you've already waited through. */
+/** Odds a spot opens at the next Friday review, if you qualify. Each review
+ *  you wait through adds 5%, up to three times the base odds: patience
+ *  helps, but senior spots stay rare. */
 export function promotionChance(state: GameState): number {
   const job = state.job;
   if (!job) return 0;
   const next = getCareer(job.careerId)!.levels[job.level + 1];
   if (!next) return 0;
-  return Math.min(1, (next.openingChance ?? 0) + 0.15 * (job.reviewsWaited ?? 0));
+  const base = next.openingChance ?? 0;
+  return Math.min(1, base * 3, base + 0.05 * (job.reviewsWaited ?? 0));
 }
 
 function log(state: GameState, text: string, kind: LogEntry['kind']): GameState {

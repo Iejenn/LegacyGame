@@ -44,7 +44,7 @@
       {
         "title": "Team lead",
         "payPerShift": 125,
-        "minDaysAtPrevious": 120,
+        "minDaysAtPrevious": 230,
         "minPerformance": 70,
         "requiresSkills": {
           "discipline": 3
@@ -54,7 +54,7 @@
       {
         "title": "Shift supervisor",
         "payPerShift": 160,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 705,
         "minPerformance": 75,
         "requiresSkills": {
           "leadership": 2
@@ -64,7 +64,7 @@
       {
         "title": "Warehouse manager",
         "payPerShift": 230,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 1410,
         "minPerformance": 80,
         "requiresSkills": {
           "leadership": 4,
@@ -75,7 +75,7 @@
       {
         "title": "Regional operations manager",
         "payPerShift": 340,
-        "minDaysAtPrevious": 1095,
+        "minDaysAtPrevious": 2115,
         "minPerformance": 85,
         "requiresSkills": {
           "leadership": 7
@@ -88,7 +88,7 @@
       {
         "title": "Director of logistics",
         "payPerShift": 520,
-        "minDaysAtPrevious": 1825,
+        "minDaysAtPrevious": 3520,
         "minPerformance": 90,
         "requiresSkills": {
           "leadership": 10
@@ -154,7 +154,7 @@
       {
         "title": "Line cook",
         "payPerShift": 90,
-        "minDaysAtPrevious": 120,
+        "minDaysAtPrevious": 360,
         "minPerformance": 70,
         "requiresSkills": {
           "cooking": 3
@@ -164,7 +164,7 @@
       {
         "title": "Sous chef",
         "payPerShift": 125,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 1085,
         "minPerformance": 75,
         "requiresSkills": {
           "cooking": 6
@@ -174,7 +174,7 @@
       {
         "title": "Head chef",
         "payPerShift": 175,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 2175,
         "minPerformance": 80,
         "requiresSkills": {
           "cooking": 9,
@@ -185,7 +185,7 @@
       {
         "title": "Executive chef",
         "payPerShift": 270,
-        "minDaysAtPrevious": 1460,
+        "minDaysAtPrevious": 4350,
         "minPerformance": 88,
         "requiresSkills": {
           "cooking": 12,
@@ -260,7 +260,7 @@
       {
         "title": "Dispatcher",
         "payPerShift": 105,
-        "minDaysAtPrevious": 180,
+        "minDaysAtPrevious": 875,
         "minPerformance": 70,
         "requiresSkills": {
           "navigation": 4
@@ -273,7 +273,7 @@
       {
         "title": "Operations coordinator",
         "payPerShift": 145,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 1770,
         "minPerformance": 78,
         "requiresSkills": {
           "leadership": 2
@@ -289,7 +289,7 @@
       {
         "title": "City manager",
         "payPerShift": 220,
-        "minDaysAtPrevious": 1095,
+        "minDaysAtPrevious": 5310,
         "minPerformance": 85,
         "requiresSkills": {
           "leadership": 5,
@@ -353,7 +353,7 @@
       {
         "title": "Shift lead",
         "payPerShift": 95,
-        "minDaysAtPrevious": 150,
+        "minDaysAtPrevious": 440,
         "minPerformance": 70,
         "requiresSkills": {
           "people": 3
@@ -363,7 +363,7 @@
       {
         "title": "Assistant manager",
         "payPerShift": 130,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 1075,
         "minPerformance": 76,
         "requiresSkills": {
           "leadership": 2
@@ -376,7 +376,7 @@
       {
         "title": "Store manager",
         "payPerShift": 190,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 2150,
         "minPerformance": 82,
         "requiresSkills": {
           "leadership": 4,
@@ -390,7 +390,7 @@
       {
         "title": "District manager",
         "payPerShift": 300,
-        "minDaysAtPrevious": 1460,
+        "minDaysAtPrevious": 4300,
         "minPerformance": 88,
         "requiresSkills": {
           "leadership": 7
@@ -474,7 +474,7 @@
       {
         "title": "Patrol supervisor",
         "payPerShift": 130,
-        "minDaysAtPrevious": 240,
+        "minDaysAtPrevious": 1015,
         "minPerformance": 72,
         "requiresSkills": {
           "vigilance": 4
@@ -487,7 +487,7 @@
       {
         "title": "Site manager",
         "payPerShift": 175,
-        "minDaysAtPrevious": 540,
+        "minDaysAtPrevious": 2285,
         "minPerformance": 80,
         "requiresSkills": {
           "leadership": 3
@@ -497,7 +497,7 @@
       {
         "title": "Operations manager",
         "payPerShift": 260,
-        "minDaysAtPrevious": 1095,
+        "minDaysAtPrevious": 4635,
         "minPerformance": 87,
         "requiresSkills": {
           "leadership": 6,
@@ -564,7 +564,7 @@
       {
         "title": "Developer",
         "payPerShift": 200,
-        "minDaysAtPrevious": 240,
+        "minDaysAtPrevious": 640,
         "minPerformance": 72,
         "requiresSkills": {
           "tech": 8
@@ -574,7 +574,7 @@
       {
         "title": "Senior developer",
         "payPerShift": 270,
-        "minDaysAtPrevious": 540,
+        "minDaysAtPrevious": 1445,
         "minPerformance": 78,
         "requiresSkills": {
           "tech": 11
@@ -584,7 +584,7 @@
       {
         "title": "Tech lead",
         "payPerShift": 350,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 1950,
         "minPerformance": 82,
         "requiresSkills": {
           "leadership": 4,
@@ -595,7 +595,7 @@
       {
         "title": "CTO",
         "payPerShift": 600,
-        "minDaysAtPrevious": 1460,
+        "minDaysAtPrevious": 3905,
         "minPerformance": 90,
         "requiresSkills": {
           "leadership": 8
@@ -653,7 +653,7 @@
       {
         "title": "Nurse aide",
         "payPerShift": 118,
-        "minDaysAtPrevious": 150,
+        "minDaysAtPrevious": 960,
         "minPerformance": 70,
         "requiresSkills": {
           "care": 4
@@ -666,7 +666,7 @@
       {
         "title": "Registered nurse",
         "payPerShift": 190,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 2330,
         "minPerformance": 75,
         "requiresSkills": {
           "care": 6
@@ -679,7 +679,7 @@
       {
         "title": "Head nurse",
         "payPerShift": 260,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 4665,
         "minPerformance": 82,
         "requiresSkills": {
           "care": 8,
@@ -746,7 +746,7 @@
       {
         "title": "Electrician",
         "payPerShift": 150,
-        "minDaysAtPrevious": 240,
+        "minDaysAtPrevious": 1265,
         "minPerformance": 70,
         "requiresSkills": {
           "handiwork": 5
@@ -756,7 +756,7 @@
       {
         "title": "Master electrician",
         "payPerShift": 210,
-        "minDaysAtPrevious": 540,
+        "minDaysAtPrevious": 2850,
         "minPerformance": 78,
         "requiresSkills": {
           "handiwork": 8
@@ -766,7 +766,7 @@
       {
         "title": "Site foreman",
         "payPerShift": 270,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 3855,
         "minPerformance": 84,
         "requiresSkills": {
           "leadership": 5,
@@ -825,7 +825,7 @@
       {
         "title": "Long-haul driver",
         "payPerShift": 185,
-        "minDaysAtPrevious": 240,
+        "minDaysAtPrevious": 2445,
         "minPerformance": 72,
         "requiresSkills": {
           "driving": 6
@@ -835,7 +835,7 @@
       {
         "title": "Fleet planner",
         "payPerShift": 230,
-        "minDaysAtPrevious": 540,
+        "minDaysAtPrevious": 5495,
         "minPerformance": 80,
         "requiresSkills": {
           "navigation": 5,
@@ -891,7 +891,7 @@
       {
         "title": "Office coordinator",
         "payPerShift": 135,
-        "minDaysAtPrevious": 180,
+        "minDaysAtPrevious": 935,
         "minPerformance": 70,
         "requiresSkills": {
           "admin": 4
@@ -901,7 +901,7 @@
       {
         "title": "Office manager",
         "payPerShift": 190,
-        "minDaysAtPrevious": 450,
+        "minDaysAtPrevious": 2340,
         "minPerformance": 78,
         "requiresSkills": {
           "admin": 6,
@@ -912,7 +912,7 @@
       {
         "title": "Operations director",
         "payPerShift": 300,
-        "minDaysAtPrevious": 900,
+        "minDaysAtPrevious": 4680,
         "minPerformance": 85,
         "requiresSkills": {
           "leadership": 7
@@ -984,7 +984,7 @@
       {
         "title": "Teacher",
         "payPerShift": 165,
-        "minDaysAtPrevious": 180,
+        "minDaysAtPrevious": 710,
         "minPerformance": 72,
         "requiresSkills": {
           "teaching": 4
@@ -997,7 +997,7 @@
       {
         "title": "Head of department",
         "payPerShift": 215,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 2880,
         "minPerformance": 80,
         "requiresSkills": {
           "teaching": 7,
@@ -1008,7 +1008,7 @@
       {
         "title": "Headteacher",
         "payPerShift": 290,
-        "minDaysAtPrevious": 1095,
+        "minDaysAtPrevious": 4320,
         "minPerformance": 86,
         "requiresSkills": {
           "leadership": 7
@@ -1070,7 +1070,7 @@
       {
         "title": "Detective",
         "payPerShift": 185,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 1440,
         "minPerformance": 75,
         "requiresSkills": {
           "vigilance": 5
@@ -1080,7 +1080,7 @@
       {
         "title": "Sergeant",
         "payPerShift": 225,
-        "minDaysAtPrevious": 540,
+        "minDaysAtPrevious": 2130,
         "minPerformance": 80,
         "requiresSkills": {
           "leadership": 4
@@ -1090,7 +1090,7 @@
       {
         "title": "Inspector",
         "payPerShift": 300,
-        "minDaysAtPrevious": 1095,
+        "minDaysAtPrevious": 4315,
         "minPerformance": 86,
         "requiresSkills": {
           "leadership": 7
@@ -1147,7 +1147,7 @@
       {
         "title": "Mechanic",
         "payPerShift": 135,
-        "minDaysAtPrevious": 200,
+        "minDaysAtPrevious": 970,
         "minPerformance": 70,
         "requiresSkills": {
           "handiwork": 4
@@ -1160,7 +1160,7 @@
       {
         "title": "Master mechanic",
         "payPerShift": 180,
-        "minDaysAtPrevious": 540,
+        "minDaysAtPrevious": 2620,
         "minPerformance": 78,
         "requiresSkills": {
           "handiwork": 7
@@ -1170,7 +1170,7 @@
       {
         "title": "Garage manager",
         "payPerShift": 235,
-        "minDaysAtPrevious": 900,
+        "minDaysAtPrevious": 4365,
         "minPerformance": 84,
         "requiresSkills": {
           "leadership": 5
@@ -1237,7 +1237,7 @@
       {
         "title": "Senior stylist",
         "payPerShift": 140,
-        "minDaysAtPrevious": 300,
+        "minDaysAtPrevious": 2315,
         "minPerformance": 74,
         "requiresSkills": {
           "people": 5
@@ -1247,7 +1247,7 @@
       {
         "title": "Salon manager",
         "payPerShift": 190,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 5625,
         "minPerformance": 82,
         "requiresSkills": {
           "people": 7,
@@ -1305,7 +1305,7 @@
       {
         "title": "Head trainer",
         "payPerShift": 160,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 2650,
         "minPerformance": 75,
         "requiresSkills": {
           "fitness": 7,
@@ -1316,7 +1316,7 @@
       {
         "title": "Gym manager",
         "payPerShift": 210,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 5305,
         "minPerformance": 82,
         "requiresSkills": {
           "leadership": 4
@@ -1375,7 +1375,7 @@
       {
         "title": "Loan officer",
         "payPerShift": 170,
-        "minDaysAtPrevious": 300,
+        "minDaysAtPrevious": 955,
         "minPerformance": 74,
         "requiresSkills": {
           "admin": 5
@@ -1388,7 +1388,7 @@
       {
         "title": "Branch manager",
         "payPerShift": 250,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 2320,
         "minPerformance": 82,
         "requiresSkills": {
           "leadership": 5
@@ -1398,7 +1398,7 @@
       {
         "title": "Regional director",
         "payPerShift": 380,
-        "minDaysAtPrevious": 1460,
+        "minDaysAtPrevious": 4640,
         "minPerformance": 88,
         "requiresSkills": {
           "leadership": 8
@@ -1464,7 +1464,7 @@
       {
         "title": "Senior agent",
         "payPerShift": 200,
-        "minDaysAtPrevious": 365,
+        "minDaysAtPrevious": 1980,
         "minPerformance": 76,
         "requiresSkills": {
           "people": 6
@@ -1474,7 +1474,7 @@
       {
         "title": "Agency partner",
         "payPerShift": 320,
-        "minDaysAtPrevious": 1095,
+        "minDaysAtPrevious": 5930,
         "minPerformance": 85,
         "requiresSkills": {
           "leadership": 6
@@ -1530,7 +1530,7 @@
       {
         "title": "Senior reporter",
         "payPerShift": 150,
-        "minDaysAtPrevious": 300,
+        "minDaysAtPrevious": 955,
         "minPerformance": 74,
         "requiresSkills": {
           "writing": 6
@@ -1540,7 +1540,7 @@
       {
         "title": "Editor",
         "payPerShift": 210,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 2330,
         "minPerformance": 82,
         "requiresSkills": {
           "writing": 8,
@@ -1551,7 +1551,7 @@
       {
         "title": "Editor-in-chief",
         "payPerShift": 300,
-        "minDaysAtPrevious": 1460,
+        "minDaysAtPrevious": 4655,
         "minPerformance": 88,
         "requiresSkills": {
           "leadership": 7
@@ -1611,7 +1611,7 @@
       {
         "title": "Lead firefighter",
         "payPerShift": 170,
-        "minDaysAtPrevious": 450,
+        "minDaysAtPrevious": 2625,
         "minPerformance": 76,
         "requiresSkills": {
           "fitness": 6,
@@ -1622,7 +1622,7 @@
       {
         "title": "Fire captain",
         "payPerShift": 230,
-        "minDaysAtPrevious": 900,
+        "minDaysAtPrevious": 5255,
         "minPerformance": 84,
         "requiresSkills": {
           "leadership": 5
@@ -1677,7 +1677,7 @@
       {
         "title": "Shift manager",
         "payPerShift": 125,
-        "minDaysAtPrevious": 240,
+        "minDaysAtPrevious": 785,
         "minPerformance": 72,
         "requiresSkills": {
           "people": 4,
@@ -1688,7 +1688,7 @@
       {
         "title": "Hotel manager",
         "payPerShift": 200,
-        "minDaysAtPrevious": 730,
+        "minDaysAtPrevious": 2390,
         "minPerformance": 82,
         "requiresSkills": {
           "leadership": 5
@@ -1698,7 +1698,7 @@
       {
         "title": "General manager",
         "payPerShift": 300,
-        "minDaysAtPrevious": 1460,
+        "minDaysAtPrevious": 4780,
         "minPerformance": 88,
         "requiresSkills": {
           "leadership": 8
