@@ -7,6 +7,7 @@
 //   room     $150/week + $150 deposit, gives you an address (unlocks more later)
 
 import type { ActionDef } from './actions';
+import { getCareer } from './content';
 import { worldMod } from './world';
 import { paydayOnOrAfter, shortDate } from './calendar';
 import type { Bill, GameState } from './types';
@@ -59,9 +60,23 @@ export function setAlarm(s: GameState, hour: number | null): GameState {
   return { ...s, counters };
 }
 
-/** Hours to sleep: 8, or until the alarm when that's sooner (min 3). */
-export function sleepHours(s: GameState, planned: number): number {
+/** Without an alarm, a night at home ends around this hour. */
+export const HOME_WAKE_HOUR = 7;
+
+/** Hours to sleep: 8, or until the alarm when that's sooner (min 3).
+ *  At home (`untilMorning`) you sleep in: until your alarm, or until 7:00
+ *  without one, up to 12 hours. Going to bed at 20:00 no longer wakes you at 4. */
+export function sleepHours(s: GameState, planned: number, untilMorning = false): number {
   const alarm = alarmOf(s);
+  if (untilMorning) {
+    // No alarm but an early shift? Your body clock wakes you an hour before it.
+    const shift = s.job ? getCareer(s.job.careerId)?.shift.onTimeBy : undefined;
+    const target = alarm ?? (shift !== undefined && shift <= HOME_WAKE_HOUR ? shift - 1 : HOME_WAKE_HOUR);
+    const until = (target - s.hour + 24) % 24;
+    // With an alarm: wake when it rings. Without one: only ever sleep longer than planned, never shorter.
+    if (until >= 3 && until <= 12 && (alarm !== null || until >= planned)) return until;
+    return planned;
+  }
   if (alarm === null) return planned;
   const until = (alarm - s.hour + 24) % 24;
   return until >= 3 && until < planned ? until : planned;
@@ -222,7 +237,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     category: 'home',
     icon: '🏠',
     label: 'Sleep at home',
-    hint: '8 hours · best rest · better homes rest better',
+    hint: 'Until your alarm (or 7:00) · best rest · better homes rest better',
     hidden: (s) => !hasRoom(s),
     unavailableReason: (s) => (hasRoom(s) ? tooAwakeToSleep(s) : "You don't have a home."),
     resolve: (s) => {

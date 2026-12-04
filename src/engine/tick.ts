@@ -236,7 +236,8 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
   const before = state.needs;
   const resolved = action.resolve(state, rng);
   // The alarm clock cuts any sleep short.
-  const hours = resolved.mode === 'sleeping' ? sleepHours(state, resolved.hours) : resolved.hours;
+  // Your own bed: sleep through until the alarm (housing.ts).
+  const hours = resolved.mode === 'sleeping' ? sleepHours(state, resolved.hours, actionId === 'sleep_room') : resolved.hours;
   const outcome =
     hours === resolved.hours ? resolved : { ...resolved, hours, text: `${resolved.text} Your alarm wakes you at ${(state.hour + hours) % 24}:00.` };
 

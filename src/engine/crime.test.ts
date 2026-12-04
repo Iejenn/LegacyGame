@@ -176,3 +176,13 @@ describe('at home', () => {
     expect(tick(dirty, 'nap_home').needs.energy).toBeGreaterThan(50);
   });
 });
+
+describe('sleeping at home', () => {
+  it('bed at 20:00 sleeps until 7:00, or until the alarm', async () => {
+    const { setAlarm } = await import('./housing');
+    const home = { ...tick({ ...newGame(2), hour: 10, money: 400 }, 'rent_room'), pendingChoice: null };
+    const evening = { ...home, hour: 20, needs: { ...home.needs, energy: 40 } };
+    expect(tick(evening, 'sleep_room').hour).toBe(7);
+    expect(tick(setAlarm(evening, 6), 'sleep_room').hour).toBe(6);
+  });
+});

@@ -14,6 +14,7 @@ export const CHANGELOG: Release[] = [
     notes: [
       'New: shower at home, any time of day, once you have a place with a shower.',
       'New: nap on the couch at home for an hour, for a bit of energy.',
+      'Sleeping at home now lasts until your alarm, or until 7:00 without one (an hour before an early shift). Going to bed at 20:00 no longer wakes you at 4 in the morning.',
       'With a home, the public restroom and the soup kitchen are gone from the Care tab.',
     ],
   },
