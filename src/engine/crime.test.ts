@@ -116,3 +116,17 @@ describe('skipping in jail', () => {
     expect(visible.sort()).toEqual(['jail_escape', 'jail_gang', 'jail_workout', 'serve_time']);
   });
 });
+
+describe('things to do inside', () => {
+  // Was a bug: the engine only let "Serve your time" through in jail.
+  it('working out, joining a crew and escaping all work in jail', () => {
+    const jailed = { ...newGame(5), hour: 23, counters: { ...newGame(5).counters, jail_until: 10 } };
+    const worked = tick(jailed, 'jail_workout');
+    expect(worked.skills.fitness ?? 0).toBeGreaterThan(jailed.skills.fitness ?? 0);
+    expect(tick(jailed, 'jail_gang').tags).toContain('prison_crew');
+    const tried = tick(jailed, 'jail_escape');
+    expect(tried.hour).not.toBe(jailed.hour);
+    // Normal actions stay blocked.
+    expect(tick(jailed, 'day_labour')).toBe(jailed);
+  });
+});
