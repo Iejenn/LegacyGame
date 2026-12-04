@@ -220,5 +220,19 @@
     "grants": [
       "has_trainer_cert"
     ]
+  },
+  {
+    "id": "bar_exam",
+    "name": "Bar exam",
+    "icon": "⚖️",
+    "price": 800,
+    "category": "work",
+    "description": "Two days, eight hours each. Needs a law degree. Pass and you can practise law.",
+    "grants": [
+      "has_bar"
+    ],
+    "requiresTags": [
+      "has_degree_law"
+    ]
   }
 ]

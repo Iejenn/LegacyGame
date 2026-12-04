@@ -67,6 +67,13 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
         leave you something one day. Friends and family with jobs can put in a word for you at their work.
       </p>
 
+      <h3>A long life</h3>
+      <p className="sheet-text">
+        Habits add up over years: smoking, drinking and fast food lower your maximum health, running and the gym raise it.
+        Time with your children (reading, sports, music) shapes who your heir becomes. Kids who barely know you won't
+        carry on your name.
+      </p>
+
       <h3>A good first week</h3>
       <ol className="help-list">
         <li>Street: day labour (6:00–9:00, $70 cash) or begging. Sleep at the shelter before 20:00.</li>

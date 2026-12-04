@@ -58,3 +58,29 @@ export function dateLabel(doy: number): string {
 export function shortDate(day: number): string {
   return `${weekdayName(day)} ${dateLabel(dayOfYear(day))}`;
 }
+
+/** Calendar month 1–12 for a game day. */
+export function monthOf(day: number): number {
+  let d = dayOfYear(day);
+  for (let m = 0; m < 12; m++) {
+    if (d < MONTH_DAYS[m]) return m + 1;
+    d -= MONTH_DAYS[m];
+  }
+  return 12;
+}
+
+/** Day of the month, 1–31. */
+export function dayOfMonth(day: number): number {
+  let d = dayOfYear(day);
+  for (let m = 0; m < 12; m++) {
+    if (d < MONTH_DAYS[m]) return d + 1;
+    d -= MONTH_DAYS[m];
+  }
+  return 1;
+}
+
+/** The story starts in March 2026: year 1 is 2026. */
+export const START_YEAR = 2026;
+export function yearOf(day: number): number {
+  return START_YEAR + Math.floor((START_DAY_OF_YEAR + day - 1) / 365);
+}

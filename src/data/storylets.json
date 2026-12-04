@@ -4399,7 +4399,7 @@
   },
   {
     "id": "trades_injury",
-    "text": "A board slips off the scaffold and clips your shoulder.",
+    "text": "A board slips off the scaffold and clips your shoulder. Ten days of sick leave.",
     "chance": 0.03,
     "when": {
       "afterAction": [
@@ -4413,7 +4413,10 @@
       "needs": {
         "health": -15,
         "mood": -6
-      }
+      },
+      "markDay": [
+        "injured_day"
+      ]
     },
     "cooldownDays": 60
   },
@@ -6787,5 +6790,1260 @@
       }
     },
     "cooldownDays": 30
+  },
+  {
+    "id": "auto_retail",
+    "text": "🤖 Self-checkouts now run the whole store. Management \"thanks you for your service\". You get $1,000 severance.",
+    "chance": 0.004,
+    "when": {
+      "hasTags": [
+        "job_retail"
+      ],
+      "minYear": 2035,
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "money": 1000,
+      "setJob": null,
+      "removeTags": [
+        "job_retail"
+      ],
+      "needs": {
+        "mood": -20
+      }
+    },
+    "cooldownDays": 365
+  },
+  {
+    "id": "auto_office",
+    "text": "🤖 An AI assistant now answers the phones and books the meetings. Your position is \"no longer required\". You get $1,000 severance.",
+    "chance": 0.004,
+    "when": {
+      "hasTags": [
+        "job_office"
+      ],
+      "minYear": 2035,
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "money": 1000,
+      "setJob": null,
+      "removeTags": [
+        "job_office"
+      ],
+      "needs": {
+        "mood": -20
+      }
+    },
+    "cooldownDays": 365
+  },
+  {
+    "id": "auto_bank",
+    "text": "🤖 The branch goes fully digital. Only two staff are kept, and you are not one of them. You get $1,000 severance.",
+    "chance": 0.004,
+    "when": {
+      "hasTags": [
+        "job_bank"
+      ],
+      "minYear": 2038,
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "money": 1000,
+      "setJob": null,
+      "removeTags": [
+        "job_bank"
+      ],
+      "needs": {
+        "mood": -20
+      }
+    },
+    "cooldownDays": 365
+  },
+  {
+    "id": "auto_warehouse",
+    "text": "🤖 The new robots don't need breaks. Half the floor staff is let go, including you. You get $1,000 severance.",
+    "chance": 0.004,
+    "when": {
+      "hasTags": [
+        "job_warehouse"
+      ],
+      "minYear": 2040,
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "money": 1000,
+      "setJob": null,
+      "removeTags": [
+        "job_warehouse"
+      ],
+      "needs": {
+        "mood": -20
+      }
+    },
+    "cooldownDays": 365
+  },
+  {
+    "id": "auto_trucking",
+    "text": "🤖 Self-driving trucks take the long routes. Your contract isn't renewed. You get $1,000 severance.",
+    "chance": 0.004,
+    "when": {
+      "hasTags": [
+        "job_trucking"
+      ],
+      "minYear": 2045,
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "money": 1000,
+      "setJob": null,
+      "removeTags": [
+        "job_trucking"
+      ],
+      "needs": {
+        "mood": -20
+      }
+    },
+    "cooldownDays": 365
+  },
+  {
+    "id": "auto_diner",
+    "text": "🤖 A robot kitchen goes in over the weekend. You get a week's pay and a handshake. You get $1,000 severance.",
+    "chance": 0.004,
+    "when": {
+      "hasTags": [
+        "job_diner"
+      ],
+      "minYear": 2048,
+      "afterAction": [
+        "work_shift"
+      ]
+    },
+    "effects": {
+      "money": 1000,
+      "setJob": null,
+      "removeTags": [
+        "job_diner"
+      ],
+      "needs": {
+        "mood": -20
+      }
+    },
+    "cooldownDays": 365
+  },
+  {
+    "id": "era_ai_news",
+    "text": "The news is all about AI again. Your neighbour is sure it'll take everyone's job. Your phone writes your shopping list for you.",
+    "chance": 0.01,
+    "when": {
+      "minYear": 2035
+    },
+    "effects": {
+      "needs": {
+        "mood": -2
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "era_robot_delivery",
+    "text": "A delivery robot rolls past you on the pavement and says \"Excuse me\" in a very polite voice.",
+    "chance": 0.01,
+    "when": {
+      "minYear": 2050
+    },
+    "effects": {
+      "needs": {
+        "mood": 3
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "era_retrain",
+    "text": "A government scheme pays people in automated jobs to retrain. You get a free month of evening classes.",
+    "chance": 0.01,
+    "when": {
+      "minYear": 2036,
+      "employed": false
+    },
+    "effects": {
+      "addSkillXp": {
+        "tech": 100,
+        "care": 50
+      },
+      "needs": {
+        "mood": 8
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "hol_christmas",
+    "text": "Christmas. Lights everywhere, songs on repeat, and the smell of cinnamon from every bakery.",
+    "chance": 0.3,
+    "when": {
+      "months": [
+        12
+      ],
+      "monthDays": [
+        20,
+        26
+      ],
+      "hasRole": [
+        "parent",
+        "sibling",
+        "grandparent",
+        "partner",
+        "spouse",
+        "child"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Family dinner",
+        "success": {
+          "text": "Too much food, a paper crown, someone falls asleep on the sofa. Perfect.",
+          "effects": {
+            "needs": {
+              "food": 50,
+              "mood": 18
+            },
+            "closeness": {
+              "roles": [
+                "parent",
+                "sibling",
+                "grandparent",
+                "partner",
+                "spouse",
+                "child"
+              ],
+              "delta": 8
+            },
+            "money": -40
+          }
+        }
+      },
+      {
+        "label": "Spend it quietly",
+        "success": {
+          "text": "A quiet day, a good film and a phone call or two.",
+          "effects": {
+            "needs": {
+              "mood": 4,
+              "energy": 15
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_christmas_alone",
+    "text": "Christmas, and nobody to spend it with. The streets are empty and every window glows.",
+    "chance": 0.3,
+    "when": {
+      "months": [
+        12
+      ],
+      "monthDays": [
+        20,
+        26
+      ],
+      "lacksRole": [
+        "parent",
+        "sibling",
+        "grandparent",
+        "partner",
+        "spouse",
+        "child",
+        "friend"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -12
+      }
+    },
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_christmas_shelter",
+    "text": "The shelter serves a Christmas dinner with crackers and real turkey. Someone plays piano badly and everyone sings.",
+    "chance": 0.4,
+    "when": {
+      "months": [
+        12
+      ],
+      "monthDays": [
+        22,
+        26
+      ],
+      "lacksTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 60,
+        "mood": 15
+      }
+    },
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_new_year",
+    "text": "Fireworks at midnight. You make a resolution.",
+    "chance": 0.4,
+    "when": {
+      "months": [
+        1
+      ],
+      "monthDays": [
+        1,
+        2
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "\"Get fit this year\"",
+        "success": {
+          "text": "Bold. You buy running shoes.",
+          "effects": {
+            "counters": {
+              "habit_fit": 15
+            },
+            "money": -30
+          }
+        }
+      },
+      {
+        "label": "\"Save more money\"",
+        "success": {
+          "text": "You open a savings tab and look at it seriously.",
+          "effects": {
+            "addSkillXp": {
+              "discipline": 40
+            }
+          }
+        }
+      },
+      {
+        "label": "\"Be kinder\"",
+        "success": {
+          "text": "You call someone you've been avoiding. It goes better than expected.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "parent",
+                "sibling",
+                "friend"
+              ],
+              "delta": 6
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_valentine",
+    "text": "Valentine's Day. {partner} looks at you expectantly.",
+    "chance": 0.4,
+    "when": {
+      "months": [
+        2
+      ],
+      "monthDays": [
+        13,
+        15
+      ],
+      "hasRole": [
+        "dating",
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Dinner and flowers ($60)",
+        "success": {
+          "text": "Candlelight and a corny card. {partner} is delighted.",
+          "effects": {
+            "money": -60,
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": 10
+            },
+            "needs": {
+              "mood": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 60
+        },
+        "requiresText": "Needs $60"
+      },
+      {
+        "label": "A homemade card",
+        "success": {
+          "text": "Glitter everywhere. {partner} keeps it on the fridge for months.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": 6
+            }
+          }
+        }
+      },
+      {
+        "label": "Forget",
+        "success": {
+          "text": "\"Oh. Right. Today.\" The silence is very loud.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": -12
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_summer_heat",
+    "text": "A heatwave. The city melts, fans sell out, and everyone sleeps badly.",
+    "chance": 0.05,
+    "when": {
+      "months": [
+        7,
+        8
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -10,
+        "hygiene": -15,
+        "mood": -3
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "hol_summer_kids",
+    "text": "Summer holidays: six weeks with the kids at home and a lot of \"I'm bored\".",
+    "chance": 0.2,
+    "when": {
+      "months": [
+        7
+      ],
+      "childAge": [
+        4,
+        14
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take them camping ($120)",
+        "success": {
+          "text": "Burnt marshmallows, a leaky tent and the best week of the year.",
+          "effects": {
+            "money": -120,
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 12
+            },
+            "needs": {
+              "mood": 15
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 120
+        },
+        "requiresText": "Needs $120"
+      },
+      {
+        "label": "Day trips to the park",
+        "success": {
+          "text": "Cheap, cheerful and a lot of ice cream.",
+          "effects": {
+            "money": -20,
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 5
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_halloween",
+    "text": "Halloween. The street is full of tiny vampires asking for sweets.",
+    "chance": 0.3,
+    "when": {
+      "months": [
+        10
+      ],
+      "monthDays": [
+        30,
+        31
+      ],
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "money": -10,
+      "needs": {
+        "mood": 6
+      }
+    },
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_spring",
+    "text": "The first warm day of spring. Everyone in the city seems to be outside at once.",
+    "chance": 0.05,
+    "when": {
+      "months": [
+        4,
+        5
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 8
+      }
+    },
+    "cooldownDays": 300
+  },
+  {
+    "id": "hol_winter_rough",
+    "text": "Frost on your sleeping bag this morning. Winter on the street is a different thing.",
+    "chance": 0.05,
+    "when": {
+      "months": [
+        12,
+        1,
+        2
+      ],
+      "lacksTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -6,
+        "mood": -6
+      }
+    },
+    "cooldownDays": 14
+  },
+  {
+    "id": "hol_autumn_storm",
+    "text": "A storm knocks out the power for a night. You light candles and listen to the wind.",
+    "chance": 0.02,
+    "when": {
+      "months": [
+        10,
+        11
+      ],
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 2
+      }
+    },
+    "cooldownDays": 200
+  },
+  {
+    "id": "hood_rough_breakin",
+    "text": "Someone forced the door of your room while you were out. Your cash tin is gone.",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ],
+      "lacksTags": [
+        "has_apartment",
+        "owns_house"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -12
+      }
+    },
+    "loseMoneyFraction": 0.3,
+    "cooldownDays": 120
+  },
+  {
+    "id": "hood_rough_dealer",
+    "text": "A guy on the corner of your street offers you \"work\". He knows your name already.",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ],
+      "lacksTags": [
+        "has_apartment",
+        "owns_house",
+        "knows_dealer"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take his number",
+        "success": {
+          "text": "He grins. \"Smart.\"",
+          "effects": {
+            "addTags": [
+              "knows_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Keep walking",
+        "success": {
+          "text": "He shrugs. \"Offer stands.\"",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "hood_rough_neighbours",
+    "text": "Your neighbours fight again at 3 a.m. Something smashes. Then silence.",
+    "chance": 0.03,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ],
+      "lacksTags": [
+        "has_apartment",
+        "owns_house"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -10,
+        "mood": -5
+      }
+    },
+    "cooldownDays": 21
+  },
+  {
+    "id": "hood_rough_solidarity",
+    "text": "The old lady next door brings you soup because she heard you coughing through the wall.",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ],
+      "lacksTags": [
+        "has_apartment",
+        "owns_house"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 30,
+        "mood": 10,
+        "health": 3
+      }
+    },
+    "cooldownDays": 200
+  },
+  {
+    "id": "hood_nice_bbq",
+    "text": "Your Parkside neighbours invite you to a street barbecue. Half of them seem to be lawyers.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "hood_nice"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 40,
+        "mood": 10
+      },
+      "addPerson": {
+        "name": "Charlotte",
+        "role": "friend",
+        "closeness": 25,
+        "metAt": "a Parkside barbecue"
+      }
+    },
+    "cooldownDays": 180
+  },
+  {
+    "id": "hood_nice_complaint",
+    "text": "A note from the residents' committee: your bins were out \"a full day early\". Please comply.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "hood_nice"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -3
+      }
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "hood_nice_school",
+    "text": "{child}'s new school in Parkside has a library, a science lab and teachers who remember their name.",
+    "chance": 0.05,
+    "when": {
+      "hasTags": [
+        "hood_nice"
+      ],
+      "childAge": [
+        5,
+        17
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 8
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "hood_nice_safe",
+    "text": "You realise you've stopped checking over your shoulder when you walk home at night.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "hood_nice"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 8
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "pers_jealous",
+    "text": "{partner} goes through your phone while you're in the shower. \"Who's this?\"",
+    "chance": 0.05,
+    "when": {
+      "partnerIs": [
+        "jealous"
+      ],
+      "afterAction": [
+        "go_out_bar"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Explain calmly",
+        "success": {
+          "text": "It takes an hour, but {partner} believes you.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": -2
+            }
+          }
+        }
+      },
+      {
+        "label": "Get angry",
+        "success": {
+          "text": "\"You don't trust me?\" Doors slam.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "dating",
+                "partner",
+                "spouse"
+              ],
+              "delta": -12
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 60
+  },
+  {
+    "id": "pers_generous_gift",
+    "text": "{partner} surprises you with tickets to a concert you mentioned once, months ago.",
+    "chance": 0.02,
+    "when": {
+      "partnerIs": [
+        "generous"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 15
+      },
+      "closeness": {
+        "roles": [
+          "dating",
+          "partner",
+          "spouse"
+        ],
+        "delta": 5
+      }
+    },
+    "cooldownDays": 200
+  },
+  {
+    "id": "pers_ambitious_partner",
+    "text": "{partner} got offered a job in another city and wants you to come.",
+    "chance": 0.004,
+    "when": {
+      "partnerIs": [
+        "ambitious"
+      ],
+      "hasRole": [
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Go together",
+        "success": {
+          "text": "A fresh start, somewhere new. You quit and pack.",
+          "effects": {
+            "setJob": null,
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 15
+            },
+            "needs": {
+              "mood": 5
+            }
+          }
+        }
+      },
+      {
+        "label": "Ask them to stay",
+        "success": {
+          "text": "{partner} stays. But it hangs between you for a long time.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -15
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "affair_start",
+    "text": "At the bar, someone you just met leans in a little too close. You're not single.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "go_out_bar"
+      ],
+      "hasRole": [
+        "partner",
+        "spouse"
+      ],
+      "lacksTags": [
+        "affair"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Go home",
+        "success": {
+          "text": "You make your excuses and go home to {partner}.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 3
+            }
+          }
+        }
+      },
+      {
+        "label": "Flirt back",
+        "success": {
+          "text": "One drink becomes three. You swap numbers. Your heart is pounding all the way home.",
+          "effects": {
+            "addTags": [
+              "affair"
+            ],
+            "markDay": [
+              "affair_day"
+            ],
+            "needs": {
+              "mood": 10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "affair_found",
+    "text": "{partner} found the messages.",
+    "chance": 0.06,
+    "when": {
+      "hasTags": [
+        "affair"
+      ],
+      "daysSince": {
+        "affair_day": 14
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Confess everything",
+        "success": {
+          "text": "{partner} cries, then goes very quiet. Trust takes a long time to rebuild.",
+          "effects": {
+            "removeTags": [
+              "affair"
+            ],
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -35
+            },
+            "needs": {
+              "mood": -15
+            }
+          }
+        }
+      },
+      {
+        "label": "Deny it",
+        "success": {
+          "text": "{partner} wants to believe you, and does.",
+          "effects": {
+            "removeTags": [
+              "affair"
+            ],
+            "needs": {
+              "mood": -5
+            }
+          }
+        },
+        "fail": {
+          "text": "The lie falls apart in a day. {partner} packs a bag.",
+          "effects": {
+            "removeTags": [
+              "affair"
+            ],
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -70
+            },
+            "needs": {
+              "mood": -25
+            }
+          }
+        },
+        "chance": 0.4
+      }
+    ],
+    "once": false,
+    "cooldownDays": 60
+  },
+  {
+    "id": "affair_end",
+    "text": "You end it with the other person. It feels like stepping off a cliff, backwards.",
+    "chance": 0.03,
+    "when": {
+      "hasTags": [
+        "affair"
+      ],
+      "daysSince": {
+        "affair_day": 40
+      }
+    },
+    "effects": {
+      "removeTags": [
+        "affair"
+      ],
+      "needs": {
+        "mood": -5
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "rival_appears",
+    "text": "A new hire, Dana, is sharp, ambitious and clearly after the same promotion as you.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "employed": true,
+      "lacksRole": [
+        "rival"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Game on",
+        "success": {
+          "text": "Fine. You'll just have to be better. (People tab: a rival at work)",
+          "effects": {
+            "addPerson": {
+              "name": "Dana",
+              "role": "rival",
+              "closeness": 20,
+              "metAt": "work"
+            }
+          }
+        }
+      },
+      {
+        "label": "Make friends instead",
+        "success": {
+          "text": "You take Dana for lunch. Maybe there's room for both of you.",
+          "effects": {
+            "addPerson": {
+              "name": "Dana",
+              "role": "friend",
+              "closeness": 30,
+              "metAt": "work"
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "rival_sabotage",
+    "text": "Your rival \"forgot\" to pass on a message from the boss. You look sloppy in the meeting.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasRole": [
+        "rival"
+      ]
+    },
+    "effects": {
+      "performanceDelta": -4,
+      "needs": {
+        "mood": -6
+      }
+    },
+    "cooldownDays": 45
+  },
+  {
+    "id": "rival_showdown",
+    "text": "Your rival takes credit for your project in front of the whole team.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasRole": [
+        "rival"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Call it out",
+        "success": {
+          "text": "You calmly show the email trail. The boss raises an eyebrow, at them.",
+          "effects": {
+            "performanceDelta": 6
+          }
+        },
+        "fail": {
+          "text": "It looks petty. The boss sighs at both of you.",
+          "effects": {
+            "performanceDelta": -3
+          }
+        },
+        "chance": 0.6
+      },
+      {
+        "label": "Let it go",
+        "success": {
+          "text": "You bite your tongue. It costs you, but you keep the peace.",
+          "effects": {
+            "performanceDelta": -2
+          }
+        }
+      }
+    ],
+    "cooldownDays": 90
+  },
+  {
+    "id": "kid_first_word",
+    "text": "{child} says their first word. It's \"no\".",
+    "chance": 0.05,
+    "when": {
+      "childAge": [
+        1,
+        1
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "kid_reading",
+    "text": "{child} reads you a whole bedtime story, all by themselves.",
+    "chance": 0.03,
+    "when": {
+      "childAge": [
+        6,
+        8
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "kid_dream",
+    "text": "{child} tells you what they want to be when they grow up: \"Exactly like you.\" Or a dinosaur.",
+    "chance": 0.02,
+    "when": {
+      "childAge": [
+        5,
+        10
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 15
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "kid_drifting",
+    "text": "{child} hardly talks to you anymore. They have their headphones on even at dinner.",
+    "chance": 0.03,
+    "when": {
+      "childAge": [
+        12,
+        17
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Make time every week",
+        "success": {
+          "text": "You start Saturday breakfasts, just the two of you. Slowly, they start talking.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 12
+            }
+          }
+        }
+      },
+      {
+        "label": "It's a phase",
+        "success": {
+          "text": "Maybe. Or maybe it isn't.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": -6
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 200
   }
 ]

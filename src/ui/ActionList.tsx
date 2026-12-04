@@ -7,6 +7,7 @@ import { paydayOnOrAfter, shortDate } from '../engine/calendar';
 import { weeklyLivingCosts } from '../engine/economy';
 import { LifestyleBar } from './LifestyleBar';
 import { AlarmBar } from './AlarmBar';
+import { neighbourhood } from '../engine/purchases';
 import { MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
@@ -18,6 +19,7 @@ import type { InteractionKind } from '../engine/people';
 import { PeoplePanel } from './PeoplePanel';
 import { ProfilePanel } from './ProfilePanel';
 import { GoalsPanel } from './GoalsPanel';
+import { FamilyLine, HealthPanel, LifeChart } from './LifePanels';
 import { StudyPanel } from './StudyPanel';
 import { TalentPanel } from './TalentPanel';
 
@@ -99,6 +101,9 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'me' && (
         <div className="profile">
           <GoalsPanel state={state} onGo={onGo} />
+          <HealthPanel state={state} />
+          <LifeChart state={state} />
+          <FamilyLine state={state} />
         </div>
       )}
       {category === 'me' && <ProfilePanel state={state} />}
@@ -132,6 +137,7 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           {(state.job || state.tags.includes('has_address')) && <AlarmBar state={state} onChange={onAlarm} />}
           {/* Money facts in one row: weekly costs, bills and payday. */}
           <div className="owned">
+            <span className="chip bill">📍 {neighbourhood(state).name}</span>
             {state.tags.includes('big_city') && <span className="chip bill">🌆 Big city · pay +30%</span>}
             {weekly > 0 && <span className="chip bill">Weekly costs ${weekly}</span>}
             {state.bills.map((bill) => (

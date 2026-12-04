@@ -1,7 +1,7 @@
 // The People tab: everyone in your life, how close you are, and what you
 // can do together. Plus your pets.
 
-import { interactionsFor, personAge, type InteractionKind } from '../engine/people';
+import { interactionsFor, PERSONALITIES, personAge, type InteractionKind } from '../engine/people';
 import { occupationLabel } from '../engine/family';
 import { ownedPets } from '../engine/pets';
 import type { GameState, PersonRole } from '../engine/types';
@@ -17,10 +17,11 @@ const ROLE_LABEL: Record<PersonRole, string> = {
   sibling: 'Sibling',
   grandparent: 'Grandparent',
   roommate: 'Roommate',
+  rival: 'Rival at work',
 };
 
 // Closest relationships first.
-const ROLE_ORDER: PersonRole[] = ['spouse', 'partner', 'dating', 'child', 'roommate', 'parent', 'grandparent', 'sibling', 'friend', 'ex'];
+const ROLE_ORDER: PersonRole[] = ['spouse', 'partner', 'dating', 'child', 'roommate', 'rival', 'parent', 'grandparent', 'sibling', 'friend', 'ex'];
 
 /** "Not close enough (closeness 45+)" → 45. */
 const closenessGate = (blocker: string | null) => {
@@ -69,6 +70,7 @@ export function PeoplePanel({ state, onInteract }: Props) {
                 {ROLE_LABEL[p.role]} · {personAge(state, p)}
                 {p.metAt !== 'home' && p.metAt !== 'birth' ? ` · met at ${p.metAt}` : ''}
                 {occupationLabel(p.occupation) ? ` · ${occupationLabel(p.occupation)}` : ''}
+                {p.personality && p.role !== 'child' ? ` · ${PERSONALITIES[p.personality].name.toLowerCase()}` : ''}
                 {p.livesWithYou ? ' · lives with you' : ''}
               </div>
             </div>

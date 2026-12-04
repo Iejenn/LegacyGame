@@ -9,6 +9,27 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.11',
+    title: 'Dynasties: raise your heir, build a family line',
+    notes: [
+      'Parenting: read together, play sports, music lessons. Childhood shapes your heir\'s skills and traits.',
+      'Neglect has a price: a child who barely knew you won\'t carry on your name.',
+      'Family line in the You tab, with a dynasty score. The family name follows the next generation: respected or infamous.',
+      'Hall of Fame and 15 achievements across all your lives (start screen).',
+      'Challenge starts: Rags to riches ($0), Clean hands (no crime), All alone (no family).',
+      'Health and habits: smoking, drinking, fast food and exercise build up over years into conditions that change your max health. Burnout from overwork; take a week off. Injuries mean sick leave.',
+      'Running and the gym in the Care tab. The autopilot goes for a run on free afternoons.',
+      'Neighbourhoods: Eastside (rough), Midtown and Parkside (good schools, safe streets, richer neighbours), each with its own events.',
+      'Buy-to-let: own a flat or a house and collect rent.',
+      'College majors: nursing, education, law, computer science and business, each opening the top of its career. Scholarships for disciplined students.',
+      'New career: law, from legal assistant to partner (law degree and bar exam).',
+      'People have personalities: loyal, generous, jealous, unreliable, ambitious, funny. Rivals at work, and affairs with consequences.',
+      'Eras: from the mid-2030s AI and robots automate routine jobs; seasons and holidays (Christmas, New Year, Valentine\'s, summer).',
+      'Life chart (net worth and mood) and a timeline of your milestones on the death screen.',
+      '41 new events (244 in total).',
+    ],
+  },
+  {
     version: '0.10',
     title: 'Every life different: family, network, 20 careers, 200 events',
     notes: [

@@ -56,6 +56,14 @@ export interface GameState {
   businesses: OwnedBusiness[];
   /** Which generation of the family you're playing (1 = the original). */
   generation: number;
+  /** Earlier lives of this family, oldest first. */
+  lineage?: LifeRecord[];
+  /** Last job title held, remembered after you quit or retire. */
+  careerHigh?: string;
+  /** Weekly samples of money and mood, for the life chart. */
+  history?: { day: number; money: number; mood: number }[];
+  /** Optional challenge rules for this life (see meta.ts). */
+  challenge?: string;
   /** A choice event waiting for your answer. Nothing else can happen until then. */
   pendingChoice: string | null; // storylet id
   log: LogEntry[];
@@ -119,7 +127,9 @@ export interface BusinessDef {
 export type PersonRole =
   | 'friend' | 'dating' | 'partner' | 'spouse' | 'child' | 'ex'
   // Family you start with, and a roommate who shares the rent.
-  | 'parent' | 'sibling' | 'grandparent' | 'roommate';
+  | 'parent' | 'sibling' | 'grandparent' | 'roommate'
+  // A colleague competing with you for the same promotion.
+  | 'rival';
 
 export interface Person {
   id: number;
@@ -139,6 +149,26 @@ export interface Person {
   occupation?: string;
   /** Last day they did you a favour (money, a job tip, a bed). */
   lastFavorDay?: number;
+  /** Children: quality time you spent (reading, sport, music, warmth). */
+  upbringing?: Record<string, number>;
+  /** Their character: shapes favours, loyalty and events. */
+  personality?: Personality;
+}
+
+export type Personality = 'loyal' | 'generous' | 'jealous' | 'unreliable' | 'ambitious' | 'funny';
+
+/** One finished life in the family line. */
+export interface LifeRecord {
+  generation: number;
+  name: string;
+  age: number;
+  cause: string;
+  netWorth: number;
+  job: string | null;
+  milestones: string[];
+  children: string[];
+  infamous: boolean;
+  respected: boolean;
 }
 
 /** A recurring payment. Generic on purpose: rent now, later phone plans,
@@ -253,6 +283,14 @@ export interface Conditions {
   childAge?: [number, number];
   /** Jail-only event. Everything else never happens while you're inside. */
   inJail?: boolean;
+  /** Calendar months (1–12), for seasons and holidays. */
+  months?: number[];
+  /** Days of the month this can happen on (holidays). */
+  monthDays?: [number, number];
+  /** From this calendar year on (eras). */
+  minYear?: number;
+  /** Your partner (dating/partner/spouse) has one of these personalities. */
+  partnerIs?: Personality[];
   /** Has a job (true) or doesn't (false). */
   employed?: boolean;
   /** Counters at least this high (street rep, heat...). */

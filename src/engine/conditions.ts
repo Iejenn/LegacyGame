@@ -4,6 +4,7 @@
 
 import { ageOn } from './age';
 import { isJailed } from './crime';
+import { dayOfMonth, monthOf, yearOf } from './calendar';
 import { personAge } from './people';
 import { currentWorldEvent } from './world';
 import type { Conditions, GameState, NeedKey } from './types';
@@ -11,6 +12,14 @@ import type { Conditions, GameState, NeedKey } from './types';
 export function conditionsPass(state: GameState, when: Conditions, actionId?: string): boolean {
   // Jail is its own world: only jail events inside, never jail events outside.
   if (isJailed(state) !== !!when.inJail) return false;
+  if (when.months && !when.months.includes(monthOf(state.day))) return false;
+  if (when.monthDays && (dayOfMonth(state.day) < when.monthDays[0] || dayOfMonth(state.day) > when.monthDays[1])) return false;
+  if (when.minYear && yearOf(state.day) < when.minYear) return false;
+  if (
+    when.partnerIs &&
+    !state.people.some((p) => ['dating', 'partner', 'spouse'].includes(p.role) && p.personality && when.partnerIs!.includes(p.personality))
+  )
+    return false;
   if (when.employed !== undefined && !!state.job !== when.employed) return false;
   if (when.minCounter) {
     for (const [counter, min] of Object.entries(when.minCounter)) if ((state.counters[counter] ?? 0) < min) return false;
