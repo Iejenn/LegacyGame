@@ -66,3 +66,23 @@ describe('estate and loans', () => {
     expect(s.money - paid.money).toBeLessThan(mortgage.amount * mortgage.remainingPayments!);
   });
 });
+
+describe('a business counts as income', () => {
+  it('landlords accept a business owner without a job', async () => {
+    const { getAction } = await import('./actions');
+    const s: GameState = { ...newGame(23), hour: 10, money: 10_000, tags: [...newGame(23).tags, 'has_address'], job: null, businesses: [{ id: 'cleaning', reputation: 60, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 }] };
+    expect(getAction('rent_apartment')!.unavailableReason(s)).toBeNull();
+  });
+});
+
+describe('school while skipping', () => {
+  // Feedback: going to class by hand 40 days in a row is a chore.
+  it('skipping months gets a working student through the diploma', async () => {
+    const { skip } = await import('./autopilot');
+    let s: GameState = { ...newGame(1), hour: 10, money: 4000 };
+    s = { ...tick(s, 'rent_room'), pendingChoice: null };
+    s = { ...s, job: { careerId: 'gym', level: 0, performance: 60, startedLevelDay: 1, lastShiftDay: 0, missedShifts: 0, unpaidWages: 0, hiredDay: 1 } as never, tags: [...s.tags, 'job_gym', 'enrolled_ged'] };
+    for (let i = 0; i < 4 && !s.tags.includes('has_diploma'); i++) s = { ...skip(s, 'month'), pendingChoice: null };
+    expect(s.tags).toContain('has_diploma');
+  });
+});

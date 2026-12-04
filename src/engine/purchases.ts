@@ -10,6 +10,7 @@
 
 import { ROOM_TAGS, tooAwakeToSleep } from './housing';
 import type { ActionDef } from './actions';
+import { hasIncome } from './money';
 import { getCareer } from './content';
 import type { Bill, GameState } from './types';
 
@@ -111,16 +112,16 @@ const rentApartment = (nice: boolean): ActionDef => {
   label: nice ? `Apartment in Parkside ($${rent.toLocaleString()}/month)` : `Apartment in Midtown ($${rent.toLocaleString()}/month)`,
   hint: nice
     ? `+ $${rent.toLocaleString()} deposit · quiet, safe streets · good schools (kids learn more) · nicer neighbours`
-    : `+ $${rent.toLocaleString()} deposit · needs a job · room for a partner and kids`,
+    : `+ $${rent.toLocaleString()} deposit · needs a job or a business · room for a partner and kids`,
   // A later step: only shown once you have a room or a job (landlords want income).
   hidden: (s) =>
-    (!s.tags.includes('has_address') && !s.job) ||
+    (!s.tags.includes('has_address') && !hasIncome(s)) ||
     s.tags.includes('owns_house') ||
     (nice ? s.tags.includes('hood_nice') : s.tags.includes('has_apartment')),
   unavailableReason: (s) => {
     const v = viewingHours(s);
     if (v) return v;
-    if (!s.job) return 'Landlords want proof of income: get a job first.';
+    if (!hasIncome(s)) return 'Landlords want proof of income: a job or a business of your own.';
     if (s.tags.includes('bad_credit')) return 'Your credit check fails.';
     if (s.money < rent * 2) return `You need $${(rent * 2).toLocaleString()} (first month + deposit).`;
     return null;
@@ -182,7 +183,7 @@ function buyHouse(withMortgage: boolean): ActionDef {
       const v = viewingHours(s);
       if (v) return v;
       if (withMortgage) {
-        if (!s.job) return 'The bank wants a steady job.';
+        if (!hasIncome(s)) return 'The bank wants steady income: a job or a business.';
         if (s.tags.includes('bad_credit')) return 'The bank says no: bad credit.';
         if (s.money < down) return `You need $${down.toLocaleString()} for the down payment.`;
         return null;

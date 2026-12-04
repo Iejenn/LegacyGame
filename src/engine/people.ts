@@ -13,6 +13,7 @@ import { addNeeds, passHours } from './needs';
 import { firstNameFor, freshFirstName, isFamily, rollOccupation } from './family';
 import { getCareer } from './content';
 import { carBonus } from './wealth';
+import { hasIncome } from './money';
 import { Rng } from './rng';
 import type { ActionDef } from './actions';
 import type { Personality } from './types';
@@ -210,7 +211,7 @@ export const MEET_ACTIONS: ActionDef[] = [
     },
     resolve: (s, rng) => {
       // Being housed and employed makes your profile a lot more appealing.
-      const chance = 0.2 + (s.tags.includes('has_address') ? 0.15 : 0) + (s.job ? 0.1 : 0) + looksBonus(s);
+      const chance = 0.2 + (s.tags.includes('has_address') ? 0.15 : 0) + (hasIncome(s) ? 0.1 : 0) + looksBonus(s);
       const match = rng.chance(chance);
       const theirs: Gender = gender ?? (rng.chance(0.08) ? 'nonbinary' : rng.chance(0.5) ? 'woman' : 'man');
       const name = firstNameFor(s, rng, theirs);
