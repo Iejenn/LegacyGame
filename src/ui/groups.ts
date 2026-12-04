@@ -68,6 +68,15 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
       question: 'Which gig?',
     },
   ],
+  people: [
+    {
+      key: (id) => (id.startsWith('dating_app') ? 'dating' : null),
+      icon: '💘',
+      label: () => 'Swipe on a dating app',
+      hint: 'Needs a phone · once a day',
+      question: 'Who are you looking for?',
+    },
+  ],
   home: [
     {
       key: inList(['sleep_rough', 'sleep_couch', 'sleep_shelter', 'sleep_motel', 'sleep_car'], 'sleep'),

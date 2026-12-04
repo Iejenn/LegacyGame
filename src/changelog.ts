@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.10',
+    title: 'Who you\'re looking for',
+    notes: [
+      'The People tab shows everyone\'s gender: 👩 👨 🧑.',
+      'The dating app asks who you\'re looking for: women, men or everyone.',
+    ],
+  },
+  {
     version: '0.12.9',
     title: 'Social, and businesses that work',
     notes: [

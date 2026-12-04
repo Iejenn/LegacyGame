@@ -9,7 +9,7 @@
 import { CAREERS } from './content';
 import { Rng } from './rng';
 import { weekday } from './calendar';
-import type { GameState, LogEntry, Person, PersonRole } from './types';
+import type { GameState, Gender, LogEntry, Person, PersonRole } from './types';
 
 export const FIRST_NAMES = [
   'Alex', 'Sam', 'Jordan', 'Casey', 'Riley', 'Jamie', 'Taylor', 'Drew', 'Morgan', 'Quinn', 'Avery', 'Rowan',
@@ -18,6 +18,31 @@ export const FIRST_NAMES = [
   'Tariq', 'Elena', 'Dev', 'Priya', 'Bram', 'Sanne', 'Kai', 'Leila', 'Owen', 'Zara', 'Ivan', 'Maria',
   'Tom', 'Julia', 'Ben', 'Amira', 'Finn', 'Lotte', 'Malik', 'Ines', 'Victor', 'Anouk', 'Jay', 'Rosa',
 ];
+// Which first names read as which gender (the first row are unisex names).
+const WOMEN_NAMES = ['Mia', 'Emma', 'Sara', 'Fatima', 'Chloe', 'Aisha', 'Hannah', 'Grace', 'Lea', 'Ruby', 'Isla', 'Nora', 'Elena', 'Priya', 'Sanne', 'Leila', 'Zara', 'Maria', 'Julia', 'Amira', 'Lotte', 'Ines', 'Anouk', 'Rosa'];
+const UNISEX_NAMES = FIRST_NAMES.slice(0, 12);
+
+/** A person's gender: stored for newer people, otherwise read from the name.
+ *  Unisex names get a stable mix from their id. */
+export function genderOf(p: Person): Gender {
+  if (p.gender) return p.gender;
+  const first = firstNameOf(p.name);
+  if (UNISEX_NAMES.includes(first)) return (['woman', 'man', 'nonbinary'] as const)[p.id % 7 === 0 ? 2 : p.id % 2];
+  return WOMEN_NAMES.includes(first) ? 'woman' : 'man';
+}
+
+export const GENDER_ICON: Record<Gender, string> = { woman: '👩', man: '👨', nonbinary: '🧑' };
+
+/** A free first name for someone of this gender (unisex names fit anyone). */
+export function firstNameFor(s: GameState, rng: Rng, gender: Gender): string {
+  const taken = new Set([firstNameOf(s.name), ...s.people.map((p) => firstNameOf(p.name))]);
+  const fits = (n: string) =>
+    gender === 'nonbinary' ? UNISEX_NAMES.includes(n) : UNISEX_NAMES.includes(n) || WOMEN_NAMES.includes(n) === (gender === 'woman');
+  const pool = FIRST_NAMES.filter((n) => fits(n) && !taken.has(n));
+  const list = pool.length ? pool : FIRST_NAMES.filter(fits);
+  return list[rng.int(0, list.length - 1)];
+}
+
 export const LAST_NAMES = [
   'Morgan', 'Rivera', 'Blake', 'Novak', 'Quinn', 'Cole', 'Reed', 'Harper', 'de Vries', 'Jansen', 'Okafor', 'Kowalski',
   'Nguyen', 'Haddad', 'Silva', 'Brennan', 'Yilmaz', 'Bakker', 'Mensah', 'Fischer', 'Romano', 'Patel', 'Lindqvist', 'Moreau',

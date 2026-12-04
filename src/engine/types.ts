@@ -157,6 +157,8 @@ export interface Person {
   upbringing?: Record<string, number>;
   /** Their character: shapes favours, loyalty and events. */
   personality?: Personality;
+  /** Set for people met through dating; older saves read it from the name (family.ts genderOf). */
+  gender?: Gender;
 }
 
 export type Gender = 'woman' | 'man' | 'nonbinary';
@@ -240,6 +242,7 @@ export interface Effects {
     age?: number;
     livesWithYou?: boolean;
     weeklyIncome?: number;
+    gender?: Gender;
   };
   /** Adoption: a child joins your household. */
   addChild?: { age: number; metAt: string };
