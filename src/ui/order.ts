@@ -1,5 +1,6 @@
 // Card order per tab, in one place. Ids not listed keep their natural order
-// at the end. Patterns ending in * match a prefix (e.g. every apply_*).
+// at the end, or where '...' stands (so 'quit_job' can stay truly last).
+// Patterns ending in * match a prefix (e.g. every apply_*).
 //
 // Principles: what you'll do most (your shift, your bed, your class) first;
 // free before paid; cheap before expensive; leaving/cancelling last.
@@ -49,6 +50,7 @@ export const TAB_ORDER: Record<string, string[]> = {
     'buy_security_license',
     'buy_forklift_cert',
     'buy_driving_license',
+    '...', // certificates, branches, everything else
     'quit_job',
   ],
   study: [
@@ -106,7 +108,9 @@ export const TAB_ORDER: Record<string, string[]> = {
 
 function rank(order: string[], id: string): number {
   const i = order.findIndex((p) => (p.endsWith('*') ? id.startsWith(p.slice(0, -1)) : p === id));
-  return i === -1 ? order.length : i;
+  if (i !== -1) return i;
+  const rest = order.indexOf('...');
+  return rest === -1 ? order.length : rest;
 }
 
 /** Stable sort of actions by the tab's order. */

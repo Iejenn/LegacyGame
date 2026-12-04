@@ -1,0 +1,125 @@
+// Cards that belong together sit behind one button: tap it, then pick.
+// Keeps the tabs short (6 ways to eat, 10 courses, 2 ways to pay for school).
+// A group with only one visible option just shows that option as a normal card.
+
+export interface GroupDef {
+  /** Which group an action belongs to (null = a normal card). Groups can be split by key. */
+  key: (id: string) => string | null;
+  icon: string;
+  /** Card title; gets the visible members so it can name them. */
+  label: (memberLabels: string[], key: string) => string;
+  /** Short line under the title when something is available. */
+  hint: string;
+  /** Title at the top of the picker. */
+  question: string;
+}
+
+const inList = (ids: string[], name: string) => (id: string) => (ids.includes(id) ? name : null);
+const stripPrice = (label: string) => label.replace(/\s*\(\$[\d,]+\)$/, '');
+
+const SHOP_BASICS = ['buy_clothes', 'buy_sleeping_bag', 'buy_backpack_lock', 'buy_bike', 'buy_phone', 'buy_laptop', 'buy_notebook', 'buy_car'];
+const SHOP_HOBBY = ['buy_drumsticks', 'buy_paints', 'buy_guitar', 'buy_camera', 'buy_drum_kit'];
+const SHOP_LUXURY = ['buy_designer_watch', 'buy_diamond_ring', 'buy_art_painting', 'buy_yacht'];
+
+export const TAB_GROUPS: Record<string, GroupDef[]> = {
+  work: [
+    {
+      key: (id) => (id.startsWith('search_') ? 'search' : null),
+      icon: '🔍',
+      label: () => 'Look for jobs',
+      hint: 'Notice board, newspaper or phone',
+      question: 'Where do you look?',
+    },
+    {
+      // Certificates and licences that open jobs and promotions.
+      key: (id) => (id.startsWith('buy_') ? 'courses' : null),
+      icon: '📜',
+      label: () => 'Courses & licences',
+      hint: 'Certificates that open jobs and promotions',
+      question: 'Which course?',
+    },
+  ],
+  care: [
+    {
+      key: inList(['eat_cheap', 'cook_home', 'buy_groceries', 'soup_kitchen', 'healthy_bowl', 'restaurant'], 'eat'),
+      icon: '🍽️',
+      label: () => 'Eat',
+      hint: 'Cook, groceries, fast food, a bowl or a restaurant',
+      question: 'What do you eat?',
+    },
+  ],
+  study: [
+    {
+      // Pay up front or take a student loan: one card per course.
+      key: (id) => (id.startsWith('enrol_') ? id.slice(6) : id.startsWith('loan_') ? id.slice(5) : null),
+      icon: '🎓',
+      label: (labels) => `Enrol: ${stripPrice(labels.find((l) => !l.endsWith('student loan')) ?? labels[0]).replace(/ with a student loan$/, '')}`,
+      hint: 'Pay up front or with a student loan',
+      question: 'How do you pay?',
+    },
+  ],
+  talent: [
+    {
+      // gig_singing_bar → one "Find a gig" card per talent.
+      key: (id) => (id.startsWith('gig_') ? id.split('_')[1] : null),
+      icon: '🎤',
+      label: (_labels, key) => `Find a gig: ${key}`,
+      hint: 'Get paid, get known',
+      question: 'Which gig?',
+    },
+  ],
+  home: [
+    {
+      key: inList(['sleep_rough', 'sleep_couch', 'sleep_shelter', 'sleep_motel', 'sleep_car'], 'sleep'),
+      icon: '🛏️',
+      label: () => 'Where to sleep tonight',
+      hint: 'Street, shelter, a friend, a motel',
+      question: 'Where do you sleep tonight?',
+    },
+    {
+      key: inList(['rent_room', 'rent_apartment', 'rent_apartment_nice', 'buy_house_cash', 'buy_house_mortgage'], 'place'),
+      icon: '🔑',
+      label: () => 'Find a place to live',
+      hint: 'A room, an apartment or a house',
+      question: 'Where do you want to live?',
+    },
+  ],
+  shop: [
+    { key: inList(SHOP_BASICS, 'basics'), icon: '🎒', label: () => 'Basics', hint: 'Clothes, phone, bike, laptop, car', question: 'What do you need?' },
+    { key: inList(SHOP_HOBBY, 'hobby'), icon: '🎨', label: () => 'Hobby gear', hint: 'Instruments, paints, a camera', question: 'What do you want to get into?' },
+    { key: inList(SHOP_LUXURY, 'luxury'), icon: '💎', label: () => 'Luxury', hint: 'For when money is no object', question: 'Treat yourself to…' },
+  ],
+};
+
+export type Grouped<T> = { kind: 'card'; action: T } | { kind: 'group'; id: string; def: GroupDef; key: string; members: T[] };
+
+/** Turn a tab's (sorted) actions into cards and group buttons. A group sits
+ *  where its first member would have been. */
+export function groupActions<T extends { id: string }>(tab: string, actions: T[]): Grouped<T>[] {
+  const defs = TAB_GROUPS[tab] ?? [];
+  const groupOf = (id: string) => {
+    for (const def of defs) {
+      const key = def.key(id);
+      if (key) return { def, key, id: `${defs.indexOf(def)}:${key}` };
+    }
+    return null;
+  };
+  const members = new Map<string, T[]>();
+  for (const a of actions) {
+    const g = groupOf(a.id);
+    if (g) members.set(g.id, [...(members.get(g.id) ?? []), a]);
+  }
+  const out: Grouped<T>[] = [];
+  const placed = new Set<string>();
+  for (const a of actions) {
+    const g = groupOf(a.id);
+    const list = g ? members.get(g.id)! : [];
+    if (!g || list.length < 2) {
+      out.push({ kind: 'card', action: a });
+    } else if (!placed.has(g.id)) {
+      placed.add(g.id);
+      out.push({ kind: 'group', id: g.id, def: g.def, key: g.key, members: list });
+    }
+  }
+  return out;
+}

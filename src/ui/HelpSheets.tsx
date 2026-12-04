@@ -7,7 +7,7 @@ import { GROCERY_MEALS, GROCERY_PRICE } from '../engine/food';
 import { ROOM_DEPOSIT, ROOM_RENT } from '../engine/housing';
 import { START_MONEY } from '../engine/newGame';
 
-function Sheet({ label, onClose, children, footer }: { label: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({ label, onClose, children, footer }: { label: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   // Lock the page behind the popup so only the popup scrolls.
   useEffect(() => {
     const { overflow } = document.body.style;
@@ -88,7 +88,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
           Home: a room costs ${ROOM_RENT + ROOM_DEPOSIT} to move into (${ROOM_RENT}/week). An address opens most jobs.
           Short? Day labour on the Street pays $70 cash (6:00–9:00).
         </li>
-        <li>Work: the notice board is free. Your family may know someone (People tab).</li>
+        <li>Work: tap Look for jobs; the notice board is free. Your family may know someone (People tab).</li>
         <li>Keep some money for food until your first payday (Friday night).</li>
         <li>
           Care: groceries are the cheapest food — {GROCERY_MEALS} meals for ${GROCERY_PRICE} once you have a kitchen. Fast food

@@ -20,7 +20,7 @@ function needLevel(value: number): 'ok' | 'low' | 'critical' {
 
 // Compact on purpose: one line for identity + cash, one line for all needs,
 // so the screen stays free for the story and actions (and future stats).
-export function StatusBar({ state, onMenu }: { state: GameState; onMenu: () => void }) {
+export function StatusBar({ state, onMenu, onOpenMenu }: { state: GameState; onMenu: () => void; onOpenMenu: () => void }) {
   const world = currentWorldEvent(state);
   // Publish the header's real height as --hud-h, so the side menu can lock
   // exactly underneath it on every phone (fonts and widths vary).
@@ -56,6 +56,10 @@ export function StatusBar({ state, onMenu }: { state: GameState; onMenu: () => v
           </div>
         </div>
         <div className="cash-value">${state.money.toLocaleString()}</div>
+        {/* ☰ Menu: back to your lives, achievements, hall of fame, settings. */}
+        <button className="menu-btn" onClick={onOpenMenu} aria-label="Menu" title="Menu">
+          ☰
+        </button>
       </div>
 
       <div className="needs">

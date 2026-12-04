@@ -167,7 +167,7 @@ export function JobGuide({ state }: { state: GameState }) {
   if (state.job || state.leads.length > 0) return null;
   return (
     <div className="job-note">
-      <strong>No job yet.</strong> Check the notice board (free) or a newspaper ($2) below, then apply the same day
+      <strong>No job yet.</strong> Tap Look for jobs below (the notice board is free), then apply the same day
       between 8:00 and 20:00.
     </div>
   );

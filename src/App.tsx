@@ -26,12 +26,12 @@ import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
 import { HowToPlay, WhatsNew, YearWarning } from './ui/HelpSheets';
+import { applyTextSize, GameMenu, YEAR_KEY, type MenuTarget } from './ui/GameMenu';
 import { AchievementsSheet, ChallengeSheet, HallSheet, type NewLifeChoice } from './ui/MetaSheets';
 import { addToHall, loadAchievements, loadHall, saveAchievements } from './metaStore';
 import { newAchievements, type Achievement } from './engine/meta';
 import { dynastyScore, recordLife } from './engine/dynasty';
 
-const YEAR_KEY = 'legacy-year-noask';
 // localStorage can throw (private mode): treat that as "not set".
 const localStorageGet = (k: string) => {
   try {
@@ -69,6 +69,9 @@ export default function App() {
   const [yearAsk, setYearAsk] = useState(false);
   // Start-screen sheets and the achievement toast.
   const [sheet, setSheet] = useState<'challenge' | 'achievements' | 'hall' | 'backups' | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // The "Larger text" setting, applied once on load (GameMenu.tsx).
+  useEffect(() => applyTextSize(), []);
   const [pendingSlot, setPendingSlot] = useState<number | null>(null);
   const [achieved, setAchieved] = useState(() => loadAchievements());
   const [toast, setToast] = useState<Achievement | null>(null);
@@ -204,6 +207,13 @@ export default function App() {
     });
   const startNewLife = () => setState(() => newGame());
   const backToMenu = () => setSlot(null);
+  // ☰ menu choices: leave, or open one of the shared sheets on top of the game.
+  const pickMenu = (target: MenuTarget) => {
+    setMenuOpen(false);
+    if (target === 'lives') backToMenu();
+    else if (target === 'howto' || target === 'news') setHelp(target);
+    else setSheet(target);
+  };
 
   // Playing the years before 18: a screen of its own.
   if (state.childhood) {
@@ -225,7 +235,7 @@ export default function App() {
   // the selected tab's content on the right.
   return (
     <main className="game">
-      <StatusBar state={state} onMenu={backToMenu} />
+      <StatusBar state={state} onMenu={backToMenu} onOpenMenu={() => setMenuOpen(true)} />
 
       <div className="layout">
         <CategoryRail active={shownCategory} onSelect={setCategory} state={state} />
@@ -265,6 +275,12 @@ export default function App() {
         <OffersSheet state={state} source={offersFrom} onApply={handleAction} onClose={() => setOffersFrom(null)} />
       )}
       {helpSheet}
+      {menuOpen && <GameMenu onPick={pickMenu} onClose={() => setMenuOpen(false)} />}
+      {sheet === 'achievements' && <AchievementsSheet got={achieved} onClose={() => setSheet(null)} />}
+      {sheet === 'hall' && <HallSheet hall={loadHall()} onClose={() => setSheet(null)} />}
+      {sheet === 'backups' && (
+        <BackupSheet slots={slots} onImport={(i, s) => setSlots(saveSlot(i, s))} onClose={() => setSheet(null)} />
+      )}
       {yearAsk && <YearWarning onConfirm={confirmYear} onClose={() => setYearAsk(false)} />}
       {toast && (
         <div className="toast" role="status">

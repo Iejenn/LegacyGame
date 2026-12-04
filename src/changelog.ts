@@ -9,6 +9,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.8',
+    title: 'The menu, and tidier tabs',
+    notes: [
+      'New ☰ menu in the top right while you play: back to your lives, How to play, What\'s new, Achievements, Hall of Fame and Backups, without leaving your game.',
+      'Shorter tabs: things that belong together now sit behind one button. Tap it and pick:',
+      '  Work: 🔍 Look for jobs and 📜 Courses & licences. Care: 🍽️ Eat. Study: one card per course, then pay up front or with a loan. Talent: 🎤 Find a gig, per talent. Home: 🛏️ Where to sleep tonight and 🔑 Find a place to live. Shop: Basics, Hobby gear and Luxury.',
+      'Quit your job is always at the bottom of the Work tab.',
+      'Settings: turn the "skip a year" warning on or off, larger text, and show How to play again.',
+    ],
+  },
+  {
     version: '0.12.7',
     title: 'A better night, a better start',
     notes: [

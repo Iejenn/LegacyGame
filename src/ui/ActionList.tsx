@@ -11,6 +11,9 @@ import { neighbourhood } from '../engine/purchases';
 import { MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
+import { useState } from 'react';
+import { groupActions } from './groups';
+import { Sheet } from './HelpSheets';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
@@ -91,11 +94,27 @@ interface PanelProps {
 
 export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onMenu, onHelp, onGo }: PanelProps) {
   const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
+  // The group whose picker is open (Look for jobs, Eat, Courses...: groups.ts).
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   // Applications live in the offers list (with their checklist), not as loose tiles.
   const actions = sortForTab(
     category,
     ACTIONS.filter((a) => a.category === category && !a.hidden?.(state) && !a.id.startsWith('apply_')),
   );
+  const items = groupActions(category, actions);
+  const picker = items.find((i) => i.kind === 'group' && i.id === openGroup);
+  const actionCard = (action: (typeof actions)[number], onPick: () => void) => {
+    const reason = action.unavailableReason(state);
+    return (
+      <button key={action.id} className={`card ${reason ? 'locked' : ''}`} disabled={reason !== null} onClick={onPick}>
+        <span className="card-icon" aria-hidden>
+          {action.icon}
+        </span>
+        <span className="card-label">{action.label}</span>
+        <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="cards">
@@ -161,23 +180,45 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           ))}
         </div>
       )}
-      {actions.map((action) => {
-        const reason = action.unavailableReason(state);
+      {items.map((item) => {
+        if (item.kind === 'card') return actionCard(item.action, () => onAction(item.action.id));
+        const open = item.members.filter((m) => m.unavailableReason(state) === null);
+        // Nothing available? Still openable (to browse prices and requirements).
+        // Show why the first option is locked: usually the cheapest or the main one.
+        const lockedHint = `🔒 ${item.members[0].unavailableReason(state) ?? 'Nothing available right now'}`;
         return (
-          <button
-            key={action.id}
-            className={`card ${reason ? 'locked' : ''}`}
-            disabled={reason !== null}
-            onClick={() => onAction(action.id)}
-          >
+          <button key={item.id} className={`card group-card ${open.length ? '' : 'locked'}`} onClick={() => setOpenGroup(item.id)}>
             <span className="card-icon" aria-hidden>
-              {action.icon}
+              {item.def.icon}
             </span>
-            <span className="card-label">{action.label}</span>
-            <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
+            <span className="card-label">{item.def.label(item.members.map((m) => m.label), item.key)}</span>
+            <span className="card-hint">
+              {open.length ? `${item.def.hint} · ${open.length} of ${item.members.length} available` : lockedHint}
+            </span>
           </button>
         );
       })}
+      {picker?.kind === 'group' && (
+        <Sheet
+          label={picker.def.question}
+          onClose={() => setOpenGroup(null)}
+          footer={
+            <button className="mini-btn sheet-close" onClick={() => setOpenGroup(null)}>
+              Cancel
+            </button>
+          }
+        >
+          <div className="sheet-kicker">{picker.def.question}</div>
+          <div className="cards">
+            {picker.members.map((m) =>
+              actionCard(m, () => {
+                setOpenGroup(null);
+                onAction(m.id);
+              }),
+            )}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }
