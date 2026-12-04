@@ -142,10 +142,17 @@ export function processJobAtMidnight(state: GameState): GameState {
 
   // Missed a workday? (Nobody expects you on the day you were hired.)
   if (isWorkday(yesterday) && s.job.lastShiftDay < yesterday && (s.job.hiredDay ?? -1) !== yesterday && !onLeave(s, yesterday)) {
-    const missed = s.job.missedShifts + 1;
-    s = { ...s, job: { ...s.job, missedShifts: missed, performance: Math.max(0, s.job.performance - 12) } };
-    if (missed >= FIRE_AFTER_MISSED) return fire(s, 'You missed too many shifts.');
-    s = log(s, `You didn't show up for your shift. (${missed}/${FIRE_AFTER_MISSED - 1} warnings)`, 'warning');
+    // Too sick to work (health under 25 blocks a shift)? You call in sick: no pay
+    // and the boss notices, but it isn't a no-show and doesn't count toward firing.
+    if (s.needs.health < 30) {
+      s = { ...s, job: { ...s.job, performance: Math.max(0, s.job.performance - 4) } };
+      s = log(s, '🤒 You called in sick. No pay today, and your boss isn\'t thrilled.', 'event');
+    } else {
+      const missed = s.job.missedShifts + 1;
+      s = { ...s, job: { ...s.job, missedShifts: missed, performance: Math.max(0, s.job.performance - 12) } };
+      if (missed >= FIRE_AFTER_MISSED) return fire(s, 'You missed too many shifts.');
+      s = log(s, `You didn't show up for your shift. (${missed}/${FIRE_AFTER_MISSED - 1} warnings)`, 'warning');
+    }
   }
 
   // Recessions: some Saturdays, people get laid off.
