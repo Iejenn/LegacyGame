@@ -140,7 +140,8 @@ export function HallSheet({ hall, onClose }: { hall: HallEntry[]; onClose: () =>
               <small>{h.title ? `“${h.title}” · ` : ''}{h.job ?? 'no steady job'}</small>
             </span>
             <span>
-              ${h.netWorth.toLocaleString()}
+              {/* Minus before the dollar sign, like on the life card. */}
+              {h.netWorth < 0 ? '−' : ''}${Math.abs(h.netWorth).toLocaleString()}
               <br />
               <small>dynasty {h.dynastyScore.toLocaleString()}</small>
             </span>
