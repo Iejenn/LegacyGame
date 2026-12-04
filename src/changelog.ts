@@ -13,7 +13,7 @@ export const CHANGELOG: Release[] = [
     title: 'Clearer businesses, safer moves',
     notes: [
       'Money tab: each business you own has one button ("Run your cleaning company") with working there, the manager and selling inside. Manager buttons now say which business they\'re for.',
-      'Moving city: once a month at most, you need to have eaten and rested first, and you grab food on the road. Moving back and forth can no longer starve you.',
+      'Moving city is now clearly "Move to the big city" or "Move back to your home town" (the bonus doesn\'t stack). Once a month at most, you need to have eaten and rested first, and you grab food on the road. Moving back and forth can no longer starve you.',
     ],
   },
   {

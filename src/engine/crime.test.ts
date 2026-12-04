@@ -263,6 +263,8 @@ describe('moving city', () => {
     const moved = { ...tick(s, 'move_city'), pendingChoice: null };
     expect(moved.tags).toContain('big_city');
     expect(moved.needs.food).toBeGreaterThan(40);
-    expect(tick({ ...moved, hour: 8, needs: { ...moved.needs, energy: 90, food: 90 } }, 'move_city').tags).toContain('big_city');
+    expect(tick({ ...moved, hour: 8, needs: { ...moved.needs, energy: 90, food: 90 } }, 'move_back').tags).toContain('big_city');
+    // After a month you can go back home.
+    expect(tick({ ...moved, day: moved.day + 31, hour: 8, needs: { ...moved.needs, energy: 90, food: 90 } }, 'move_back').tags).not.toContain('big_city');
   });
 });

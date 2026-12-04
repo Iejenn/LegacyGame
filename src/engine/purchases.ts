@@ -44,9 +44,10 @@ const moveCity: ActionDef = {
   id: 'move_city',
   category: 'home',
   icon: '🌆',
-  label: 'Move to another city',
-  hint: `$${MOVE_COST} to move · big city: pay +30%, costs +$60/week · you start over without a home or job`,
-  hidden: (s) => !s.tags.includes('has_address') && !s.tags.includes('big_city') && s.money < MOVE_COST,
+  // There are two places: your home town and the big city. The bonus doesn't stack.
+  label: 'Move to the big city',
+  hint: `$${MOVE_COST} to move · pay +30%, costs +$60/week · you start over without a home or job`,
+  hidden: (s) => s.tags.includes('big_city') || (!s.tags.includes('has_address') && s.money < MOVE_COST),
   unavailableReason: (s) => {
     if (s.tags.includes('owns_house')) return 'Sell your house first.';
     // One move a month: a move is a 12-hour day, and moving back and forth starved people.
@@ -286,4 +287,14 @@ const sleepCar: ActionDef = {
   }),
 };
 
-export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment(false), rentApartment(true), buyHouse(false), buyHouse(true), sleepCar, buyCar, moveCity];
+/** The way back: same move, the other direction. */
+const moveBack: ActionDef = {
+  ...moveCity,
+  id: 'move_back',
+  icon: '🏡',
+  label: 'Move back to your home town',
+  hint: `$${MOVE_COST} to move · normal pay, lower costs · you start over without a home or job`,
+  hidden: (s) => !s.tags.includes('big_city'),
+};
+
+export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment(false), rentApartment(true), buyHouse(false), buyHouse(true), sleepCar, buyCar, moveCity, moveBack];
