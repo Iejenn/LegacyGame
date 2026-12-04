@@ -307,5 +307,45 @@
       "has_dj_deck"
     ],
     "lifespanYears": 8
+  },
+  {
+    "id": "private_jet",
+    "name": "Private jet",
+    "icon": "🛩️",
+    "price": 8000000,
+    "description": "Your own plane and crew: a holiday every month instead of every three, and you arrive in style.",
+    "grants": [
+      "has_jet"
+    ]
+  },
+  {
+    "id": "superyacht",
+    "name": "Superyacht",
+    "icon": "🛥️",
+    "price": 40000000,
+    "description": "Sixty metres, a helipad and a crew of twenty. Mood up every day.",
+    "grants": [
+      "has_superyacht"
+    ]
+  },
+  {
+    "id": "private_island",
+    "name": "Private island",
+    "icon": "🏝️",
+    "price": 30000000,
+    "description": "White sand, palm trees, nobody else. Mood up every day.",
+    "grants": [
+      "has_island"
+    ]
+  },
+  {
+    "id": "masterpiece",
+    "name": "Old master painting",
+    "icon": "🖼️",
+    "price": 20000000,
+    "description": "Bought at auction in a room full of whispering people. It hangs in your hall.",
+    "grants": [
+      "has_masterpiece"
+    ]
   }
 ]

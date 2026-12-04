@@ -25,7 +25,7 @@ const stripPrice = (label: string) => label.replace(/\s*\(\$[\d,]+\)$/, '');
 const SHOP_BASICS = ['buy_clothes', 'buy_sleeping_bag', 'buy_backpack_lock', 'buy_bike', 'buy_phone', 'buy_laptop', 'buy_notebook'];
 const SHOP_HOBBY = ['buy_drumsticks', 'buy_paints', 'buy_guitar', 'buy_camera', 'buy_drum_kit', 'buy_console', 'buy_chess_set', 'buy_dj_deck'];
 const SHOP_CARS = ['buy_car', 'upgrade_car_new', 'upgrade_car_sports', 'upgrade_car_luxury'];
-const SHOP_LUXURY = ['buy_designer_watch', 'buy_diamond_ring', 'buy_art_painting', 'buy_yacht'];
+const SHOP_LUXURY = ['buy_private_jet', 'buy_superyacht', 'buy_private_island', 'buy_masterpiece', 'buy_designer_watch', 'buy_diamond_ring', 'buy_art_painting', 'buy_yacht'];
 
 export const TAB_GROUPS: Record<string, GroupDef[]> = {
   work: [
@@ -75,6 +75,13 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
     },
   ],
   money: [
+    {
+      key: (id) => (id.startsWith('donate_') ? 'give' : null),
+      icon: '🎗️',
+      label: () => 'Give back',
+      hint: 'A food bank, a hospital wing, a family foundation',
+      question: 'Where does your money do the most good?',
+    },
     {
       key: (id) => (id.startsWith('biz_buy_') ? 'start' : null),
       icon: '🏪',

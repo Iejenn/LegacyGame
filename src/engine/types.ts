@@ -186,6 +186,8 @@ export interface LifeRecord {
   children: string[];
   infamous: boolean;
   respected: boolean;
+  /** Given to charity in this life (wealth.ts): counts double in the dynasty score. */
+  donated?: number;
   /** "Remembered as …" */
   title?: string;
 }

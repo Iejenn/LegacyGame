@@ -273,7 +273,62 @@ export function processSchoolAtMidnight(s: GameState): GameState {
   };
 }
 
+// ---------- 5. The very rich ----------
+
+interface Gift {
+  amount: number;
+  id: string;
+  icon: string;
+  label: string;
+  text: string;
+}
+
+const GIFTS: Gift[] = [
+  { amount: 100_000, id: 'donate_100k', icon: '🥫', label: 'Fund the food bank for a year', text: 'The food bank stays open every day this year. A volunteer hugs you in the car park.' },
+  { amount: 1_000_000, id: 'donate_1m', icon: '🏥', label: 'Pay for a hospital wing', text: 'The new children\'s wing opens with your family name over the door.' },
+  { amount: 10_000_000, id: 'donate_10m', icon: '🏛️', label: 'Start a family foundation', text: 'The foundation will fund scholarships for decades. Your family name means something now.' },
+];
+
+const giftActions: ActionDef[] = GIFTS.map((g) => ({
+  id: g.id,
+  category: 'money',
+  icon: g.icon,
+  label: `${g.label} ($${g.amount.toLocaleString()})`,
+  hint: 'Mood up · your family name is respected (heirs get better chances) · counts double for your dynasty score',
+  unavailableReason: (s) => (s.money < g.amount ? `You need $${g.amount.toLocaleString()}.` : null),
+  resolve: () => ({
+    hours: 3,
+    mode: 'awake',
+    effects: { money: -g.amount, counters: { donated: g.amount }, addTags: g.amount >= 1_000_000 ? ['philanthropist'] : [], needs: { mood: 30 } },
+    text: g.text,
+  }),
+}));
+
+const spaceTrip: ActionDef = {
+  id: 'space_trip',
+  category: 'activities',
+  icon: '🚀',
+  label: 'A trip to space ($500,000)',
+  hint: 'Ten minutes of weightlessness and the whole Earth in the window · once in a lifetime',
+  hidden: (s) => (s.counters.space_trip ?? 0) > 0,
+  unavailableReason: (s) => (s.money < 500_000 ? 'You need $500,000.' : s.needs.health < 60 ? 'The doctors want you healthier first (health 60+).' : null),
+  resolve: () => ({
+    hours: 24,
+    mode: 'awake',
+    effects: { money: -500_000, counters: { space_trip: 1 }, needs: { mood: 60 } },
+    text: 'The engines roar, the sky goes black, and there it is: the whole planet, thin and blue and small. You cry a little. Everyone does.',
+  }),
+};
+
+/** Midnight: living like this does something for your mood. */
+export function processLuxuryAtMidnight(s: GameState): GameState {
+  const bonus = (s.tags.includes('has_island') ? 3 : 0) + (s.tags.includes('has_superyacht') ? 2 : 0) + (s.tags.includes('has_masterpiece') ? 1 : 0);
+  return bonus ? { ...s, needs: { ...s.needs, mood: Math.min(100, s.needs.mood + bonus) } } : s;
+}
+
 export const WEALTH_ACTIONS: ActionDef[] = [
+  ...giftActions,
+  spaceTrip,
   ...STAFF.flatMap(staffActions),
   ...HOME_TIERS.map(upgradeHome),
   ...CAR_TIERS.map(upgradeCar),

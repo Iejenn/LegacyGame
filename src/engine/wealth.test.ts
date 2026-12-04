@@ -167,3 +167,25 @@ describe('new content', () => {
     for (const id of ['apply_kitchen', 'apply_hospital', 'apply_software', 'apply_band', 'biz_buy_coffee_bar', 'biz_buy_construction']) expect(getAction(id), id).toBeDefined();
   });
 });
+
+describe('the very rich', () => {
+  it('giving makes the family respected and lifts the dynasty score', async () => {
+    const { recordLife, dynastyScore } = await import('./dynasty');
+    const s: GameState = { ...rich(), money: 3_000_000 };
+    const before = dynastyScore(s);
+    const gave = { ...tick(s, 'donate_1m'), pendingChoice: null };
+    expect(gave.counters.donated).toBe(1_000_000);
+    expect(recordLife(gave).respected).toBe(true);
+    expect(dynastyScore(gave)).toBeGreaterThan(before);
+  });
+
+  it('an island lifts your mood every night; a jet means a holiday every month', async () => {
+    const { processLuxuryAtMidnight } = await import('./wealth');
+    const { getAction } = await import('./actions');
+    const s: GameState = { ...rich(), money: 50_000_000, needs: { ...rich().needs, mood: 50 } };
+    const island = { ...tick(s, 'buy_private_island'), pendingChoice: null };
+    expect(processLuxuryAtMidnight(island).needs.mood).toBeGreaterThan(island.needs.mood);
+    const jet = { ...tick({ ...island, hour: 10 }, 'buy_private_jet'), pendingChoice: null, counters: { ...island.counters, vacation_day: s.day - 40 } };
+    expect(getAction('trip_beach')!.unavailableReason({ ...jet, money: 10_000 })).toBeNull();
+  });
+});

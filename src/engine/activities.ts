@@ -47,7 +47,9 @@ function trip(id: string, icon: string, label: string, cost: number, mood: numbe
     hint: 'A week away · no missed shifts · cures burnout · one trip every 3 months',
     unavailableReason: (s) => {
       if (s.money < cost) return `You need $${cost.toLocaleString()}.`;
-      if (s.day - (s.counters.vacation_day ?? -999) < 90) return 'You had time off recently. Every 3 months.';
+      // Your own jet: a holiday every month instead of every three.
+      const gap = s.tags.includes('has_jet') ? 30 : 90;
+      if (s.day - (s.counters.vacation_day ?? -999) < gap) return `You had time off recently. Every ${gap === 30 ? 'month (your jet)' : '3 months'}.`;
       return null;
     },
     resolve: () => ({

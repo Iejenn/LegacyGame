@@ -309,6 +309,21 @@
     "workText": "Three sites, two delays and a concrete pour at dawn."
   },
   {
+    "id": "football_club",
+    "name": "Football club",
+    "icon": "⚽",
+    "price": 50000000,
+    "requiresSkills": {
+      "leadership": 6
+    },
+    "requiresText": "Needs leadership 6 (and deep pockets).",
+    "revenue": 900000,
+    "costs": 740000,
+    "managerCost": 54000,
+    "skill": "leadership",
+    "workText": "Board meeting, a transfer deadline and 40,000 fans singing your club's name."
+  },
+  {
     "id": "rental_flat",
     "name": "Buy-to-let flat",
     "icon": "🏠",
