@@ -2,11 +2,12 @@
 // Keeps the tabs short (6 ways to eat, 10 courses, 2 ways to pay for school).
 // A group with only one visible option just shows that option as a normal card.
 
-import { BUSINESSES } from '../engine/content';
+import { BUSINESSES, TALENTS } from '../engine/content';
+import type { GameState } from '../engine/types';
 
 export interface GroupDef {
   /** Which group an action belongs to (null = a normal card). Groups can be split by key. */
-  key: (id: string) => string | null;
+  key: (id: string, state?: GameState) => string | null;
   icon: string;
   /** Card title; gets the visible members so it can name them. */
   label: (memberLabels: string[], key: string) => string;
@@ -29,6 +30,13 @@ const SHOP_LUXURY = ['buy_private_jet', 'buy_superyacht', 'buy_private_island', 
 
 export const TAB_GROUPS: Record<string, GroupDef[]> = {
   work: [
+    {
+      key: (id) => (id.startsWith('branch_') ? 'branch' : null),
+      icon: '🔀',
+      label: () => 'Switch careers',
+      hint: 'Your experience opens doors at other employers',
+      question: 'Where to next?',
+    },
     {
       key: (id) => (id.startsWith('search_') ? 'search' : null),
       icon: '🔍',
@@ -65,6 +73,18 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
     },
   ],
   talent: [
+    {
+      // Hobbies you haven't started yet sit behind one button, so the tab shows yours.
+      key: (id, s) => {
+        if (!id.startsWith('practice_') || !s) return null;
+        const t = TALENTS.find((x) => `practice_${x.id}` === id);
+        return t && (s.skills[t.skill] ?? 0) === 0 ? 'new' : null;
+      },
+      icon: '✨',
+      label: () => 'Try a new hobby',
+      hint: 'Writing, drums, photography, gaming, chess, DJ-ing…',
+      question: 'What do you want to try?',
+    },
     {
       // gig_singing_bar → one "Find a gig" card per talent.
       key: (id) => (id.startsWith('gig_') ? id.split('_')[1] : null),
@@ -116,6 +136,20 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
     },
   ],
   activities: [
+    {
+      key: inList(['see_doctor', 'therapy', 'spa_day', 'cosmetic_surgery'], 'care'),
+      icon: '🩺',
+      label: () => 'Health & self-care',
+      hint: 'A doctor, therapy, a spa day, surgery',
+      question: 'What do you need?',
+    },
+    {
+      key: inList(['concert', 'nightclub'], 'nights'),
+      icon: '🎉',
+      label: () => 'Nights out',
+      hint: 'A concert or a club',
+      question: 'Where to tonight?',
+    },
     {
       key: (id) => (id.startsWith('casino_') || id === 'lottery_ticket' || id === 'horse_races' ? 'casino' : null),
       icon: '🎰',
@@ -173,11 +207,11 @@ export type Grouped<T> = { kind: 'card'; action: T } | { kind: 'group'; id: stri
 
 /** Turn a tab's (sorted) actions into cards and group buttons. A group sits
  *  where its first member would have been. */
-export function groupActions<T extends { id: string }>(tab: string, actions: T[]): Grouped<T>[] {
+export function groupActions<T extends { id: string }>(tab: string, actions: T[], state?: GameState): Grouped<T>[] {
   const defs = TAB_GROUPS[tab] ?? [];
   const groupOf = (id: string) => {
     for (const def of defs) {
-      const key = def.key(id);
+      const key = def.key(id, state);
       if (key) return { def, key, id: `${defs.indexOf(def)}:${key}` };
     }
     return null;

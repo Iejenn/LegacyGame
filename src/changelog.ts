@@ -20,6 +20,7 @@ export const CHANGELOG: Release[] = [
       '🎨 5 new hobbies: cooking, gaming, chess, DJ-ing and dance, each with gigs and gear in the Shop.',
       '💎 For the very rich: give back (a food bank, a hospital wing, a family foundation), a trip to space, a private jet (a holiday every month), a superyacht, a private island and an old master painting. Giving makes your family name respected and counts double in your dynasty score.',
       'Someone with money and no job no longer begs or waits for day labour while skipping.',
+      'Tidier tabs: ✨ Try a new hobby (hobbies you haven\'t started), 🔀 Switch careers, 🩺 Health & self-care, 🎉 Nights out, and 🏪 Start a business are each one button. Retire only shows once it\'s realistic. Achievement pop-ups appear at the bottom instead of over your money. The You tab\'s menu buttons are gone (they\'re in ☰).',
     ],
   },
   {

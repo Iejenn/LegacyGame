@@ -267,8 +267,6 @@ export default function App() {
                   onLifestyle={handleLifestyle}
                   onAlarm={handleAlarm}
                   onMove={handleMove}
-                  onMenu={backToMenu}
-                  onHelp={() => setHelp('howto')}
                   onGo={setCategory}
                 />
               </>

@@ -60,7 +60,8 @@ export const RETIRE_ACTIONS: ActionDef[] = [
     icon: '🌴',
     label: 'Retire',
     hint: 'Stop working: skipping time goes to hobbies, friends and family instead of shifts',
-    hidden: (s) => s.tags.includes('retired'),
+    // Only once it's a realistic option: a business, or real savings.
+    hidden: (s) => s.tags.includes('retired') || (s.businesses.length === 0 && s.money < 100_000),
     unavailableReason: (s) => {
       if (financiallyFree(s) || s.money >= 250_000) return null;
       return 'Not yet: your businesses need to cover your bills, or have $250,000 saved.';
