@@ -116,3 +116,22 @@ describe('a surviving spouse inherits first', () => {
     expect(after.counters.estate_held_by).toBe(0);
   });
 });
+
+describe('living off your businesses', () => {
+  it('a retired life does hobbies, not begging, while skipping', async () => {
+    const { skip } = await import('./autopilot');
+    let s: GameState = { ...rich(), money: 300_000, skills: { ...rich().skills, guitar: 200 }, tags: [...rich().tags, 'has_guitar'] };
+    s = { ...tick(s, 'retire'), pendingChoice: null };
+    expect(s.tags).toContain('retired');
+    s = { ...skip(s, 'week'), pendingChoice: null };
+    const summary = s.log.filter((e) => e.text.startsWith('Your routine')).map((e) => e.text).join(' ');
+    expect(summary).not.toMatch(/begged|day labour/);
+  });
+
+  it('financially free when businesses pay the bills', async () => {
+    const { financiallyFree } = await import('./income');
+    const s: GameState = { ...rich(), businesses: [{ id: 'restaurant', reputation: 90, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 }] };
+    expect(financiallyFree(s)).toBe(true);
+    expect(financiallyFree({ ...s, businesses: [] })).toBe(false);
+  });
+});

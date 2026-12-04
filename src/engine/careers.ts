@@ -473,7 +473,7 @@ function applyActions(): ActionDef[] {
             setJob: job,
             money: (job.advance ?? 0) + (old ? state.job!.unpaidWages : 0),
             addTags: [career.jobTag],
-            removeTags: [...(old ? [old.jobTag] : []), 'has_referral'], // the referral is used up
+            removeTags: [...(old ? [old.jobTag] : []), 'has_referral', 'retired'], // the referral is used up; back to work
             removeLeads: [career.id],
             needs: { mood: 20 },
             // Switching jobs counts as leaving on decent terms: one level lower if you return.

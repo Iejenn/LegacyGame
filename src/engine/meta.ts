@@ -46,6 +46,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'family', icon: '👨‍👩‍👧‍👦', title: 'Full house', how: 'Have three children', test: (s) => hasKids(s, 3) },
   { id: 'dynasty', icon: '🌳', title: 'Dynasty', how: 'Play the third generation of a family', test: (s) => s.generation >= 3 },
   { id: 'scholar', icon: '🎓', title: 'Scholar', how: 'Earn a college degree', test: (s) => s.tags.includes('has_degree') },
+  { id: 'free', icon: '🌴', title: 'Financially free', how: 'Live off your businesses for three months', test: (s) => (s.counters.free_weeks ?? 0) >= 13 },
   { id: 'landlord', icon: '🏘️', title: 'Landlord', how: 'Own a rental property', test: (s) => s.businesses.some((b) => b.id.startsWith('rental')) },
   { id: 'fit', icon: '💪', title: 'In great shape', how: 'Get fit through regular exercise', test: (s) => s.tags.includes('cond_fit') },
   { id: 'city', icon: '🌆', title: 'Big city lights', how: 'Move to the big city', test: (s) => s.tags.includes('big_city') },

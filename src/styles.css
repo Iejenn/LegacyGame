@@ -618,3 +618,7 @@ html[data-text='large'] body { zoom: 1.12; }
 .skill-btn:first-of-type { border-top: 0; }
 .skill-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .skill-btn .bar, .skill-btn .bar-fill, .skill-btn .skill-how { display: block; }
+/* Weekly income overview (MoneyPanel.tsx) */
+.income-rows { display: grid; gap: 2px; margin: 6px 0; font-size: 13px; }
+.income-row { display: flex; justify-content: space-between; color: var(--muted); }
+.income-row .neg, .income-card .neg { color: #e88; }
