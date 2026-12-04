@@ -7,6 +7,7 @@ import { getAction } from './actions';
 import { isJailed } from './crime';
 import { sleepHours } from './housing';
 import { checkMilestones } from './goals';
+import { applyHabits } from './health';
 import { afterBusinessAction } from './business';
 import { addChild, addPerson } from './people';
 import { freshFirstName } from './family';
@@ -242,6 +243,7 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
   let s = addLog(state, outcome.text, 'action');
   if (outcome.before) s = applyEffects(s, outcome.before);
   s = passHours(s, outcome.hours, outcome.mode);
+  s = applyHabits(s, actionId); // smoking, drinking, junk food, exercise, shifts
 
   let actionMoney = 0;
   if (s.alive) {

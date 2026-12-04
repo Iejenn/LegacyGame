@@ -14,6 +14,8 @@
 import { isFriday, isSaturday, isWorkday } from './calendar';
 import { CAREERS, getCareer } from './content';
 import { skillShort } from './skills';
+import { onLeave } from './health';
+import { automation } from './era';
 import { incomeTax, lifestyleOf, lifestyleSpend, payFor, weeklyLivingCosts } from './economy';
 import { dayRoll } from './rng';
 import { worldMod } from './world';
@@ -56,6 +58,12 @@ export const TAG_NAMES: Record<string, string> = {
   has_trade_cert: 'an electrical safety certificate',
   has_truck_license: 'a truck license',
   has_hair_cert: 'a hairdressing certificate',
+  has_bar: 'to pass the bar exam',
+  has_degree_nursing: 'a nursing degree',
+  has_degree_education: 'an education degree',
+  has_degree_business: 'a business degree',
+  has_degree_law: 'a law degree',
+  has_degree_cs: 'a computer science degree',
   has_trainer_cert: 'a personal trainer certificate',
 };
 
@@ -99,7 +107,9 @@ export function promotionChance(state: GameState): number {
   const next = getCareer(job.careerId)!.levels[job.level + 1];
   if (!next) return 0;
   const base = next.openingChance ?? 0;
-  return Math.min(1, base * 3, base + 0.05 * (job.reviewsWaited ?? 0));
+  // A rival at work is after the same spot.
+  const rival = state.people.some((p) => p.role === 'rival') ? 0.7 : 1;
+  return Math.min(1, base * 3, base + 0.05 * (job.reviewsWaited ?? 0)) * rival;
 }
 
 function log(state: GameState, text: string, kind: LogEntry['kind']): GameState {
@@ -130,7 +140,7 @@ export function processJobAtMidnight(state: GameState): GameState {
   const yesterday = s.day - 1;
 
   // Missed a workday? (Nobody expects you on the day you were hired.)
-  if (isWorkday(yesterday) && s.job.lastShiftDay < yesterday && (s.job.hiredDay ?? -1) !== yesterday) {
+  if (isWorkday(yesterday) && s.job.lastShiftDay < yesterday && (s.job.hiredDay ?? -1) !== yesterday && !onLeave(s, yesterday)) {
     const missed = s.job.missedShifts + 1;
     s = { ...s, job: { ...s.job, missedShifts: missed, performance: Math.max(0, s.job.performance - 12) } };
     if (missed >= FIRE_AFTER_MISSED) return fire(s, 'You missed too many shifts.');
@@ -215,6 +225,9 @@ export function interviewChance(state: GameState, careerId?: string): number {
   if (state.day - (state.counters.ref_bad ?? -9999) < 180) chance -= 0.1;
   // A record makes employers hesitate, unless you did the reentry program.
   if (state.tags.includes('has_record') && !state.tags.includes('reentry')) chance -= 0.1;
+  // The family name: respected opens doors, infamous closes them.
+  if (state.tags.includes('family_respected')) chance += 0.05;
+  if (state.tags.includes('family_infamous')) chance -= 0.05;
   if (state.tags.includes('trait_smooth_talker')) chance += 0.2;
   if (state.tags.includes('worn_clothes')) chance -= 0.15;
   chance += worldMod(state, 'hire');
@@ -234,8 +247,12 @@ export function interviewTips(state: GameState): string[] {
 
 /** Picks `count` random employers you don't already work for or have a lead at. */
 function drawLeads(state: GameState, rng: Rng, count: number, source: string): Lead[] {
+  // Automated careers hire less as the decades go by (era.ts).
   const pool = CAREERS.filter(
-    (c) => c.id !== state.job?.careerId && !state.leads.some((l) => l.careerId === c.id),
+    (c) =>
+      c.id !== state.job?.careerId &&
+      !state.leads.some((l) => l.careerId === c.id) &&
+      rng.chance(1 - automation(state, c.id) * 0.8),
   );
   const picked: Lead[] = [];
   // Usually lead with a job you qualify for, so a homeless start isn't a wall of ✗.
@@ -421,6 +438,7 @@ const workShift: ActionDef = {
     if (s.needs.energy < 20) return 'You are too exhausted to work (energy 20+).';
     // An 8-hour shift on an empty stomach with low health can kill you.
     if (s.needs.health < 25) return 'You are too sick to work. Eat, rest and get your health above 25.';
+    if (onLeave(s, s.day)) return s.day - (s.counters.vacation_day ?? -999) < 7 ? "You're on leave this week. Enjoy it." : 'On sick leave while your injury heals.';
     if (s.needs.food < 20 && s.needs.health < 50) return 'You are too weak to work. Eat something first.';
     return null;
   },
@@ -442,6 +460,7 @@ const workShift: ActionDef = {
     if (state.needs.food < 25) delta -= 2;
     if (career.physical && state.tags.includes('trait_strong_back')) delta += 1;
     if (state.tags.includes('trait_hard_worker')) delta += 1;
+    if (state.tags.includes('burnout')) delta -= 2; // going through the motions
     if (state.tags.includes('trait_night_owl')) delta += career.shift.onTimeBy >= 12 ? 1 : career.shift.onTimeBy <= 8 ? -1 : 0;
     if (state.tags.includes('worn_clothes') && !career.physical) delta -= 1;
     // Getting from 50 to 70 is easy; staying at 90 takes near-perfect days.

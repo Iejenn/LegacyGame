@@ -101,5 +101,35 @@
     "managerCost": 2000,
     "skill": "cooking",
     "workText": "Service is packed. You run the pass all night and every plate goes out perfect."
+  },
+  {
+    "id": "rental_flat",
+    "name": "Buy-to-let flat",
+    "icon": "🏠",
+    "price": 45000,
+    "requiresTags": [
+      "has_address"
+    ],
+    "requiresText": "Needs an address of your own (for the paperwork).",
+    "revenue": 280,
+    "costs": 95,
+    "managerCost": 28,
+    "skill": "handiwork",
+    "workText": "You fix a dripping tap, collect the rent and nod through the tenant's complaints."
+  },
+  {
+    "id": "rental_house",
+    "name": "Rental house",
+    "icon": "🏘️",
+    "price": 130000,
+    "requiresTags": [
+      "has_address"
+    ],
+    "requiresText": "Needs an address of your own.",
+    "revenue": 780,
+    "costs": 260,
+    "managerCost": 78,
+    "skill": "handiwork",
+    "workText": "New gutters, a viewing and a long call with the plumber. Being a landlord is a job."
   }
 ]

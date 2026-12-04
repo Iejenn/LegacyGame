@@ -5,6 +5,7 @@
 import { BACKGROUNDS, getItem, TRAITS } from './content';
 import { addNeeds } from './needs';
 import { addStartingFamily, randomFullName } from './family';
+import { applyChallenge } from './meta';
 import { Rng } from './rng';
 import type { GameState, StartEffects, TraitDef } from './types';
 
@@ -45,7 +46,7 @@ export function rollTraits(rng: Rng): TraitDef[] {
   return picked;
 }
 
-export function newGame(seed: number = Date.now()): GameState {
+export function newGame(seed: number = Date.now(), challenge?: string): GameState {
   const rng = new Rng(seed | 0);
   const background = BACKGROUNDS[rng.int(0, BACKGROUNDS.length - 1)];
   const traits = rollTraits(rng);
@@ -100,5 +101,6 @@ export function newGame(seed: number = Date.now()): GameState {
     // Newest line shows first: point new players at the way out.
     'Tip: day labour on the Street pays $70 cash (6:00–9:00). The guide is under You → How to play.',
   ];
-  return { ...state, log: lines.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })) };
+  // Optional challenge rules (meta.ts).
+  return applyChallenge({ ...state, log: lines.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })) }, challenge);
 }

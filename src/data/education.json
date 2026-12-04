@@ -6,8 +6,12 @@
     "school": "Eastside night school",
     "cost": 300,
     "sessions": 40,
-    "grants": ["has_diploma"],
-    "skillsPerSession": { "discipline": 4 },
+    "grants": [
+      "has_diploma"
+    ],
+    "skillsPerSession": {
+      "discipline": 4
+    },
     "description": "Evening classes. Opens college, and some employers care."
   },
   {
@@ -17,9 +21,15 @@
     "school": "CodeForge bootcamp",
     "cost": 4000,
     "sessions": 60,
-    "requiresTags": ["has_laptop"],
-    "grants": ["has_coding_cert"],
-    "skillsPerSession": { "tech": 25 },
+    "requiresTags": [
+      "has_laptop"
+    ],
+    "grants": [
+      "has_coding_cert"
+    ],
+    "skillsPerSession": {
+      "tech": 25
+    },
     "description": "Intense. Bring a laptop. Opens IT jobs."
   },
   {
@@ -29,21 +39,114 @@
     "school": "City culinary institute",
     "cost": 3000,
     "sessions": 80,
-    "requiresTags": ["has_food_handler_cert"],
-    "grants": ["has_culinary_diploma"],
-    "skillsPerSession": { "cooking": 15 },
+    "requiresTags": [
+      "has_food_handler_cert"
+    ],
+    "grants": [
+      "has_culinary_diploma"
+    ],
+    "skillsPerSession": {
+      "cooking": 15
+    },
     "description": "Knife skills, sauces, kitchen management. The way to executive chef."
   },
   {
     "id": "degree",
-    "name": "College degree (business)",
+    "name": "College degree: business",
     "icon": "🎓",
     "school": "Riverside community college",
     "cost": 16000,
     "sessions": 240,
-    "requiresTags": ["has_diploma"],
-    "grants": ["has_degree"],
-    "skillsPerSession": { "leadership": 4, "discipline": 3 },
-    "description": "Years of evenings. Opens the top of every career ladder."
+    "requiresTags": [
+      "has_diploma"
+    ],
+    "grants": [
+      "has_degree",
+      "has_degree_business"
+    ],
+    "skillsPerSession": {
+      "leadership": 4,
+      "discipline": 3
+    },
+    "description": "Years of evenings. Business, money and management: the bank, offices and the top of most ladders."
+  },
+  {
+    "id": "degree_nursing",
+    "name": "College degree: nursing",
+    "icon": "🎓",
+    "school": "Riverside college",
+    "cost": 16000,
+    "sessions": 240,
+    "requiresTags": [
+      "has_diploma"
+    ],
+    "grants": [
+      "has_degree",
+      "has_degree_nursing"
+    ],
+    "skillsPerSession": {
+      "care": 5,
+      "discipline": 2
+    },
+    "description": "Anatomy, night shifts on placement. Becomes registered nurse and beyond."
+  },
+  {
+    "id": "degree_education",
+    "name": "College degree: education",
+    "icon": "🎓",
+    "school": "Riverside college",
+    "cost": 16000,
+    "sessions": 240,
+    "requiresTags": [
+      "has_diploma"
+    ],
+    "grants": [
+      "has_degree",
+      "has_degree_education"
+    ],
+    "skillsPerSession": {
+      "teaching": 5,
+      "people": 2
+    },
+    "description": "Child development and a lot of lesson plans. The way to become a real teacher."
+  },
+  {
+    "id": "degree_law",
+    "name": "College degree: law",
+    "icon": "🎓",
+    "school": "Riverside college",
+    "cost": 16000,
+    "sessions": 240,
+    "requiresTags": [
+      "has_diploma"
+    ],
+    "grants": [
+      "has_degree",
+      "has_degree_law"
+    ],
+    "skillsPerSession": {
+      "writing": 4,
+      "admin": 3
+    },
+    "description": "Contracts, cases and endless reading. The road to lawyer (with the bar exam)."
+  },
+  {
+    "id": "degree_cs",
+    "name": "College degree: computer science",
+    "icon": "🎓",
+    "school": "Riverside college",
+    "cost": 16000,
+    "sessions": 240,
+    "requiresTags": [
+      "has_diploma"
+    ],
+    "grants": [
+      "has_degree",
+      "has_degree_cs"
+    ],
+    "skillsPerSession": {
+      "tech": 6
+    },
+    "description": "Algorithms and all-nighters. The top of the IT ladder."
   }
 ]

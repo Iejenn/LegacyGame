@@ -14,6 +14,7 @@ import { freshFirstName, isFamily, rollOccupation } from './family';
 import { getCareer } from './content';
 import { Rng } from './rng';
 import type { ActionDef } from './actions';
+import type { Personality } from './types';
 import type { Bill, Effects, GameState, LogEntry, Person, PersonRole } from './types';
 
 
@@ -21,6 +22,37 @@ const log = (s: GameState, text: string, kind: LogEntry['kind'] = 'event'): Game
   ...s,
   log: [...s.log, { day: s.day, hour: s.hour, text, kind }],
 });
+
+/** One evening of quality time with a child, of a certain kind. */
+function parenting(
+  kind: InteractionKind,
+  label: string,
+  key: 'reading' | 'sport' | 'music',
+  ages: [number, number],
+  cost: number,
+  hours: number,
+  text: (name: string) => string,
+): Interaction {
+  return {
+    kind,
+    label: () => (cost ? `${label} ($${cost})` : label),
+    applies: (s, p) => p.role === 'child' && personAge(s, p) >= ages[0] && personAge(s, p) <= ages[1],
+    blocker: (s, p) => {
+      if (p.lastSeenDay === s.day) return 'You already spent time together today.';
+      if (s.money < cost) return `You need $${cost}.`;
+      return null;
+    },
+    run: (s, p) => {
+      const u = { ...(p.upbringing ?? {}) };
+      u[key] = (u[key] ?? 0) + 1;
+      const st = update(s, p.id, { upbringing: u, closeness: closer(p, 3), lastSeenDay: s.day });
+      return {
+        s: passHours({ ...st, money: st.money - cost, needs: addNeeds(st.needs, { mood: 5 }) }, hours, 'awake'),
+        text: text(p.name),
+      };
+    },
+  };
+}
 
 const LOAN_AMOUNT = 300;
 const ADOPTION_FEE = 2500;
@@ -32,6 +64,21 @@ const isRomantic = (p: Person) => p.role === 'dating' || p.role === 'partner' ||
 export const partnerOf = (s: GameState) => s.people.find((p) => p.role === 'partner' || p.role === 'spouse');
 
 /** Adds a person. Used by Effects.addPerson and by meeting actions. */
+export const PERSONALITIES: Record<Personality, { name: string; what: string }> = {
+  loyal: { name: 'Loyal', what: 'stays close even when you\'re busy' },
+  generous: { name: 'Generous', what: 'more likely to help, and gives more' },
+  jealous: { name: 'Jealous', what: 'hates it when you go out without them' },
+  unreliable: { name: 'Unreliable', what: 'cancels plans, forgets favours' },
+  ambitious: { name: 'Ambitious', what: 'well connected: job tips come sooner' },
+  funny: { name: 'Funny', what: 'time together lifts your mood more' },
+};
+
+/** Everyone gets a character, spread evenly and the same on replay. */
+export function rollPersonality(seed: number): Personality {
+  const all = Object.keys(PERSONALITIES) as Personality[];
+  return all[Math.abs(Math.imul(seed, 2654435761) >>> 0) % all.length];
+}
+
 export function addPerson(s: GameState, spec: NonNullable<Effects['addPerson']>): GameState {
   if (s.people.some((p) => p.name === spec.name && p.role !== 'child')) return s; // already know them
   const id = (s.counters.next_person ?? 0) + 1;
@@ -51,6 +98,7 @@ export function addPerson(s: GameState, spec: NonNullable<Effects['addPerson']>)
     metAt: spec.metAt,
     // What they do: friends with a job can tip you off about openings there.
     occupation: spec.role === 'child' ? undefined : rollOccupation(new Rng(id * 2654435761 + s.day), age),
+    personality: rollPersonality(id + s.day),
   };
   return { ...s, people: [...s.people, person], counters: { ...s.counters, next_person: id } };
 }
@@ -212,7 +260,11 @@ export type InteractionKind =
   | 'stay_over'
   | 'job_tip'
   | 'ask_loan'
-  | 'ask_leave';
+  | 'ask_leave'
+  // Parenting: quality time shapes who your heir becomes.
+  | 'read_together'
+  | 'play_sport'
+  | 'music_lessons';
 
 interface Interaction {
   kind: InteractionKind;
@@ -242,12 +294,18 @@ export const INTERACTIONS: Interaction[] = [
       if (p.role !== 'child' && s.money < 10) return 'You need $10.';
       return null;
     },
-    run: (s, p) => {
+    run: (s, p, rng) => {
       // Diminishing: the closer you are, the slower it grows.
       const gain = Math.max(2, Math.round(10 * (1 - p.closeness / 130)));
-      let st = update(s, p.id, { closeness: closer(p, gain), lastSeenDay: s.day });
+      // Unreliable people bail sometimes; you still pay for your coffee.
+      if (p.personality === 'unreliable' && rng.chance(0.3)) {
+        return { s: { ...update(s, p.id, { lastSeenDay: s.day }), money: s.money - 10 }, text: `${p.name} cancels twenty minutes after you were supposed to meet. Again.` };
+      }
+      // Time with a child counts as warmth in their upbringing.
+      const upbringing = p.role === 'child' ? { ...(p.upbringing ?? {}), warmth: (p.upbringing?.warmth ?? 0) + 1 } : p.upbringing;
+      let st = update(s, p.id, { closeness: closer(p, gain), lastSeenDay: s.day, upbringing });
       const food = p.role === 'grandparent' ? 30 : 0; // nobody leaves grandma's hungry
-      st = { ...st, money: st.money - (p.role === 'child' ? 0 : 10), needs: addNeeds(st.needs, { mood: 8, food }) };
+      st = { ...st, money: st.money - (p.role === 'child' ? 0 : 10), needs: addNeeds(st.needs, { mood: p.personality === 'funny' ? 14 : 8, food }) };
       const lines: Record<PersonRole, string> = {
         friend: `You and ${p.name} grab food and talk for hours.`,
         dating: `A long evening with ${p.name}. You forget to check the time.`,
@@ -259,6 +317,7 @@ export const INTERACTIONS: Interaction[] = [
         sibling: `You and ${p.name} end up laughing about things only the two of you remember.`,
         grandparent: `${p.name} makes far too much food and sends you home with leftovers.`,
         roommate: `You and ${p.name} order pizza and watch something terrible.`,
+        rival: `You and ${p.name} have a stiff coffee. Neither of you mentions the promotion.`,
       };
       return { s: passHours(st, 2, 'awake'), text: lines[p.role] };
     },
@@ -408,10 +467,11 @@ export const INTERACTIONS: Interaction[] = [
     blocker: (s, p) => favorBlocker(s, p, 50, 60),
     run: (s, p, rng) => {
       // Closer means more likely and more generous. Asking always costs a little.
-      if (!rng.chance(0.35 + p.closeness / 150)) {
+      const generous = p.personality === 'generous';
+      if (!rng.chance(0.35 + p.closeness / 150 + (generous ? 0.2 : 0))) {
         return { s: update(s, p.id, { closeness: closer(p, -6), lastFavorDay: s.day }), text: `${p.name} sighs. "We're stretched thin too." No money, and an awkward silence.` };
       }
-      const amount = Math.round((50 + p.closeness * 3) / 10) * 10;
+      const amount = Math.round(((50 + p.closeness * 3) * (generous ? 1.5 : 1)) / 10) * 10;
       return {
         s: { ...update(s, p.id, { closeness: closer(p, -3), lastFavorDay: s.day }), money: s.money + amount },
         text: `${p.name} sends you $${amount}. "Don't tell the others."`,
@@ -436,7 +496,7 @@ export const INTERACTIONS: Interaction[] = [
     applies: (_s, p) => !!getCareer(p.occupation ?? '') && p.role !== 'child' && p.role !== 'ex',
     blocker: (s, p) => {
       if (s.job?.careerId === p.occupation) return 'You already work there.';
-      return favorBlocker(s, p, 45, 30);
+      return favorBlocker(s, p, p.personality === 'ambitious' ? 30 : 45, 30);
     },
     run: (s, p) => {
       const career = getCareer(p.occupation!)!;
@@ -456,7 +516,7 @@ export const INTERACTIONS: Interaction[] = [
     applies: (_s, p) => p.role === 'friend' || p.role === 'sibling',
     blocker: (s, p) => favorBlocker(s, p, 60, 180),
     run: (s, p, rng) => {
-      if (!rng.chance(0.3 + p.closeness / 140)) {
+      if (!rng.chance(0.3 + p.closeness / 140 + (p.personality === 'generous' ? 0.2 : 0) - (p.personality === 'unreliable' ? 0.2 : 0))) {
         return { s: update(s, p.id, { closeness: closer(p, -5), lastFavorDay: s.day }), text: `${p.name} winces. "I can't right now, sorry."` };
       }
       // Paid back weekly. Missing payments costs you the friendship, not a fee.
@@ -489,6 +549,9 @@ export const INTERACTIONS: Interaction[] = [
       text: `${p.name} packs up by the weekend. The apartment is quiet, and the rent is all yours again.`,
     }),
   },
+  parenting('read_together', 'Read together', 'reading', [1, 12], 0, 1, (n) => `You read to ${n} until they fall asleep halfway through a sentence.`),
+  parenting('play_sport', 'Play sports', 'sport', [5, 17], 5, 2, (n) => `You kick a ball around with ${n} until the streetlights come on.`),
+  parenting('music_lessons', 'Music lessons', 'music', [6, 17], 35, 1, (n) => `${n} has a music lesson. The practice at home is... a work in progress.`),
 ];
 
 
@@ -627,9 +690,15 @@ export function processPeopleAtMidnight(state: GameState): GameState {
         s = log(s, `${p.name} moves out without much warning. The rent is all yours again.`, 'warning');
         continue;
       }
+      // A rival only exists while you share a workplace.
+      if (p.role === 'rival') {
+        if (s.job?.careerId === p.occupation) kept.push(p);
+        continue;
+      }
       const neglected = s.day - p.lastSeenDay > 7 && !p.livesWithYou;
       const together = p.livesWithYou ? -1 : 0; // even living together needs attention
-      const closeness = Math.max(0, p.closeness + (neglected ? -4 : together));
+      const loss = p.personality === 'loyal' ? 2 : 4; // loyal people wait for you
+      const closeness = Math.max(0, p.closeness + (neglected ? -loss : together));
       if (p.role === 'friend' && closeness <= 0) {
         s = log(s, `You and ${p.name} have drifted apart.`, 'action');
         continue;

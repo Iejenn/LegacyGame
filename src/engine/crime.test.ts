@@ -39,7 +39,8 @@ describe('crime', () => {
   it('getting caught enough eventually lands you in jail with a record', () => {
     let s = base({ hour: 12, money: 0 });
     for (let i = 0; i < 400 && !(s.counters.jail_until > s.day); i++) {
-      s = tick({ ...s, hour: 12, needs: { ...s.needs, energy: 90, food: 90, health: 90 } }, 'crime_pickpocket');
+      // Random events may ask a question; this test only cares about the crime.
+      s = tick({ ...s, hour: 12, pendingChoice: null, needs: { ...s.needs, energy: 90, food: 90, health: 90 } }, 'crime_pickpocket');
     }
     expect(s.counters.jail_until).toBeGreaterThan(s.day);
     expect(s.tags).toContain('has_record');

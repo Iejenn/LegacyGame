@@ -8,6 +8,7 @@
 
 import { CAREERS } from './content';
 import { Rng } from './rng';
+import { weekday } from './calendar';
 import type { GameState, LogEntry, Person, PersonRole } from './types';
 
 export const FIRST_NAMES = [
@@ -140,6 +141,18 @@ function deathOddsPerDay(age: number): number {
  *  you something; it's never a sure thing. */
 export function processFamilyAtMidnight(state: GameState): GameState {
   let s = state;
+  // Good schools: in Parkside (or your own house) kids learn a bit every week.
+  if (weekday(s.day) === 0 && (s.tags.includes('hood_nice') || s.tags.includes('owns_house'))) {
+    s = {
+      ...s,
+      people: s.people.map((p) => {
+        const age = Math.floor((s.day - p.bornDay) / 365);
+        return p.role === 'child' && age >= 5 && age <= 17
+          ? { ...p, upbringing: { ...(p.upbringing ?? {}), reading: (p.upbringing?.reading ?? 0) + 1 } }
+          : p;
+      }),
+    };
+  }
   for (const p of s.people.filter((x) => x.role === 'parent' || x.role === 'grandparent')) {
     const age = Math.floor((s.day - p.bornDay) / 365);
     const rng = new Rng((s.day * 7919) ^ (p.id * 104729));

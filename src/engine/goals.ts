@@ -158,6 +158,12 @@ export function reachedMilestones(s: GameState): { milestone: Milestone; day: nu
 /** Records new milestones and logs them. Cheap: runs after every action. */
 export function checkMilestones(s: GameState): GameState {
   let out = s;
+  // Remember the job title, so the family tree can name it after you quit.
+  if (s.job) {
+    const career = getCareer(s.job.careerId);
+    const title = career ? `${career.levels[s.job.level].title} at ${career.employer}` : undefined;
+    if (title && title !== s.careerHigh) out = { ...out, careerHigh: title };
+  }
   for (const m of MILESTONES) {
     if (out.counters[key(m.id)] !== undefined || !m.reached(out)) continue;
     const entry: LogEntry = { day: out.day, hour: out.hour, text: `🏆 Milestone: ${m.title}.`, kind: 'event' };

@@ -18,6 +18,8 @@ interface Props {
   onDelete: (slot: number) => void;
   onHelp: () => void;
   onNews: () => void;
+  onAchievements: () => void;
+  onHall: () => void;
 }
 
 function homeLabel(s: GameState): string {
@@ -98,7 +100,7 @@ function LifeCard({ s, onContinue, onDelete }: { s: GameState; onContinue: () =>
   );
 }
 
-export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews }: Props) {
+export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews, onAchievements, onHall }: Props) {
   const lives = slots.filter(Boolean).length;
   // Only the first empty slot gets the big invitation; the rest stay quiet.
   const firstEmpty = slots.findIndex((s) => s === null);
@@ -143,6 +145,12 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
       <div className="start-links">
         <button className="mini-btn" onClick={onHelp}>
           How to play
+        </button>
+        <button className="mini-btn" onClick={onAchievements}>
+          🏅 Achievements
+        </button>
+        <button className="mini-btn" onClick={onHall}>
+          🏛️ Hall of Fame
         </button>
         <button className="mini-btn" onClick={onNews}>
           v{VERSION} · What's new

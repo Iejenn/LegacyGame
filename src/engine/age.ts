@@ -1,3 +1,4 @@
+import { maxHealthFor } from './health';
 // Age and birthdays. You start between 18 and 26 with a random birthday;
 // every birthday is a small moment in the log. Later, age will matter
 // (health in old age, and death — the game's one certainty).
@@ -61,7 +62,8 @@ export function yearlyDeathChance(age: number): number {
 /** Midnight: the body ages; one night it doesn't wake up. */
 export function processAgingAtMidnight(s: GameState): GameState {
   const age = ageOn(s, s.day);
-  const cap = maxHealth(age);
+  // Habits and conditions move the cap too (health.ts).
+  const cap = maxHealthFor(s);
   let state = s.needs.health > cap ? { ...s, needs: { ...s.needs, health: cap } } : s;
 
   const daily = yearlyDeathChance(age) / 365;

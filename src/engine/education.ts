@@ -17,6 +17,12 @@ const progressKey = (c: CourseDef) => `edu_${c.id}`;
 const isEnrolled = (s: GameState, c: CourseDef) => s.tags.includes(enrolledTag(c));
 const graduated = (s: GameState, c: CourseDef) => c.grants.every((t) => s.tags.includes(t));
 
+/** Scholarship: disciplined students (Discipline 4+) pay half for college. */
+export function feeFor(s: GameState, c: CourseDef): number {
+  const scholarship = c.cost >= 10000 && (s.skills.discipline ?? 0) >= 800;
+  return scholarship ? Math.round(c.cost / 2) : c.cost;
+}
+
 /** Weekly payment for a student loan: 20% interest, at least $25/week. */
 export function loanPayment(c: CourseDef): { amount: number; payments: number } {
   const amount = Math.max(25, Math.round(c.cost / 100));
@@ -48,12 +54,12 @@ function courseActions(c: CourseDef): ActionDef[] {
       label: `${c.name} ($${c.cost.toLocaleString()})`,
       hint: `${c.sessions} evening classes · ${c.description}`,
       hidden: (s) => isEnrolled(s, c) || graduated(s, c),
-      unavailableReason: (s) => enrolBlocker(s, c) ?? (s.money < c.cost ? `You need $${c.cost.toLocaleString()}, or take the loan.` : null),
-      resolve: () => ({
+      unavailableReason: (s) => enrolBlocker(s, c) ?? (s.money < feeFor(s, c) ? `You need $${feeFor(s, c).toLocaleString()}, or take the loan.` : null),
+      resolve: (s) => ({
         hours: 1,
         mode: 'awake',
-        effects: { money: -c.cost, addTags: [enrolledTag(c)], needs: { mood: 10 } },
-        text: `You enrol at ${c.school} and pay in full. Classes are weekday evenings, 18:00.`,
+        effects: { money: -feeFor(s, c), addTags: [enrolledTag(c)], needs: { mood: 10 } },
+        text: `You enrol at ${c.school} and pay ${feeFor(s, c) < c.cost ? `$${feeFor(s, c).toLocaleString()} (half: a scholarship for your discipline!)` : 'in full'}. Classes are weekday evenings, 18:00.`,
       }),
     },
     {
@@ -62,7 +68,7 @@ function courseActions(c: CourseDef): ActionDef[] {
       icon: '🏦',
       label: `${c.name} with a student loan`,
       hint: `$${loan.amount}/week for ${loan.payments} weeks · needs an address and decent credit`,
-      hidden: (s) => isEnrolled(s, c) || graduated(s, c) || s.money >= c.cost,
+      hidden: (s) => isEnrolled(s, c) || graduated(s, c) || s.money >= feeFor(s, c),
       unavailableReason: (s) => {
         const blocker = enrolBlocker(s, c);
         if (blocker) return blocker;

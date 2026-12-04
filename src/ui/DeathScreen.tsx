@@ -2,6 +2,8 @@
 
 import { ageOn } from '../engine/age';
 import { heirs, inheritanceSummary } from '../engine/legacy';
+import { dynastyScore, refusesToInherit } from '../engine/dynasty';
+import { LifeChart } from './LifePanels';
 import { reachedMilestones } from '../engine/goals';
 import { personAge } from '../engine/people';
 import type { GameState } from '../engine/types';
@@ -15,6 +17,8 @@ interface Props {
 
 export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
   const children = heirs(state);
+  // Children who barely knew you refuse to carry on (dynasty.ts).
+  const estranged = state.people.filter((p) => p.role === 'child' && refusesToInherit(p));
   const inherit = inheritanceSummary(state);
 
   return (
@@ -30,13 +34,26 @@ export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
       </p>
       {/* A life in milestones: the summary of what this life added up to. */}
       {reachedMilestones(state).length > 0 && (
-        <div className="owned death-milestones">
-          {reachedMilestones(state).map(({ milestone, day }) => (
-            <span key={milestone.id} className="chip">
-              {milestone.icon} {milestone.title} · day {day - state.startDay + 1}
-            </span>
-          ))}
-        </div>
+        <ol className="lineage death-timeline">
+          {reachedMilestones(state)
+            .sort((a, b) => a.day - b.day)
+            .map(({ milestone, day }) => (
+              <li key={milestone.id}>
+                <strong>Age {ageOn(state, day)}</strong> · {milestone.icon} {milestone.title}
+              </li>
+            ))}
+        </ol>
+      )}
+      <LifeChart state={state} title="This life" />
+      <p className="death-stats">
+        Dynasty score {dynastyScore(state).toLocaleString()}
+        {state.generation > 1 ? ` over ${state.generation} generations` : ''}
+      </p>
+      {estranged.length > 0 && (
+        <p className="death-legacy">
+          {estranged.map((c) => c.name).join(' and ')} {estranged.length > 1 ? "don't" : "doesn't"} come to the
+          funeral. You were never really there for them, and they won't carry on your name.
+        </p>
       )}
 
       {children.length > 0 ? (

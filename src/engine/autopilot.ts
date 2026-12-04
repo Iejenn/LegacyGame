@@ -113,6 +113,8 @@ export function routineAction(s: GameState): string {
   // About to have a shift? Wait for it instead of wandering off.
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
   if (!s.job && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
+  // A healthy routine: a run on free afternoons keeps you fit (health.ts).
+  if (s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
   return 'wait';
 }
 

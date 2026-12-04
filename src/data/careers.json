@@ -672,7 +672,7 @@
           "care": 6
         },
         "requiresTags": [
-          "has_degree"
+          "has_degree_nursing"
         ],
         "openingChance": 0.1
       },
@@ -990,7 +990,7 @@
           "teaching": 4
         },
         "requiresTags": [
-          "has_degree"
+          "has_degree_education"
         ],
         "openingChance": 0.2
       },
@@ -1381,7 +1381,7 @@
           "admin": 5
         },
         "requiresTags": [
-          "has_degree"
+          "has_degree_business"
         ],
         "openingChance": 0.1
       },
@@ -1704,6 +1704,89 @@
           "leadership": 8
         },
         "openingChance": 0.015
+      }
+    ]
+  },
+  {
+    "id": "law",
+    "employer": "Morgan & Haddad LLP",
+    "icon": "⚖️",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma"
+      ],
+      "minHygiene": 70,
+      "forbidTags": [
+        "has_record"
+      ]
+    },
+    "shift": {
+      "earliestStart": 8,
+      "onTimeBy": 9,
+      "latestStart": 9,
+      "hours": 9
+    },
+    "skillsPerShift": {
+      "writing": 5,
+      "admin": 5
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 4
+      }
+    },
+    "jobTag": "job_law",
+    "levels": [
+      {
+        "title": "Legal assistant",
+        "payPerShift": 85
+      },
+      {
+        "title": "Paralegal",
+        "payPerShift": 115,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 66,
+        "requiresSkills": {
+          "admin": 3
+        },
+        "openingChance": 0.25
+      },
+      {
+        "title": "Lawyer",
+        "payPerShift": 260,
+        "minDaysAtPrevious": 1500,
+        "minPerformance": 75,
+        "requiresSkills": {
+          "writing": 5
+        },
+        "requiresTags": [
+          "has_degree_law",
+          "has_bar"
+        ],
+        "openingChance": 0.15
+      },
+      {
+        "title": "Senior associate",
+        "payPerShift": 380,
+        "minDaysAtPrevious": 2200,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "writing": 7,
+          "admin": 6
+        },
+        "openingChance": 0.06
+      },
+      {
+        "title": "Partner",
+        "payPerShift": 600,
+        "minDaysAtPrevious": 4100,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "leadership": 7
+        },
+        "openingChance": 0.02
       }
     ]
   }

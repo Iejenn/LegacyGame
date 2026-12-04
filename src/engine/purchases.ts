@@ -28,11 +28,12 @@ function endLeases(s: GameState): { removeBills: string[]; refund: number; remov
     removeBills.push('rent');
     refund += 150;
   }
-  if (s.bills.some((b) => b.id === 'rent_apartment')) {
+  const apt = s.bills.find((b) => b.id === 'rent_apartment');
+  if (apt) {
     removeBills.push('rent_apartment');
-    refund += APT_RENT;
+    refund += apt.amount; // the deposit was one month's rent
   }
-  return { removeBills, refund, removeTags: ['has_apartment'] };
+  return { removeBills, refund, removeTags: ['has_apartment', 'hood_nice'] };
 }
 
 const MOVE_COST = 1500;
@@ -77,33 +78,49 @@ const moveCity: ActionDef = {
 
 const viewingHours = (s: GameState) => (s.hour < 9 || s.hour >= 19 ? 'Viewings are 9:00–19:00.' : null);
 
-const rentApartment: ActionDef = {
-  id: 'rent_apartment',
+/** Neighbourhoods: where you live shapes what happens around you.
+ *  Room → Eastside (rough), apartment → Midtown, Parkside / a house → nice. */
+export const NICE_RENT = 1700;
+export function neighbourhood(s: GameState): { id: 'rough' | 'normal' | 'nice'; name: string } {
+  if (s.tags.includes('owns_house') || s.tags.includes('hood_nice')) return { id: 'nice', name: 'Parkside' };
+  if (s.tags.includes('has_apartment')) return { id: 'normal', name: 'Midtown' };
+  return { id: 'rough', name: 'Eastside' };
+}
+
+const rentApartment = (nice: boolean): ActionDef => {
+  const rent = nice ? NICE_RENT : APT_RENT;
+  return {
+  id: nice ? 'rent_apartment_nice' : 'rent_apartment',
   category: 'home',
-  icon: '🏢',
-  label: `Rent an apartment ($${APT_RENT.toLocaleString()}/month)`,
-  hint: `+ $${APT_RENT.toLocaleString()} deposit · needs a job · room for a partner and kids`,
+  icon: nice ? '🌳' : '🏢',
+  label: nice ? `Apartment in Parkside ($${rent.toLocaleString()}/month)` : `Apartment in Midtown ($${rent.toLocaleString()}/month)`,
+  hint: nice
+    ? `+ $${rent.toLocaleString()} deposit · quiet, safe streets · good schools (kids learn more) · nicer neighbours`
+    : `+ $${rent.toLocaleString()} deposit · needs a job · room for a partner and kids`,
   // A later step: only shown once you have a room or a job (landlords want income).
-  hidden: (s) => (!s.tags.includes('has_address') && !s.job) || s.tags.includes('has_apartment') || s.tags.includes('owns_house'),
+  hidden: (s) =>
+    (!s.tags.includes('has_address') && !s.job) ||
+    s.tags.includes('owns_house') ||
+    (nice ? s.tags.includes('hood_nice') : s.tags.includes('has_apartment')),
   unavailableReason: (s) => {
     const v = viewingHours(s);
     if (v) return v;
     if (!s.job) return 'Landlords want proof of income: get a job first.';
     if (s.tags.includes('bad_credit')) return 'Your credit check fails.';
-    if (s.money < APT_RENT * 2) return `You need $${(APT_RENT * 2).toLocaleString()} (first month + deposit).`;
+    if (s.money < rent * 2) return `You need $${(rent * 2).toLocaleString()} (first month + deposit).`;
     return null;
   },
   resolve: (s) => {
     const lease = endLeases(s);
     const bill: Bill = {
       id: 'rent_apartment',
-      label: 'Apartment rent',
-      amount: APT_RENT,
+      label: nice ? 'Parkside rent' : 'Apartment rent',
+      amount: rent,
       everyDays: 30,
       nextDueDay: s.day + 30,
       missed: 0,
       graceDays: 5,
-      onDefaultRemoveTags: APT_TAGS,
+      onDefaultRemoveTags: [...APT_TAGS, 'hood_nice'],
       onDefaultText: 'Eviction notice. Two weeks later a sheriff stands by while you carry your things to the curb.',
       annualIncrease: 0.03,
       nextIncreaseDay: s.day + 365,
@@ -112,15 +129,20 @@ const rentApartment: ActionDef = {
       hours: 3,
       mode: 'awake',
       effects: {
-        money: -APT_RENT * 2 + lease.refund,
+        money: -rent * 2 + lease.refund,
         removeBills: lease.removeBills,
+        // Moving down from Parkside to Midtown loses the nice-area tag.
+        removeTags: nice ? [] : ['hood_nice'],
         addBills: [bill],
-        addTags: APT_TAGS,
-        needs: { mood: 25 },
+        addTags: nice ? [...APT_TAGS, 'hood_nice'] : APT_TAGS,
+        needs: { mood: nice ? 35 : 25 },
       },
-      text: `You sign for a one-bedroom apartment with a real kitchen and a window that gets sun.${lease.refund ? ` Your old deposit comes back: $${lease.refund}.` : ''}`,
+      text: nice
+        ? `You sign for a bright apartment in Parkside: trees on the street, a bakery on the corner, nobody shouting at night.${lease.refund ? ` Your old deposit comes back: $${lease.refund}.` : ''}`
+        : `You sign for a one-bedroom apartment in Midtown with a real kitchen and a window that gets sun.${lease.refund ? ` Your old deposit comes back: $${lease.refund}.` : ''}`,
     };
   },
+  };
 };
 
 function buyHouse(withMortgage: boolean): ActionDef {
@@ -257,4 +279,4 @@ const sleepCar: ActionDef = {
   }),
 };
 
-export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment, buyHouse(false), buyHouse(true), sleepCar, buyCar, moveCity];
+export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment(false), rentApartment(true), buyHouse(false), buyHouse(true), sleepCar, buyCar, moveCity];

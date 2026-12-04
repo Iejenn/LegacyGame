@@ -23,6 +23,10 @@ import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
 import { HowToPlay, WhatsNew, YearWarning } from './ui/HelpSheets';
+import { AchievementsSheet, ChallengeSheet, HallSheet } from './ui/MetaSheets';
+import { addToHall, loadAchievements, loadHall, saveAchievements } from './metaStore';
+import { newAchievements, type Achievement } from './engine/meta';
+import { dynastyScore, recordLife } from './engine/dynasty';
 
 const YEAR_KEY = 'legacy-year-noask';
 // localStorage can throw (private mode): treat that as "not set".
@@ -60,6 +64,11 @@ export default function App() {
   const [offersFrom, setOffersFrom] = useState<string | null>(null);
   const [help, setHelp] = useState<'howto' | 'news' | null>(null);
   const [yearAsk, setYearAsk] = useState(false);
+  // Start-screen sheets and the achievement toast.
+  const [sheet, setSheet] = useState<'challenge' | 'achievements' | 'hall' | null>(null);
+  const [pendingSlot, setPendingSlot] = useState<number | null>(null);
+  const [achieved, setAchieved] = useState(() => loadAchievements());
+  const [toast, setToast] = useState<Achievement | null>(null);
   const closeHelp = () => {
     if (help === 'howto') {
       try {
@@ -88,12 +97,42 @@ export default function App() {
     if (slot !== null && state) saveSlot(slot, state);
   }, [slot, state]);
 
+  // Achievements unlock across all lives; show a toast for each new one.
+  useEffect(() => {
+    if (!state) return;
+    const fresh = newAchievements(state, achieved);
+    if (fresh.length === 0) return;
+    const next = new Set([...achieved, ...fresh.map((a) => a.id)]);
+    saveAchievements(next);
+    // Syncing with localStorage (an external store), so state follows from it here.
+    // eslint-disable-next-line react/set-state-in-effect
+    setAchieved(next);
+    setToast(fresh[0]);
+  }, [state, achieved]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  // A finished life goes into the Hall of Fame (once).
+  useEffect(() => {
+    if (!state || state.alive) return;
+    addToHall({ ...recordLife(state), dynasty: (state.lineage ?? []).length + 1, dynastyScore: dynastyScore(state), at: Date.now() });
+  }, [state]);
+
   const openSlot = (i: number) => {
     setCategory('street');
     setSlot(i);
   };
+  // New life: first choose a normal start or a challenge.
   const newLifeIn = (i: number) => {
-    setSlots(saveSlot(i, newGame()));
+    setPendingSlot(i);
+    setSheet('challenge');
+  };
+  const startIn = (i: number, challenge?: string) => {
+    setSheet(null);
+    setSlots(saveSlot(i, newGame(Date.now(), challenge)));
     openSlot(i);
     if (!seenHowTo()) setHelp('howto');
   };
@@ -109,8 +148,15 @@ export default function App() {
           onDelete={removeSlot}
           onHelp={() => setHelp('howto')}
           onNews={() => setHelp('news')}
+          onAchievements={() => setSheet('achievements')}
+          onHall={() => setSheet('hall')}
         />
         {helpSheet}
+        {sheet === 'challenge' && pendingSlot !== null && (
+          <ChallengeSheet onPick={(c) => startIn(pendingSlot, c)} onClose={() => setSheet(null)} />
+        )}
+        {sheet === 'achievements' && <AchievementsSheet got={achieved} onClose={() => setSheet(null)} />}
+        {sheet === 'hall' && <HallSheet hall={loadHall()} onClose={() => setSheet(null)} />}
       </>
     );
   }
@@ -188,6 +234,11 @@ export default function App() {
       )}
       {helpSheet}
       {yearAsk && <YearWarning onConfirm={confirmYear} onClose={() => setYearAsk(false)} />}
+      {toast && (
+        <div className="toast" role="status">
+          🏅 Achievement unlocked: <strong>{toast.title}</strong>
+        </div>
+      )}
     </main>
   );
 }
