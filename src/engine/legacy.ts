@@ -16,6 +16,7 @@ import { applyStart, rollTraits } from './newGame';
 import { personAge } from './people';
 import { HOUSE_TAGS } from './purchases';
 import { Rng } from './rng';
+import { SKILL_INFO } from './skills';
 import type { GameState, Person, TraitDef } from './types';
 
 /** Inheritance tax on money and investments: the first $100k is tax-free,
@@ -38,7 +39,9 @@ function keptShare(s: GameState): number {
   const share = estateOf(s) / childCount(s);
   return share > 0 ? (share - estateTax(share)) / share / childCount(s) : 1 / childCount(s);
 }
-const INHERIT_SKILLS = 0.2;
+/** Skills don't pass on: you learn your own. Only your strongest talent "runs in
+ *  the family" (a small head start), plus what you did together (dynasty.ts). */
+const FAMILY_TALENT = 0.1;
 
 /** Children who'll carry on. Someone who barely knew you won't. */
 export function heirs(s: GameState): Person[] {
@@ -147,10 +150,8 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     inherit.house ? ['property_tax', 'mortgage'].includes(b.id) || (inherit.car && b.id === 'car_insurance') : inherit.car && b.id === 'car_insurance',
   );
   const skills: Record<string, number> = {};
-  for (const [k, v] of Object.entries(parent.skills)) {
-    const xp = Math.floor(v * INHERIT_SKILLS);
-    if (xp > 0) skills[k] = xp;
-  }
+  const [familySkill, familyXp] = Object.entries(parent.skills).sort((a, b) => b[1] - a[1])[0] ?? [];
+  if (familySkill && familyXp) skills[familySkill] = Math.floor(familyXp * FAMILY_TALENT);
   for (const [k, v] of Object.entries(gifts.skills)) skills[k] = (skills[k] ?? 0) + v;
 
   // Family: siblings and the other parent stay in your life, as family.
@@ -235,6 +236,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   // Newest line shows first in the compact log, so the inheritance goes last.
   const lines = [
     ...gifts.lines,
+    ...(familySkill && familyXp ? [`${SKILL_INFO[familySkill]?.icon ?? '✨'} ${SKILL_INFO[familySkill]?.name ?? familySkill} runs in the family: you have a small head start.`] : []),
     ...(reputation === 'infamous' ? ['People know the family name, and not in a good way. Some doors open; most close.'] : []),
     ...(reputation === 'respected' ? ['The family name carries weight around here. People return your calls.'] : []),
     `Your traits: ${traits.map((t) => t.name).join(' and ')}.${traits.some((t) => parent.traitIds.includes(t.id)) ? ` (${traits.find((t) => parent.traitIds.includes(t.id))!.name} runs in the family.)` : ''}`,

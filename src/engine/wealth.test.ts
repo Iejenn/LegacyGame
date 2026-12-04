@@ -203,3 +203,14 @@ describe('heirs from v0.14 who started on the street', () => {
     expect(processEstateAtMidnight(once).money).toBe(once.money);
   });
 });
+
+describe('skills and heirs', () => {
+  it('only the parent\'s strongest skill carries over', () => {
+    const kid: Person = { id: 99, name: 'Robin', bornDay: -20 * 365, role: 'child', closeness: 80, lastSeenDay: 1, livesWithYou: false, weeklyIncome: 0, metAt: 'birth' };
+    const dead: GameState = { ...rich(), skills: { guitar: 5000, tech: 3000, cooking: 2000 }, people: [kid], alive: false };
+    const heir = continueAsHeir(dead, 99);
+    expect(heir.skills.guitar).toBe(500);
+    expect(heir.skills.tech ?? 0).toBe(0);
+    expect(heir.skills.cooking ?? 0).toBe(0);
+  });
+});

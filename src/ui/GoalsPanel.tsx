@@ -63,8 +63,8 @@ export function GoalsPanel({ state, onGo }: { state: GameState; onGo: (tab: Acti
         <div className="profile-label">Your legacy</div>
         <p className="profile-text">
           {children.length > 0
-            ? `If you died today, ${children.map((c) => c.name).join(' or ')} would carry on with $${total.toLocaleString()}${inherit.house ? ', the house' : ''}${inherit.car ? ', the car' : ''} and a bit of your skills.`
-            : `No children yet: if you died today, your line would end here. With a child, they'd carry on with your money after inheritance tax ($${total.toLocaleString()} now)${inherit.house ? ', your house' : ''} and a bit of your skills.`}
+            ? `If you died today, ${children.map((c) => c.name).join(' or ')} would carry on with $${total.toLocaleString()}${inherit.house ? ', the house' : ''}${inherit.car ? ', the car' : ''} and a head start in your strongest talent.`
+            : `No children yet: if you died today, your line would end here. With a child, they'd carry on with your money after inheritance tax ($${total.toLocaleString()} now)${inherit.house ? ', your house' : ''} and a head start in your strongest talent.`}
         </p>
       </div>
     </>

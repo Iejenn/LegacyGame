@@ -95,7 +95,7 @@ export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
                 {inherit.trust ? ` plus $${inherit.trust.toLocaleString()} from the trust fund` : ''}
                 {inherit.house ? ', the house' : ''}
                 {inherit.car ? ', the car' : ''}
-                {inherit.items.length ? `, ${inherit.items.length} belongings` : ''} and a bit of everything you learned.
+                {inherit.items.length ? `, ${inherit.items.length} belongings` : ''} and your strongest talent, which runs in the family.
               </>
             )}{' '}
             Who carries it on?
