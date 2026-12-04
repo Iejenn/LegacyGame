@@ -68,6 +68,16 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
       question: 'Which gig?',
     },
   ],
+  money: [
+    {
+      // Everything for one business you own behind one button (buying stays separate).
+      key: (id) => id.match(/^biz_(?:work|manager|fire_manager|sell)_(.+)$/)?.[1] ?? null,
+      icon: '🏪',
+      label: (labels) => `Run your ${labels.find((l) => l.startsWith('Sell the '))?.slice(9) ?? 'business'}`,
+      hint: 'Work there, manager, sell',
+      question: 'What do you do?',
+    },
+  ],
   people: [
     {
       key: (id) => (id.startsWith('dating_app') ? 'dating' : null),

@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.11',
+    title: 'Clearer businesses, safer moves',
+    notes: [
+      'Money tab: each business you own has one button ("Run your cleaning company") with working there, the manager and selling inside. Manager buttons now say which business they\'re for.',
+      'Moving city: once a month at most, you need to have eaten and rested first, and you grab food on the road. Moving back and forth can no longer starve you.',
+    ],
+  },
+  {
     version: '0.12.10',
     title: 'Who you\'re looking for',
     notes: [
