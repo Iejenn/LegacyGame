@@ -98,3 +98,21 @@ describe('splitting the estate', () => {
     expect(two.kids).toBe(2);
   });
 });
+
+describe('a surviving spouse inherits first', () => {
+  it('the heir gets nothing now, and their share when the other parent dies', async () => {
+    const { processEstateAtMidnight } = await import('./estate');
+    const kid: Person = { id: 99, name: 'Robin', bornDay: -20 * 365, role: 'child', closeness: 80, lastSeenDay: 1, livesWithYou: false, weeklyIncome: 0, metAt: 'birth' };
+    const wife: Person = { id: 50, name: 'Sara Grant', bornDay: -50 * 365, role: 'spouse', closeness: 80, lastSeenDay: 1, livesWithYou: true, weeklyIncome: 0, metAt: 'a bar' };
+    const dead: GameState = { ...rich(), money: 500_000, people: [kid, wife], alive: false };
+    const heir = continueAsHeir(dead, 99);
+    expect(heir.money).toBe(0);
+    expect(heir.tags).not.toContain('owns_house');
+    expect(heir.counters.estate_held_by).toBe(50);
+    // Mum passes away.
+    const after = processEstateAtMidnight({ ...heir, people: heir.people.filter((p) => p.id !== 50) });
+    expect(after.money).toBe(500_000 - 80_000);
+    expect(after.tags).toContain('owns_house');
+    expect(after.counters.estate_held_by).toBe(0);
+  });
+});

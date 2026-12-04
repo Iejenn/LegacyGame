@@ -13,6 +13,7 @@ import { processPeopleAtMidnight } from './people';
 import { processFamilyAtMidnight } from './family';
 import { processHealthAtMidnight } from './health';
 import { processSchoolAtMidnight, processStaffAtMidnight } from './wealth';
+import { processEstateAtMidnight } from './estate';
 import { recordHistory } from './meta';
 import { processPetsAtMidnight } from './pets';
 import { processTalentsAtMidnight } from './talents';
@@ -96,6 +97,7 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
       s = processSchoolAtMidnight(s);
       s = processStaffAtMidnight(s);
       s = processFamilyAtMidnight(s);
+      s = processEstateAtMidnight(s);
       s = processHealthAtMidnight(s);
       s = recordHistory(s);
       s = processAgingAtMidnight(s);
