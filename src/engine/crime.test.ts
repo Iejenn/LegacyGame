@@ -199,3 +199,11 @@ describe('starting jobs without a home', () => {
     }
   });
 });
+
+describe('the shelter', () => {
+  it('checking in at 18:00 lets you sleep until 7:00', () => {
+    const s = { ...newGame(6), hour: 18, needs: { ...newGame(6).needs, energy: 40 } };
+    const slept = tick(s, 'sleep_shelter');
+    expect(slept.hour).toBe(7);
+  });
+});
