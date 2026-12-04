@@ -11,7 +11,7 @@
 
 import { getAction } from './actions';
 import { isWorkday } from './calendar';
-import { getCareer, getItem, getStorylet, TALENTS } from './content';
+import { COURSES, getCareer, getItem, getStorylet, TALENTS } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
 import { WORLD_EVENTS } from './world';
@@ -66,6 +66,13 @@ function hoursUntilShift(s: GameState): number | null {
   return null;
 }
 
+/** Enrolled, a weekday, and today's class (18:00) is still to come: keep the
+ *  evening free and your energy up for it. */
+function classLater(s: GameState): boolean {
+  if (!isWorkday(s.day) || s.hour >= 18) return false;
+  return COURSES.some((c) => s.tags.includes(`enrolled_${c.id}`) && s.counters[`class_day_${c.id}`] !== s.day);
+}
+
 /** The routine: what you'd sensibly do this hour on autopilot. */
 export function routineAction(s: GameState): string {
   const n = s.needs;
@@ -108,8 +115,12 @@ export function routineAction(s: GameState): string {
   if (!s.job && n.energy >= 40 && n.food >= 15 && can(s, 'day_labour')) return 'day_labour';
   if (can(s, 'work_shift')) return 'work_shift';
   // Enrolled? The routine goes to class — it's part of your schedule.
-  const lesson = ['class_ged', 'class_coding', 'class_culinary', 'class_degree'].find((id) => can(s, id));
-  if (lesson && n.energy > 25) return lesson;
+  // Every course (the degree variants too), even when you're a bit tired: going
+  // to class is the whole point of enrolling, and skipping should get you there.
+  const lesson = COURSES.map((c) => `class_${c.id}`).find((id) => can(s, id));
+  if (lesson) return lesson;
+  // Tired before class? A nap, not a full night that sleeps through it.
+  if (classLater(s) && n.energy < 30 && s.hour >= 12 && s.hour < 17) return can(s, 'nap_home') ? 'nap_home' : 'wait';
   // Don't start an 8-hour sleep that runs past your next shift's start,
   // unless you're truly running on empty.
   const untilShift = hoursUntilShift(s);
@@ -127,7 +138,7 @@ export function routineAction(s: GameState): string {
   // About to have a shift? Wait for it instead of wandering off.
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
   // An evening (before begging takes it): practise your favourite talent once a day, so hobbies keep growing while you skip.
-  if (!sick && s.hour >= 15 && s.hour <= 20 && n.energy >= 55 && n.food >= 30) {
+  if (!sick && !classLater(s) && s.hour >= 15 && s.hour <= 20 && n.energy >= 55 && n.food >= 30) {
     const favourite = TALENTS.filter((t) => (s.skills[t.skill] ?? 0) > 0 && s.counters[`practice_day_${t.id}`] !== s.day)
       .sort((a, b) => (s.skills[b.skill] ?? 0) - (s.skills[a.skill] ?? 0))
       .find((t) => can(s, `practice_${t.id}`));
@@ -135,7 +146,7 @@ export function routineAction(s: GameState): string {
   }
   if (!s.job && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
   // A healthy routine: a run on free afternoons keeps you fit (health.ts).
-  if (!sick && s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
+  if (!sick && !classLater(s) && s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
   return 'wait';
 }
 
@@ -189,6 +200,8 @@ function topUpCash(s: GameState): GameState {
 // How the summary names each routine action.
 const ROUTINE_LABELS: Record<string, string> = {
   beg: 'begged',
+  nap_home: 'napped',
+  ...Object.fromEntries(COURSES.map((c) => [`class_${c.id}`, `went to class (${c.name.toLowerCase()})`])),
   ...Object.fromEntries(TALENTS.map((t) => [`practice_${t.id}`, `practised ${t.skill}`])),
   day_labour: 'day labour',
   work_shift: 'worked a shift',

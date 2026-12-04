@@ -13,6 +13,7 @@ export const CHANGELOG: Release[] = [
     title: 'Your business is your job',
     notes: [
       'Owning a business or rental property now counts as income: landlords rent you an apartment, the bank gives you a mortgage, and dates take you seriously, even without a job.',
+      'Studying while you skip: enrol once, then skip days, weeks or months and the routine goes to class every weekday evening, even when you\'re a bit tired (it naps first instead of sleeping through class). College degrees in nursing, education, law and computer science now count too; before, skipping never went to those classes.',
     ],
   },
   {

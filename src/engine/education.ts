@@ -67,7 +67,7 @@ function courseActions(c: CourseDef): ActionDef[] {
         hours: 1,
         mode: 'awake',
         effects: { money: -feeFor(s, c), addTags: [enrolledTag(c)], needs: { mood: 10 }, counters: { college_fund: -fundCovers(s, c) } },
-        text: `You enrol at ${c.school} and pay ${fundCovers(s, c) > 0 ? `$${feeFor(s, c).toLocaleString()} (the college fund covers $${fundCovers(s, c).toLocaleString()})` : feeFor(s, c) < c.cost ? `$${feeFor(s, c).toLocaleString()} (half: a scholarship for your discipline!)` : 'in full'}. Classes are weekday evenings, 18:00.`,
+        text: `You enrol at ${c.school} and pay ${fundCovers(s, c) > 0 ? `$${feeFor(s, c).toLocaleString()} (the college fund covers $${fundCovers(s, c).toLocaleString()})` : feeFor(s, c) < c.cost ? `$${feeFor(s, c).toLocaleString()} (half: a scholarship for your discipline!)` : 'in full'}. Classes are weekday evenings, 18:00. Skipping time takes you there automatically.`,
       }),
     },
     {
@@ -103,7 +103,7 @@ function courseActions(c: CourseDef): ActionDef[] {
           hours: 1,
           mode: 'awake',
           effects: { addTags: [enrolledTag(c)], addBills: [bill], needs: { mood: 6 } },
-          text: `You sign a stack of loan papers and enrol at ${c.school}. Classes are weekday evenings, 18:00.`,
+          text: `You sign a stack of loan papers and enrol at ${c.school}. Classes are weekday evenings, 18:00. Skipping time takes you there automatically.`,
         };
       },
     },
@@ -112,7 +112,7 @@ function courseActions(c: CourseDef): ActionDef[] {
       category: 'study',
       icon: '📝',
       label: `Attend class: ${c.name}`,
-      hint: 'Weekdays 18:00–21:00 · sandwich at the break',
+      hint: 'Weekdays 18:00–21:00 · skip a day or a week and you go to class by yourself',
       hidden: (s) => !isEnrolled(s, c),
       unavailableReason: (s) => {
         if (!isEnrolled(s, c)) return "You're not enrolled.";
