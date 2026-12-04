@@ -51,7 +51,8 @@ function LifeCard({ s, onContinue, onDelete }: { s: GameState; onContinue: () =>
         <div className="life-who">
           <div className="life-name">{s.name}</div>
           <div className="life-sub">
-            {s.alive ? `Age ${ageOn(s, s.day)} · ${shortDate(s.day)}` : `Died at ${ageOn(s, s.day)}`}
+            {/* Still growing up: the adult clock hasn't started, so show the childhood age. */}
+            {s.childhood ? `Age ${s.childhood.age} · growing up` : s.alive ? `Age ${ageOn(s, s.day)} · ${shortDate(s.day)}` : `Died at ${ageOn(s, s.day)}`}
             {s.generation > 1 ? ` · Generation ${s.generation}` : ''}
           </div>
         </div>

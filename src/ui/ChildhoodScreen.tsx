@@ -1,6 +1,6 @@
 // The years before 18: pick how to spend each year, answer one moment, grow up.
 
-import { answerMoment, FOCUSES, finishChildhood, liveYear, MOMENTS, nextYear } from '../engine/childhood';
+import { answerMoment, finishChildhood, focusesFor, liveYear, MOMENTS, nextYear } from '../engine/childhood';
 import type { GameState } from '../engine/types';
 
 export function ChildhoodScreen({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
@@ -44,7 +44,7 @@ export function ChildhoodScreen({ state, onChange }: { state: GameState; onChang
         <>
           <p className="profile-text">How do you spend this year?</p>
           <div className="focus-grid">
-            {FOCUSES.filter((f) => c.age >= f.minAge).map((f) => (
+            {focusesFor(c.age).map((f) => (
               <button key={f.id} className="goal" onClick={() => onChange(liveYear(state, f.id))}>
                 <span className="goal-icon" aria-hidden>
                   {f.icon}
