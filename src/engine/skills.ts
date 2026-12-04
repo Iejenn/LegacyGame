@@ -14,7 +14,7 @@ export const SKILL_INFO: Record<string, { name: string; icon: string; how: strin
   discipline: { name: 'Discipline', icon: '⏱️', how: 'work shifts and go to night school' },
   fitness: { name: 'Fitness', icon: '💪', how: 'physical jobs (warehouse, courier, gym, fire service), walking a dog, drumming' },
   navigation: { name: 'Navigation', icon: '🧭', how: 'courier work' },
-  people: { name: 'People', icon: '🤝', how: 'retail, the salon, the hotel or estate agency' },
+  people: { name: 'Social', icon: '🤝', how: 'go out for drinks, clubbing or concerts (Activities), spend time with people (People tab), drinks with coworkers, or jobs with customers: retail, the salon, the hotel, the estate agency' },
   vigilance: { name: 'Vigilance', icon: '👁️', how: 'security work' },
   care: { name: 'Care', icon: '🩺', how: 'care work at Sunrise Care, or a first aid course (Work tab)' },
   handiwork: { name: 'Handiwork', icon: '🔧', how: 'trades work at BuildRight, or the garage at Kwik Garage' },

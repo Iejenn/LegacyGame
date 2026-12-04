@@ -1,12 +1,24 @@
 // The "You" tab: who you were before the streets, your traits and skills.
 
 import { ageOn, birthdayLabel } from '../engine/age';
-import { getBackground, getTrait } from '../engine/content';
+import { useState } from 'react';
+import { getBackground, getCareer, getTrait, TALENTS } from '../engine/content';
 import { SKILL_INFO, skillProgress } from '../engine/skills';
 import type { GameState } from '../engine/types';
 
+/** Does this skill keep growing while you skip time? (autopilot.ts) */
+function whileSkipping(state: GameState, skill: string): string {
+  const career = state.job ? getCareer(state.job.careerId) : undefined;
+  const fromJob = { ...career?.skillsPerShift, ...career?.skillsFromLevel?.skills };
+  if (skill in fromJob) return '✅ Grows while skipping: your job trains it every shift.';
+  if (TALENTS.some((t) => t.skill === skill)) return '✅ Grows while skipping, if it\'s your strongest talent: the routine practises it once a day in the afternoon or evening.';
+  return '⏸ Doesn\'t grow while skipping. Train it yourself.';
+}
+
 export function ProfilePanel({ state }: { state: GameState }) {
   const background = getBackground(state.backgroundId);
+  // Tap a skill to see how to train it.
+  const [openSkill, setOpenSkill] = useState<string | null>(null);
   // Skills you've started, strongest first; the rest are listed with how to learn them.
   const started = Object.keys(state.skills)
     .filter((k) => state.skills[k] > 0)
@@ -66,23 +78,36 @@ export function ProfilePanel({ state }: { state: GameState }) {
 
       <div className="profile-block">
         <div className="profile-label">Skills</div>
-        {started.length === 0 && <p className="profile-text">Nothing yet. Work, study and practice build skills.</p>}
+        {started.length === 0 && <p className="profile-text">Nothing yet. Work, study and practice build skills. Tap a skill to see how to train it.</p>}
         {started.map((id) => {
           const p = skillProgress(state, id);
           const info = SKILL_INFO[id];
           return (
-            <div key={id} className="skill-row">
-              <div className="skill-top">
+            <button
+              key={id}
+              className="skill-row skill-btn"
+              aria-expanded={openSkill === id}
+              onClick={() => setOpenSkill(openSkill === id ? null : id)}
+            >
+              <span className="skill-top">
                 <span>
                   {info?.icon} {info?.name ?? id} <strong>{p.level}</strong>
                 </span>
-                <small>{p.pct}% to {p.level + 1}</small>
-              </div>
-              <div className="bar">
-                <div className="bar-fill" style={{ width: `${p.pct}%` }} />
-              </div>
-              {info && <div className="skill-how">{info.how}</div>}
-            </div>
+                <small>
+                  {p.pct}% to {p.level + 1} {openSkill === id ? '▴' : '▾'}
+                </small>
+              </span>
+              <span className="bar">
+                <span className="bar-fill" style={{ width: `${p.pct}%` }} />
+              </span>
+              {info && openSkill === id && (
+                <span className="skill-how">
+                  <strong>How to train:</strong> {info.how}.
+                  <br />
+                  {whileSkipping(state, id)}
+                </span>
+              )}
+            </button>
           );
         })}
         {others.length > 0 && (

@@ -11,7 +11,7 @@
 
 import { getAction } from './actions';
 import { isWorkday } from './calendar';
-import { getCareer, getStorylet } from './content';
+import { getCareer, getStorylet, TALENTS } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
 import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
@@ -118,6 +118,13 @@ export function routineAction(s: GameState): string {
   if (!s.job && can(s, 'day_labour')) return 'day_labour';
   // About to have a shift? Wait for it instead of wandering off.
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
+  // An evening (before begging takes it): practise your favourite talent once a day, so hobbies keep growing while you skip.
+  if (!sick && s.hour >= 15 && s.hour <= 20 && n.energy >= 45 && n.food >= 30) {
+    const favourite = TALENTS.filter((t) => (s.skills[t.skill] ?? 0) > 0 && s.counters[`practice_day_${t.id}`] !== s.day)
+      .sort((a, b) => (s.skills[b.skill] ?? 0) - (s.skills[a.skill] ?? 0))
+      .find((t) => can(s, `practice_${t.id}`));
+    if (favourite) return `practice_${favourite.id}`;
+  }
   if (!s.job && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
   // A healthy routine: a run on free afternoons keeps you fit (health.ts).
   if (!sick && s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
@@ -174,6 +181,7 @@ function topUpCash(s: GameState): GameState {
 // How the summary names each routine action.
 const ROUTINE_LABELS: Record<string, string> = {
   beg: 'begged',
+  ...Object.fromEntries(TALENTS.map((t) => [`practice_${t.id}`, `practised ${t.skill}`])),
   day_labour: 'day labour',
   work_shift: 'worked a shift',
   eat_cheap: 'fast food',

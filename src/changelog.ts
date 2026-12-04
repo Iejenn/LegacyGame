@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.9',
+    title: 'Social',
+    notes: [
+      'The People skill is now called Social, and it\'s much easier to train: going out for drinks, clubbing, concerts, the dating app, drinks with coworkers, spending time with people and even begging all count.',
+      'Tap a skill on the You tab to see how to train it, and whether it keeps growing while you skip time.',
+      'Skipping time now practises your strongest talent once a day in the afternoon or evening, so hobbies keep growing too.',
+    ],
+  },
+  {
     version: '0.12.8',
     title: 'The menu, and tidier tabs',
     notes: [

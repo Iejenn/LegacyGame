@@ -98,7 +98,8 @@ const BASE_ACTIONS: ActionDef[] = [
       return {
         hours: 2,
         mode: 'awake',
-        effects: { money: earned, needs: { mood: earned === 0 ? -5 : -2 } },
+        // Asking strangers for money: humbling, but you learn to read people.
+        effects: { money: earned, needs: { mood: earned === 0 ? -5 : -2 }, addSkillXp: { people: 3 } },
         text:
           earned === 0
             ? 'You sit with your hand out for two hours. Nobody stops.'

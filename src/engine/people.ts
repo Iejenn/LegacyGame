@@ -180,6 +180,7 @@ export const MEET_ACTIONS: ActionDef[] = [
         effects: {
           money: -15,
           needs: { mood: 8, energy: -5 },
+          addSkillXp: { people: 12 }, // talking to strangers trains Social
           ...(met ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 20, metAt: 'a bar' } } : {}),
         },
         text: met
@@ -210,6 +211,7 @@ export const MEET_ACTIONS: ActionDef[] = [
         effects: {
           counters: { app_day: s.day - (s.counters.app_day ?? 0) },
           needs: { mood: match ? 6 : -2 },
+          addSkillXp: { people: 5 },
           ...(match ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 35, metAt: 'a dating app' } } : {}),
         },
         text: match ? `It's a match: ${name}. You've been messaging for an hour. (People tab)` : 'Nobody swipes back. Their loss.',
@@ -237,6 +239,7 @@ export const MEET_ACTIONS: ActionDef[] = [
         effects: {
           money: -10,
           needs: { mood: 6 },
+          addSkillXp: { people: 10 },
           performanceDelta: 1,
           ...(met ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 30, metAt: 'work' } } : {}),
         },
@@ -643,7 +646,9 @@ export function interact(state: GameState, personId: number, kind: InteractionKi
   if (interaction.blocker(state, person) !== null) return state;
   const rng = new Rng(state.rngState);
   const { s, text } = interaction.run(state, person, rng);
-  return { ...log(s, text, 'action'), rngState: rng.state };
+  // Time with people trains Social a little, whatever you do together.
+  const social = { ...s.skills, people: (s.skills.people ?? 0) + 6 };
+  return { ...log({ ...s, skills: social }, text, 'action'), rngState: rng.state };
 }
 
 // ---------- Weekly and daily life ----------

@@ -207,3 +207,16 @@ describe('the shelter', () => {
     expect(slept.hour).toBe(7);
   });
 });
+
+describe('skills while skipping', () => {
+  it('skipping a week practises your strongest talent', () => {
+    let s = { ...newGame(11), money: 300, skills: { ...newGame(11).skills, singing: 100 } };
+    for (let i = 0; i < 10 && s.day < 8; i++) s = { ...skip(s, 'week'), pendingChoice: null };
+    expect(s.skills.singing).toBeGreaterThan(100);
+  });
+
+  it('going out for drinks trains Social', () => {
+    const s = { ...newGame(12), hour: 20, money: 100, needs: { ...newGame(12).needs, hygiene: 80 } };
+    expect(tick(s, 'go_out_bar').skills.people ?? 0).toBeGreaterThan(s.skills.people ?? 0);
+  });
+});

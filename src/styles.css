@@ -613,3 +613,8 @@ button { font: inherit; color: inherit; }
 /* Larger text setting (GameMenu.tsx) */
 html[data-text='large'] body { zoom: 1.12; }
 .card.locked.group-card { cursor: pointer; } /* still opens, to browse */
+/* Skills on the You tab are tappable: they open "how to train" (ProfilePanel.tsx). */
+.skill-btn { width: 100%; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); color: inherit; font: inherit; cursor: pointer; padding: 6px 0; }
+.skill-btn:first-of-type { border-top: 0; }
+.skill-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.skill-btn .bar, .skill-btn .bar-fill, .skill-btn .skill-how { display: block; }
