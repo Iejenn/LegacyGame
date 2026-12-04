@@ -88,7 +88,7 @@ export const TAB_ORDER: Record<string, string[]> = {
     'cosmetic_surgery',
   ],
   money: ['biz_work_*', 'biz_manager_*', 'biz_fire_manager_*', 'biz_sell_*', 'biz_buy_*'],
-  people: ['go_out_bar', 'dating_app', 'coworker_drinks', 'pet_*', 'adopt_*'],
+  people: ['go_out_bar', 'dating_app*', 'coworker_drinks', 'pet_*', 'adopt_*'],
   shop: [
     'buy_backpack_lock',
     'buy_sleeping_bag',

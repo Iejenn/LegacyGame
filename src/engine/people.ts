@@ -10,12 +10,12 @@
 // through interact(state, personId, kind), a pure function like tick().
 
 import { addNeeds, passHours } from './needs';
-import { freshFirstName, isFamily, rollOccupation } from './family';
+import { firstNameFor, freshFirstName, isFamily, rollOccupation } from './family';
 import { getCareer } from './content';
 import { Rng } from './rng';
 import type { ActionDef } from './actions';
 import type { Personality } from './types';
-import type { Bill, Effects, GameState, LogEntry, Person, PersonRole } from './types';
+import type { Bill, Effects, GameState, Gender, LogEntry, Person, PersonRole } from './types';
 
 
 const log = (s: GameState, text: string, kind: LogEntry['kind'] = 'event'): GameState => ({
@@ -102,6 +102,7 @@ export function addPerson(s: GameState, spec: NonNullable<Effects['addPerson']>)
     // What they do: friends with a job can tip you off about openings there.
     occupation: spec.role === 'child' ? undefined : rollOccupation(new Rng(id * 2654435761 + s.day), age),
     personality: rollPersonality(id + s.day),
+    ...(spec.gender ? { gender: spec.gender } : {}),
   };
   return { ...s, people: [...s.people, person], counters: { ...s.counters, next_person: id } };
 }
@@ -189,11 +190,16 @@ export const MEET_ACTIONS: ActionDef[] = [
       };
     },
   },
-  {
-    id: 'dating_app',
+  // Swipe for women, men or everyone: three cards behind one "Dating app" button (ui/groups.ts).
+  ...([
+    ['dating_app_women', 'Women', 'woman'],
+    ['dating_app_men', 'Men', 'man'],
+    ['dating_app', 'Everyone', null],
+  ] as const).map(([id, who, gender]): ActionDef => ({
+    id,
     category: 'people',
     icon: '💘',
-    label: 'Swipe on a dating app',
+    label: `Swipe: ${who}`,
     hint: '1 hour · needs a phone · a match starts closer than a stranger',
     unavailableReason: (s) => {
       if (!s.tags.includes('has_phone')) return 'You need a phone.';
@@ -204,7 +210,8 @@ export const MEET_ACTIONS: ActionDef[] = [
       // Being housed and employed makes your profile a lot more appealing.
       const chance = 0.2 + (s.tags.includes('has_address') ? 0.15 : 0) + (s.job ? 0.1 : 0) + looksBonus(s);
       const match = rng.chance(chance);
-      const name = newName(s, rng);
+      const theirs: Gender = gender ?? (rng.chance(0.08) ? 'nonbinary' : rng.chance(0.5) ? 'woman' : 'man');
+      const name = firstNameFor(s, rng, theirs);
       return {
         hours: 1,
         mode: 'awake',
@@ -212,12 +219,12 @@ export const MEET_ACTIONS: ActionDef[] = [
           counters: { app_day: s.day - (s.counters.app_day ?? 0) },
           needs: { mood: match ? 6 : -2 },
           addSkillXp: { people: 5 },
-          ...(match ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 35, metAt: 'a dating app' } } : {}),
+          ...(match ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 35, metAt: 'a dating app', gender: theirs } } : {}),
         },
         text: match ? `It's a match: ${name}. You've been messaging for an hour. (People tab)` : 'Nobody swipes back. Their loss.',
       };
     },
-  },
+  })),
   {
     id: 'coworker_drinks',
     category: 'people',

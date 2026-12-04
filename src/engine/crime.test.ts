@@ -238,3 +238,20 @@ describe('businesses with a manager', () => {
     expect(s.money).toBeLessThan(5000);
   });
 });
+
+describe('dating app', () => {
+  it('swiping for women only matches women', async () => {
+    const { genderOf } = await import('./family');
+    let matched = 0;
+    for (let seed = 1; seed < 40; seed++) {
+      const s = { ...newGame(seed), hour: 12, tags: [...newGame(seed).tags, 'has_phone', 'has_address'] };
+      const after = tick(s, 'dating_app_women');
+      const match = after.people.find((p) => p.metAt === 'a dating app');
+      if (match) {
+        matched++;
+        expect(genderOf(match)).toBe('woman');
+      }
+    }
+    expect(matched).toBeGreaterThan(3);
+  });
+});

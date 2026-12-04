@@ -2,7 +2,7 @@
 // can do together. Plus your pets.
 
 import { interactionsFor, PERSONALITIES, personAge, type InteractionKind } from '../engine/people';
-import { occupationLabel } from '../engine/family';
+import { GENDER_ICON, genderOf, occupationLabel } from '../engine/family';
 import { ownedPets } from '../engine/pets';
 import type { GameState, PersonRole } from '../engine/types';
 
@@ -65,7 +65,12 @@ export function PeoplePanel({ state, onInteract }: Props) {
         <div key={p.id} className="person">
           <div className="person-head">
             <div>
-              <div className="person-name">{p.name}</div>
+              <div className="person-name">
+                <span aria-label={genderOf(p)} title={genderOf(p)}>
+                  {GENDER_ICON[genderOf(p)]}
+                </span>{' '}
+                {p.name}
+              </div>
               <div className="person-sub">
                 {ROLE_LABEL[p.role]} · {personAge(state, p)}
                 {p.metAt !== 'home' && p.metAt !== 'birth' ? ` · met at ${p.metAt}` : ''}
