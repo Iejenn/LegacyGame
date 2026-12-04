@@ -32,9 +32,10 @@ describe('careers', () => {
     expect(tick(s, 'apply_warehouse')).toBe(s);
   });
 
-  it('the warehouse still needs an address, even with a lead', () => {
-    const s = { ...newGame(1), day: 2, hour: 10, leads: [{ careerId: 'warehouse', expiresDay: 4 }] };
-    expect(tick(s, 'apply_warehouse')).toBe(s);
+  // (The warehouse hires homeless people now; ValueMart still wants an address.)
+  it('ValueMart still needs an address, even with a lead', () => {
+    const s = { ...newGame(1), day: 2, hour: 10, leads: [{ careerId: 'retail', expiresDay: 4 }] };
+    expect(tick(s, 'apply_retail')).toBe(s);
   });
 
   it('notice board gives 1 lead, newspaper 2, phone 3 — once a day each', () => {

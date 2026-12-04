@@ -112,6 +112,7 @@ export function routineAction(s: GameState): string {
   }
   // Get to the shelter early, before the beds run out.
   if (shelterTime && can(s, 'sleep_shelter') && n.energy <= 85) return 'sleep_shelter';
+  if (n.hygiene < 50 && can(s, 'shower_home')) return 'shower_home';
   if (n.hygiene < 50 && can(s, 'wash')) return 'wash';
   if (s.tags.includes('worn_clothes') && s.money >= 60 + billsReserve(s) && can(s, 'buy_clothes')) return 'buy_clothes';
   if (!s.job && can(s, 'day_labour')) return 'day_labour';
@@ -177,6 +178,7 @@ const ROUTINE_LABELS: Record<string, string> = {
   work_shift: 'worked a shift',
   eat_cheap: 'fast food',
   soup_kitchen: 'soup kitchen',
+  shower_home: 'showered at home',
   dumpster_dive: 'ate from bins',
   cook_home: 'cooked at home',
   buy_groceries: 'bought groceries',

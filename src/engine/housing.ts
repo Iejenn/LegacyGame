@@ -7,6 +7,7 @@
 //   room     $150/week + $150 deposit, gives you an address (unlocks more later)
 
 import type { ActionDef } from './actions';
+import { getCareer } from './content';
 import { worldMod } from './world';
 import { paydayOnOrAfter, shortDate } from './calendar';
 import type { Bill, GameState } from './types';
@@ -59,9 +60,26 @@ export function setAlarm(s: GameState, hour: number | null): GameState {
   return { ...s, counters };
 }
 
-/** Hours to sleep: 8, or until the alarm when that's sooner (min 3). */
-export function sleepHours(s: GameState, planned: number): number {
+/** Sleep spots with a real bed, where you sleep until your alarm or morning. */
+export const SLEEP_IN = ['sleep_room', 'sleep_shelter', 'sleep_motel', 'sleep_couch'];
+
+/** Without an alarm, a night in a bed ends around this hour. */
+export const HOME_WAKE_HOUR = 7;
+
+/** Hours to sleep: 8, or until the alarm when that's sooner (min 3).
+ *  At home (`untilMorning`) you sleep in: until your alarm, or until 7:00
+ *  without one, up to 12 hours. Going to bed at 20:00 no longer wakes you at 4. */
+export function sleepHours(s: GameState, planned: number, untilMorning = false): number {
   const alarm = alarmOf(s);
+  if (untilMorning) {
+    // No alarm but an early shift? Your body clock wakes you an hour before it.
+    const shift = s.job ? getCareer(s.job.careerId)?.shift.onTimeBy : undefined;
+    const target = alarm ?? (shift !== undefined && shift <= HOME_WAKE_HOUR ? shift - 1 : HOME_WAKE_HOUR);
+    const until = (target - s.hour + 24) % 24;
+    // With an alarm: wake when it rings. Without one: only ever sleep longer than planned, never shorter.
+    if (until >= 3 && until <= 12 && (alarm !== null || until >= planned)) return until;
+    return planned;
+  }
   if (alarm === null) return planned;
   const until = (alarm - s.hour + 24) % 24;
   return until >= 3 && until < planned ? until : planned;
@@ -162,7 +180,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     hidden: (s) => hasRoom(s), // you've moved past this stage
     icon: '🛏️',
     label: `Motel room ($${MOTEL_PRICE})`,
-    hint: '8 hours · safe, shower, proper rest',
+    hint: 'Until your alarm (or 7:00) · safe, shower, proper rest',
     unavailableReason: (s) => {
       if (s.money < MOTEL_PRICE) return `You need $${MOTEL_PRICE}.`;
       return tooAwakeToSleep(s);
@@ -202,11 +220,27 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     }),
   },
   {
+    // A quick recharge between things, without losing the whole night.
+    id: 'nap_home',
+    category: 'home',
+    icon: '🛋️',
+    label: 'Nap on the couch',
+    hint: '1 hour · energy +15 · any time',
+    hidden: (s) => !hasRoom(s),
+    unavailableReason: (s) => (s.needs.energy >= 85 ? "You're not tired enough to nap." : null),
+    resolve: () => ({
+      hours: 1,
+      mode: 'sleeping', // sleeping gives +10 energy an hour; the effect adds the rest
+      effects: { needs: { energy: 5, mood: 2 } },
+      text: 'You doze off on the couch with the TV on. Not a real sleep, but it helps.',
+    }),
+  },
+  {
     id: 'sleep_room',
     category: 'home',
     icon: '🏠',
     label: 'Sleep at home',
-    hint: '8 hours · best rest · better homes rest better',
+    hint: 'Until your alarm (or 7:00) · best rest · better homes rest better',
     hidden: (s) => !hasRoom(s),
     unavailableReason: (s) => (hasRoom(s) ? tooAwakeToSleep(s) : "You don't have a home."),
     resolve: (s) => {

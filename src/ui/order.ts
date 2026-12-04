@@ -7,6 +7,7 @@
 export const TAB_ORDER: Record<string, string[]> = {
   street: ['day_labour', 'beg', 'dumpster_dive', 'wait'],
   care: [
+    'shower_home',
     'wash',
     'cook_home',
     'soup_kitchen',
@@ -28,6 +29,7 @@ export const TAB_ORDER: Record<string, string[]> = {
     'sleep_motel',
     'rent_room',
     'sleep_room',
+    'nap_home',
     'pay_rent',
     'rent_apartment',
     'rent_apartment_nice',
