@@ -10,8 +10,10 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.12.9',
-    title: 'Social',
+    title: 'Social, and businesses that work',
     notes: [
+      'Businesses rebalanced: a business that\'s looked after now makes a little money from day one. A manager is cheaper and builds its reputation up to 75; working there yourself takes it all the way to 100. Nobody running it still loses money fast.',
+      'Your phone, laptop and other gear warn you a month before they wear out, the Shop shows how long each has left, and skipping a year stops when something breaks or a business goes under.',
       'The People skill is now called Social, and it\'s much easier to train: going out for drinks, clubbing, concerts, the dating app, drinks with coworkers, spending time with people and even begging all count.',
       'Tap a skill on the You tab to see how to train it, and whether it keeps growing while you skip time.',
       'Skipping time now practises your strongest talent once a day in the afternoon or evening, so hobbies keep growing too.',

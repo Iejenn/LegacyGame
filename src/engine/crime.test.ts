@@ -210,7 +210,7 @@ describe('the shelter', () => {
 
 describe('skills while skipping', () => {
   it('skipping a week practises your strongest talent', () => {
-    let s = { ...newGame(11), money: 300, skills: { ...newGame(11).skills, singing: 100 } };
+    let s: GameState = { ...newGame(11), money: 300, skills: { ...newGame(11).skills, singing: 100 } };
     for (let i = 0; i < 10 && s.day < 8; i++) s = { ...skip(s, 'week'), pendingChoice: null };
     expect(s.skills.singing).toBeGreaterThan(100);
   });
@@ -218,5 +218,23 @@ describe('skills while skipping', () => {
   it('going out for drinks trains Social', () => {
     const s = { ...newGame(12), hour: 20, money: 100, needs: { ...newGame(12).needs, hygiene: 80 } };
     expect(tick(s, 'go_out_bar').skills.people ?? 0).toBeGreaterThan(s.skills.people ?? 0);
+  });
+});
+
+describe('businesses with a manager', () => {
+  // Player feedback: "hired a manager, after a year I'm broke".
+  it('a cleaning company with a manager makes money over a year', async () => {
+    const { processBusinessesAtMidnight } = await import('./business');
+    let s: GameState = { ...newGame(13), money: 500, businesses: [{ id: 'cleaning', reputation: 40, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 }] };
+    for (let week = 1; week <= 52; week++) s = processBusinessesAtMidnight({ ...s, day: week * 7 + 1 });
+    expect(s.businesses[0].reputation).toBe(75);
+    expect(s.money).toBeGreaterThan(5000);
+  });
+
+  it('nobody running it loses money', async () => {
+    const { processBusinessesAtMidnight } = await import('./business');
+    let s: GameState = { ...newGame(13), money: 5000, businesses: [{ id: 'cleaning', reputation: 40, boughtDay: 1, manager: false, daysWorked: 0, lastWorkedDay: 0 }] };
+    for (let week = 1; week <= 8; week++) s = processBusinessesAtMidnight({ ...s, day: week * 7 + 1 });
+    expect(s.money).toBeLessThan(5000);
   });
 });

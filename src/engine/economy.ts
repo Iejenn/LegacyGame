@@ -158,7 +158,10 @@ function wearAndTear(s: GameState): GameState {
     const item = getItem(id);
     const bought = st.counters[`bought_${id}`];
     if (!item?.lifespanYears || bought === undefined) continue;
-    if (st.day - bought < item.lifespanYears * 365) continue;
+    const left = item.lifespanYears * 365 - (st.day - bought);
+    // A month's notice, so it doesn't feel like it vanished.
+    if (left === 30) st = log(st, `Your ${item.name.toLowerCase()} is on its last legs. It'll give up within a month.`, 'warning');
+    if (left > 0) continue;
     const granted = item.grants;
     // Keep tags another item still provides (e.g. a car is also a vehicle).
     const stillGranted = new Set(

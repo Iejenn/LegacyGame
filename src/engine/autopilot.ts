@@ -11,7 +11,7 @@
 
 import { getAction } from './actions';
 import { isWorkday } from './calendar';
-import { getCareer, getStorylet, TALENTS } from './content';
+import { getCareer, getItem, getStorylet, TALENTS } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
 import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
@@ -253,6 +253,10 @@ function bigChange(before: GameState, after: GameState): string | null {
   const family = (g: GameState) => g.people.filter((p) => p.role === 'parent' || p.role === 'grandparent' || p.role === 'spouse').length;
   if (family(after) < family(before)) return 'Someone close to you is gone.';
   if (after.needs.health < 30) return 'Your health is getting dangerously low.';
+  // Things wearing out (phone, laptop...) change what you can do: tell the player.
+  const lost = before.inventory.find((id) => !after.inventory.includes(id));
+  if (lost) return `Your ${getItem(lost)?.name.toLowerCase() ?? lost.replaceAll('_', ' ')} is gone.`;
+  if (before.businesses.length > after.businesses.length) return 'You lost a business.';
   return null;
 }
 
