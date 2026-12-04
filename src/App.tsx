@@ -10,6 +10,7 @@ import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { isJailed } from './engine/crime';
+import { getAction } from './engine/actions';
 import { setLifestyle } from './engine/economy';
 import { setAlarm } from './engine/housing';
 import { moveMoney, type AccountId } from './engine/money';
@@ -25,7 +26,7 @@ import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
-import { HowToPlay, WhatsNew, YearWarning } from './ui/HelpSheets';
+import { ConfirmSheet, HowToPlay, WhatsNew, YearWarning } from './ui/HelpSheets';
 import { applyTextSize, GameMenu, YEAR_KEY, type MenuTarget } from './ui/GameMenu';
 import { AchievementsSheet, ChallengeSheet, HallSheet, type NewLifeChoice } from './ui/MetaSheets';
 import { addToHall, loadAchievements, loadHall, saveAchievements } from './metaStore';
@@ -70,6 +71,7 @@ export default function App() {
   // Start-screen sheets and the achievement toast.
   const [sheet, setSheet] = useState<'challenge' | 'achievements' | 'hall' | 'backups' | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirming, setConfirming] = useState<{ id: string; lose: string[] } | null>(null);
   // The "Larger text" setting, applied once on load (GameMenu.tsx).
   useEffect(() => applyTextSize(), []);
   const [pendingSlot, setPendingSlot] = useState<number | null>(null);
@@ -176,7 +178,10 @@ export default function App() {
   // In jail the only actions live in the Crime tab, so show that.
   const shownCategory = isJailed(state) ? 'crime' : category;
 
-  const handleAction = (actionId: string) => {
+  const handleAction = (actionId: string, confirmed = false) => {
+    // Big, hard-to-undo actions (moving, quitting, selling) ask first.
+    const lose = !confirmed && state ? getAction(actionId)?.confirm?.(state) : null;
+    if (lose) return setConfirming({ id: actionId, lose });
     setState((prev) => tick(prev, actionId));
     if (actionId.startsWith('search_')) setOffersFrom(actionId.replace('search_', ''));
     if (actionId.startsWith('apply_')) setOffersFrom(null);
@@ -257,7 +262,7 @@ export default function App() {
                 <ActionPanel
                   category={shownCategory}
                   state={state}
-                  onAction={handleAction}
+                  onAction={(id) => handleAction(id)}
                   onInteract={handleInteract}
                   onLifestyle={handleLifestyle}
                   onAlarm={handleAlarm}
@@ -272,9 +277,21 @@ export default function App() {
         </div>
       </div>
       {offersFrom && state.alive && !state.pendingChoice && (
-        <OffersSheet state={state} source={offersFrom} onApply={handleAction} onClose={() => setOffersFrom(null)} />
+        <OffersSheet state={state} source={offersFrom} onApply={(id) => handleAction(id)} onClose={() => setOffersFrom(null)} />
       )}
       {helpSheet}
+      {confirming && state && (
+        <ConfirmSheet
+          title={getAction(confirming.id)?.label ?? 'Are you sure?'}
+          lines={confirming.lose}
+          onConfirm={() => {
+            const id = confirming.id;
+            setConfirming(null);
+            handleAction(id, true);
+          }}
+          onClose={() => setConfirming(null)}
+        />
+      )}
       {menuOpen && <GameMenu onPick={pickMenu} onClose={() => setMenuOpen(false)} />}
       {sheet === 'achievements' && <AchievementsSheet got={achieved} onClose={() => setSheet(null)} />}
       {sheet === 'hall' && <HallSheet hall={loadHall()} onClose={() => setSheet(null)} />}

@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.12',
+    title: 'Are you sure?',
+    notes: [
+      'Moving city, quitting your job, selling your house and selling a business now ask first, and tell you exactly what you\'ll lose (like your job when you move).',
+    ],
+  },
+  {
     version: '0.12.11',
     title: 'Clearer businesses, safer moves',
     notes: [

@@ -159,3 +159,30 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
     </Sheet>
   );
 }
+
+/** "Are you sure?" for big, hard-to-undo actions (ActionDef.confirm). */
+export function ConfirmSheet({ title, lines, onConfirm, onClose }: { title: string; lines: string[]; onConfirm: () => void; onClose: () => void }) {
+  return (
+    <Sheet
+      label={title}
+      onClose={onClose}
+      footer={
+        <div className="year-buttons">
+          <button className="mini-btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="primary" onClick={onConfirm}>
+            Yes, do it
+          </button>
+        </div>
+      }
+    >
+      <div className="sheet-kicker">{title}?</div>
+      <ul className="help-list">
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </Sheet>
+  );
+}

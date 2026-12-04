@@ -268,3 +268,12 @@ describe('moving city', () => {
     expect(tick({ ...moved, day: moved.day + 31, hour: 8, needs: { ...moved.needs, energy: 90, food: 90 } }, 'move_back').tags).not.toContain('big_city');
   });
 });
+
+describe('are you sure?', () => {
+  it('moving warns that you lose your job', async () => {
+    const { getAction } = await import('./actions');
+    const s = { ...newGame(15), job: { careerId: 'diner', level: 0, performance: 50, startedLevelDay: 1, lastShiftDay: 0, missedShifts: 0, unpaidWages: 0 } } as GameState;
+    expect(getAction('move_city')!.confirm!(s)!.join(' ')).toMatch(/quit your job at Rosa/);
+    expect(getAction('quit_job')!.confirm).toBeDefined();
+  });
+});
