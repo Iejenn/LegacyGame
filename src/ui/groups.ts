@@ -23,7 +23,7 @@ const inList = (ids: string[], name: string) => (id: string) => (ids.includes(id
 const stripPrice = (label: string) => label.replace(/\s*\(\$[\d,]+\)$/, '');
 
 const SHOP_BASICS = ['buy_clothes', 'buy_sleeping_bag', 'buy_backpack_lock', 'buy_bike', 'buy_phone', 'buy_laptop', 'buy_notebook'];
-const SHOP_HOBBY = ['buy_drumsticks', 'buy_paints', 'buy_guitar', 'buy_camera', 'buy_drum_kit'];
+const SHOP_HOBBY = ['buy_drumsticks', 'buy_paints', 'buy_guitar', 'buy_camera', 'buy_drum_kit', 'buy_console', 'buy_chess_set', 'buy_dj_deck'];
 const SHOP_CARS = ['buy_car', 'upgrade_car_new', 'upgrade_car_sports', 'upgrade_car_luxury'];
 const SHOP_LUXURY = ['buy_designer_watch', 'buy_diamond_ring', 'buy_art_painting', 'buy_yacht'];
 
@@ -75,6 +75,13 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
     },
   ],
   money: [
+    {
+      key: (id) => (id.startsWith('biz_buy_') ? 'start' : null),
+      icon: '🏪',
+      label: () => 'Start a business',
+      hint: 'From dog walking to a construction company',
+      question: 'What do you start?',
+    },
     {
       // Everything for one business you own behind one button (buying stays separate).
       // Matched against the known business ids (they contain underscores, like food_truck).

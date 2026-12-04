@@ -157,3 +157,13 @@ describe('growing a business', () => {
     expect(s.businesses[0]).toMatchObject({ size: 2, staff: 1, price: 'premium' });
   });
 });
+
+describe('new content', () => {
+  it('new hobbies, careers and businesses are playable', async () => {
+    const { getAction } = await import('./actions');
+    const s: GameState = { ...rich(), hour: 14, tags: [...rich().tags, 'has_console', 'has_chess_set'] };
+    for (const id of ['practice_gaming', 'practice_chess', 'practice_dance', 'practice_cooking']) expect(getAction(id), id).toBeDefined();
+    expect(tick(s, 'practice_gaming').skills.gaming ?? 0).toBeGreaterThan(0);
+    for (const id of ['apply_kitchen', 'apply_hospital', 'apply_software', 'apply_band', 'biz_buy_coffee_bar', 'biz_buy_construction']) expect(getAction(id), id).toBeDefined();
+  });
+});

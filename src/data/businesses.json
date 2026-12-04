@@ -103,6 +103,212 @@
     "workText": "Service is packed. You run the pass all night and every plate goes out perfect."
   },
   {
+    "id": "coffee_bar",
+    "name": "Coffee bar",
+    "icon": "☕",
+    "price": 15000,
+    "requiresTags": [
+      "has_food_handler_cert"
+    ],
+    "requiresSkills": {
+      "cooking": 3
+    },
+    "requiresText": "Needs a food handler certificate and cooking 3.",
+    "revenue": 3600,
+    "costs": 2736,
+    "managerCost": 215,
+    "skill": "cooking",
+    "workText": "You pull two hundred espressos and learn every regular's name."
+  },
+  {
+    "id": "bakery",
+    "name": "Bakery",
+    "icon": "🥐",
+    "price": 22000,
+    "requiresTags": [
+      "has_food_handler_cert"
+    ],
+    "requiresSkills": {
+      "cooking": 5
+    },
+    "requiresText": "Needs a food handler certificate and cooking 5.",
+    "revenue": 4200,
+    "costs": 3192,
+    "managerCost": 250,
+    "skill": "cooking",
+    "workText": "You're up at 4 for the dough. By 8 the whole street smells of bread."
+  },
+  {
+    "id": "barber",
+    "name": "Barber shop",
+    "icon": "💈",
+    "price": 12000,
+    "requiresTags": [
+      "has_hair_cert"
+    ],
+    "requiresText": "Needs a hairdressing certificate.",
+    "revenue": 2800,
+    "costs": 2128,
+    "managerCost": 170,
+    "skill": "people",
+    "workText": "Fades, beards, football talk. The chairs are never empty."
+  },
+  {
+    "id": "bike_shop",
+    "name": "Bike repair shop",
+    "icon": "🚲",
+    "price": 6000,
+    "requiresSkills": {
+      "handiwork": 4
+    },
+    "requiresText": "Needs handiwork 4.",
+    "revenue": 1600,
+    "costs": 1216,
+    "managerCost": 95,
+    "skill": "handiwork",
+    "workText": "Punctures, chains, a vintage racer someone found in a shed."
+  },
+  {
+    "id": "garage",
+    "name": "Car garage",
+    "icon": "🔧",
+    "price": 45000,
+    "requiresSkills": {
+      "handiwork": 8,
+      "leadership": 2
+    },
+    "requiresText": "Needs handiwork 8 and leadership 2.",
+    "revenue": 7500,
+    "costs": 5700,
+    "managerCost": 450,
+    "skill": "handiwork",
+    "workText": "Oil changes, brake pads and one mystery noise you finally find."
+  },
+  {
+    "id": "gym_own",
+    "name": "Your own gym",
+    "icon": "🏋️",
+    "price": 60000,
+    "requiresTags": [
+      "has_trainer_cert"
+    ],
+    "requiresSkills": {
+      "fitness": 8
+    },
+    "requiresText": "Needs a personal trainer certificate and fitness 8.",
+    "revenue": 8500,
+    "costs": 6460,
+    "managerCost": 510,
+    "skill": "fitness",
+    "workText": "You open at 6, train three clients and mop the mats."
+  },
+  {
+    "id": "it_consultancy",
+    "name": "IT consultancy",
+    "icon": "💻",
+    "price": 30000,
+    "requiresTags": [
+      "has_laptop"
+    ],
+    "requiresSkills": {
+      "tech": 9
+    },
+    "requiresText": "Needs a laptop and tech 9.",
+    "revenue": 6500,
+    "costs": 4940,
+    "managerCost": 390,
+    "skill": "tech",
+    "workText": "A client's server is down. You fix it in an hour and bill for four."
+  },
+  {
+    "id": "photo_studio",
+    "name": "Photo studio",
+    "icon": "📸",
+    "price": 20000,
+    "requiresTags": [
+      "has_camera"
+    ],
+    "requiresSkills": {
+      "photography": 7
+    },
+    "requiresText": "Needs a camera and photography 7.",
+    "revenue": 3800,
+    "costs": 2888,
+    "managerCost": 230,
+    "skill": "photography",
+    "workText": "Headshots, a baby shoot and a dog that won't sit still."
+  },
+  {
+    "id": "music_school",
+    "name": "Music school",
+    "icon": "🎹",
+    "price": 35000,
+    "requiresSkills": {
+      "guitar": 8
+    },
+    "requiresText": "Needs guitar 8.",
+    "revenue": 5200,
+    "costs": 3952,
+    "managerCost": 310,
+    "skill": "guitar",
+    "workText": "Scales, nervous parents and one kid who's actually brilliant."
+  },
+  {
+    "id": "bar",
+    "name": "Bar",
+    "icon": "🍸",
+    "price": 80000,
+    "requiresTags": [
+      "has_food_handler_cert"
+    ],
+    "requiresSkills": {
+      "people": 7
+    },
+    "requiresText": "Needs a food handler certificate and Social 7.",
+    "revenue": 11000,
+    "costs": 8360,
+    "managerCost": 660,
+    "skill": "people",
+    "workText": "You pour drinks, break up one argument and close at 2."
+  },
+  {
+    "id": "online_shop",
+    "name": "Online shop",
+    "icon": "📦",
+    "price": 10000,
+    "requiresTags": [
+      "has_laptop"
+    ],
+    "requiresSkills": {
+      "content": 5
+    },
+    "requiresText": "Needs a laptop and content 5.",
+    "revenue": 2600,
+    "costs": 1976,
+    "managerCost": 155,
+    "skill": "content",
+    "workText": "Orders, packing tape, and a video that sells out your stock."
+  },
+  {
+    "id": "construction",
+    "name": "Construction company",
+    "icon": "🏗️",
+    "price": 150000,
+    "requiresTags": [
+      "has_trade_cert"
+    ],
+    "requiresSkills": {
+      "handiwork": 10,
+      "leadership": 5
+    },
+    "requiresText": "Needs an electrical safety certificate, handiwork 10 and leadership 5.",
+    "revenue": 22000,
+    "costs": 16720,
+    "managerCost": 1320,
+    "skill": "handiwork",
+    "workText": "Three sites, two delays and a concrete pour at dawn."
+  },
+  {
     "id": "rental_flat",
     "name": "Buy-to-let flat",
     "icon": "🏠",
