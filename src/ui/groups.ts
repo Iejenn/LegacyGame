@@ -2,6 +2,8 @@
 // Keeps the tabs short (6 ways to eat, 10 courses, 2 ways to pay for school).
 // A group with only one visible option just shows that option as a normal card.
 
+import { BUSINESSES } from '../engine/content';
+
 export interface GroupDef {
   /** Which group an action belongs to (null = a normal card). Groups can be split by key. */
   key: (id: string) => string | null;
@@ -13,6 +15,9 @@ export interface GroupDef {
   /** Title at the top of the picker. */
   question: string;
 }
+
+/** Longest first, so rental_house isn't mistaken for something shorter. */
+const BUSINESS_IDS = BUSINESSES.map((b) => b.id).sort((a, b) => b.length - a.length);
 
 const inList = (ids: string[], name: string) => (id: string) => (ids.includes(id) ? name : null);
 const stripPrice = (label: string) => label.replace(/\s*\(\$[\d,]+\)$/, '');
@@ -72,10 +77,11 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
   money: [
     {
       // Everything for one business you own behind one button (buying stays separate).
-      key: (id) => id.match(/^biz_(?:work|manager|fire_manager|sell)_(.+)$/)?.[1] ?? null,
+      // Matched against the known business ids (they contain underscores, like food_truck).
+      key: (id) => (id.startsWith('biz_') && !id.startsWith('biz_buy_') ? (BUSINESS_IDS.find((b) => id.endsWith(`_${b}`)) ?? null) : null),
       icon: '🏪',
       label: (labels) => `Run your ${labels.find((l) => l.startsWith('Sell the '))?.slice(9) ?? 'business'}`,
-      hint: 'Run it yourself, a manager, or sell',
+      hint: 'Staff, prices, ads, growing, a manager, or sell',
       question: 'What do you do?',
     },
   ],

@@ -110,6 +110,15 @@ export interface OwnedBusiness {
   /** Days worked there this week (reset on Monday). */
   daysWorked: number;
   lastWorkedDay: number;
+  /** 1 = one location, 2 = a second location, 3 = a chain (business.ts). */
+  size?: number;
+  /** Employees on the payroll (each brings in more customers). */
+  staff?: number;
+  price?: 'cheap' | 'normal' | 'premium';
+  /** 0 = none, 1 = local ads, 2 = a big campaign. */
+  marketing?: number;
+  /** Rentals: how many flats or houses you own. */
+  units?: number;
 }
 
 export interface BusinessDef {

@@ -135,3 +135,25 @@ describe('living off your businesses', () => {
     expect(financiallyFree({ ...s, businesses: [] })).toBe(false);
   });
 });
+
+describe('growing a business', () => {
+  it('a chain with staff makes far more than one location', async () => {
+    const { businessWeek } = await import('./business');
+    const { BUSINESSES } = await import('./content');
+    const def = BUSINESSES.find((d) => d.id === 'food_truck')!;
+    const base = { id: 'food_truck', reputation: 80, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 };
+    const one = businessWeek(rich(), def, base).profit;
+    const chain = businessWeek(rich(), def, { ...base, size: 3, staff: 5, marketing: 1 }).profit;
+    const understaffed = businessWeek(rich(), def, { ...base, size: 3, staff: 0 }).profit;
+    expect(chain).toBeGreaterThan(one * 5);
+    expect(understaffed).toBeLessThan(chain);
+  });
+
+  it('grow, hire and set prices from the business picker', () => {
+    let s: GameState = { ...rich(), businesses: [{ id: 'cleaning', reputation: 70, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 }] };
+    s = { ...tick(s, 'biz_grow_cleaning'), pendingChoice: null, hour: 10 };
+    s = { ...tick(s, 'biz_hire_cleaning'), pendingChoice: null, hour: 10 };
+    s = { ...tick(s, 'biz_price_premium_cleaning'), pendingChoice: null, hour: 10 };
+    expect(s.businesses[0]).toMatchObject({ size: 2, staff: 1, price: 'premium' });
+  });
+});

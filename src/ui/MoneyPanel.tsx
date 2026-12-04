@@ -1,7 +1,7 @@
 // The Money tab: net worth, accounts you can move money into and out of,
 // your house's value, debts, and the businesses you own.
 
-import { expectedProfit } from '../engine/business';
+import { expectedProfit, isRental, SIZE_NAMES, STAFF_NEEDED } from '../engine/business';
 import { BUSINESSES } from '../engine/content';
 import { ACCOUNTS, accountBlocker, balance, debts, houseValue, netWorth, type AccountId } from '../engine/money';
 import type { GameState } from '../engine/types';
@@ -85,6 +85,17 @@ export function MoneyPanel({ state, onMove }: Props) {
                 <div className="account-hint">
                   {b.manager ? 'Run by a manager' : `You worked ${b.daysWorked}/2 days this week`} · about{' '}
                   {fmt(profit)}/week before tax
+                </div>
+                {/* Size, staff and choices at a glance (business.ts). */}
+                <div className="account-hint">
+                  {isRental(def)
+                    ? `${b.units ?? 1} ${(b.units ?? 1) === 1 ? 'property' : 'properties'}`
+                    : [
+                        SIZE_NAMES[b.size ?? 1],
+                        `${b.staff ?? 0} staff${(b.staff ?? 0) < STAFF_NEEDED[b.size ?? 1] ? ` (needs ${STAFF_NEEDED[b.size ?? 1]})` : ''}`,
+                        `${b.price ?? 'normal'} prices`,
+                        ['no ads', 'local ads', 'big campaign'][b.marketing ?? 0],
+                      ].join(' · ')}
                 </div>
               </div>
               <strong>{b.reputation}</strong>
