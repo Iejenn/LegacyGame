@@ -118,14 +118,22 @@ export function routineAction(s: GameState): string {
   return 'wait';
 }
 
-export function pauseReason(entries: LogEntry[], s: GameState): string | null {
+/** Low health only pauses a skip when it gets worse than it was when you pressed
+ *  the button (drops under 40, then 20, then 10). Otherwise a skip started at
+ *  health 30 would stop every single hour, even while you're recovering. */
+const healthAlarm = (start: number, now: number) =>
+  [40, 20, 10].some((line) => now < line && start >= line)
+    ? `Your health is getting dangerously low (${Math.round(now)}). Eat, sleep somewhere safe, or see a doctor.`
+    : null;
+
+export function pauseReason(entries: LogEntry[], s: GameState, startHealth = 100): string | null {
   if (!s.alive) return 'You died.';
   if (s.pendingChoice) return 'Something needs your decision.';
   // Out of jail: stop so you can pick up your life again.
   if (entries.some((e) => e.text.startsWith('Released.'))) return "You're out of jail.";
   // Inside, bill notices can't be acted on, so they don't stop the skip.
   // You'll see the consequences in the log when you get out.
-  if (isJailed(s)) return s.needs.health < 40 ? 'Your health is getting dangerously low.' : null;
+  if (isJailed(s)) return healthAlarm(startHealth, s.needs.health);
   // Hungry/tired/smelly/sad warnings are the routine's job to handle; anything
   // else (overdue rent, no-shows, getting fired, illness) needs you. Starving
   // with no money is checked separately below.
@@ -136,7 +144,8 @@ export function pauseReason(entries: LogEntry[], s: GameState): string | null {
   if (promo) return 'You got promoted!';
   const big = entries.find((e) => /^(👶|🎓)/.test(e.text));
   if (big) return big.text.startsWith('👶') ? 'Your baby is born!' : 'You graduated!';
-  if (s.needs.health < 40) return 'Your health is getting dangerously low.';
+  const health = healthAlarm(startHealth, s.needs.health);
+  if (health) return health;
   const canEat = ['cook_home', 'eat_cheap', 'soup_kitchen', 'dumpster_dive'].some((id) => can(s, id));
   if (s.needs.food < 15 && !canEat && s.money < 6) return "You're starving and can't afford food.";
   return null;
@@ -280,7 +289,7 @@ export function skip(state: GameState, length: SkipLength): GameState {
       continue;
     }
     s = next;
-    reason = pauseReason(newEntries, s);
+    reason = pauseReason(newEntries, s, state.needs.health);
     if (reason) break;
   }
 
