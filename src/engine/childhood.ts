@@ -614,15 +614,34 @@ export function answerMoment(s: GameState, index: number): GameState {
   return { ...out, rngState: rng.state, childhood: { ...c, moment: undefined, story: [...c.story, `${m.id}|   ${m.text} ${option.label}: ${outcome.text}`] } };
 }
 
-/** Next birthday. At 18 the childhood ends and real life begins. */
+/** A new life can stay at home after 18 and decide when to move out, up to this age. */
+export const MOVE_OUT_MAX = 26;
+
+/** Old enough to choose to leave home (new lives only; heirs grow up until their start age). */
+export const canMoveOut = (s: GameState) => !!s.childhood?.fresh && s.childhood.age >= 18;
+
+/** The age this childhood ends at if you keep pressing "Next birthday". */
+export const childhoodEnd = (s: GameState) => (s.childhood?.fresh ? MOVE_OUT_MAX : s.startAge);
+
+/** Next birthday. Heirs: at their start age real life begins. New lives: you decide when to move out. */
 export function nextYear(s: GameState): GameState {
   const c = s.childhood;
   if (!c || c.moment) return s;
-  // Childhood ends at the age this life starts (18 for an heir, 18–26 for a new life).
-  // Pocket money from age 6: what you don't spend, you keep.
-  const pocket = c.age >= 6 ? 15 : 0;
+  // Pocket money from age 6; living at home after 18 you save a bit more from odd jobs.
+  const pocket = c.age >= 18 ? 100 : c.age >= 6 ? 15 : 0;
+  if (c.fresh) {
+    if (c.age >= MOVE_OUT_MAX) return moveOut(s);
+    return { ...s, money: s.money + pocket, childhood: { ...c, age: c.age + 1 } };
+  }
   if (c.age + 1 < s.startAge) return { ...s, money: s.money + pocket, childhood: { ...c, age: c.age + 1 } };
   return finishChildhood(s);
+}
+
+/** Leave home now: real life starts at your current age. */
+export function moveOut(s: GameState): GameState {
+  const c = s.childhood;
+  if (!c || c.moment || !c.fresh || c.age < 18) return s;
+  return finishChildhood({ ...s, startAge: c.age });
 }
 
 /** End the childhood. Skipping it gives a new life the normal $250 start. */
@@ -630,14 +649,15 @@ export function finishChildhood(s: GameState, skipped = false): GameState {
   const c = s.childhood;
   if (!c) return s;
   let out: GameState = { ...s, childhood: undefined };
-  if (c.fresh && skipped) out = { ...out, money: START_MONEY };
+  // A new life that skips leaves at 18 (or right now, if already older) with the normal start money.
+  if (c.fresh && skipped) out = { ...out, money: Math.max(START_MONEY, s.money), startAge: Math.max(18, c.age) };
   // Rags to riches: whatever you saved, you leave home with nothing.
   if (s.challenge === 'broke') out = { ...out, money: 0 };
   const most = Object.entries(c.focus).sort((a, b) => b[1] - a[1])[0];
   // Years of studying hard get you through high school.
   if ((c.focus.study ?? 0) >= 6) out = tag(out, 'has_diploma');
   const lines = [
-    ...(c.fresh ? [`At ${s.startAge} you're out the door with $${out.money}: everything you saved growing up.`] : []),
+    ...(c.fresh ? [`At ${out.startAge} you're out the door with $${out.money}: everything you saved growing up.`] : []),
     most ? `Looking back, your childhood was mostly ${FOCUSES.find((f) => f.id === most[0])?.label.toLowerCase()}.` : 'Your childhood went by in a blur.',
     ...((c.focus.study ?? 0) >= 6 ? ['All that studying paid off: you have your high school diploma. 🎓'] : []),
   ];

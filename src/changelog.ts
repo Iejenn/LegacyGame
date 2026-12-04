@@ -13,7 +13,8 @@ export const CHANGELOG: Release[] = [
     title: 'Even more growing up',
     notes: [
       'Twice as many childhood moments: 88 instead of 43. Peekaboo, a cardboard box, a snow day, a lemonade stand, the spelling bee, your first concert, the school final, your first car and your last day of school.',
-      'Lives that start after 18 now get moments in those last years at home too: paying rent to your parents, evening courses, a school reunion, a backpacking trip.',
+      'Played from birth, you now decide when to leave home: at 18, or stay up to 26 and save $100 a year from odd jobs. Skipping the childhood sends you out at 18.',
+      'Those extra years at home get their own moments: paying rent to your parents, evening courses, a school reunion, a backpacking trip.',
     ],
   },
   {
