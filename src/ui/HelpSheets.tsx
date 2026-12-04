@@ -1,12 +1,12 @@
 // "How to play" and "What's new": the onboarding the game was missing.
 // Both are bottom sheets, like the job offers popup.
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CHANGELOG } from '../changelog';
 import { GROCERY_MEALS, GROCERY_PRICE } from '../engine/food';
 import { ROOM_DEPOSIT, ROOM_RENT } from '../engine/housing';
 
-function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+function Sheet({ label, onClose, children, footer }: { label: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   // Lock the page behind the popup so only the popup scrolls.
   useEffect(() => {
     const { overflow } = document.body.style;
@@ -19,9 +19,11 @@ function Sheet({ label, onClose, children }: { label: string; onClose: () => voi
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
       <section className="sheet help" onClick={(e) => e.stopPropagation()}>
         {children}
-        <button className="primary sheet-close" onClick={onClose}>
-          Got it
-        </button>
+        {footer ?? (
+          <button className="primary sheet-close" onClick={onClose}>
+            Got it
+          </button>
+        )}
       </section>
     </div>
   );
@@ -59,6 +61,12 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
         something needs you.
       </p>
 
+      <h3>People</h3>
+      <p className="sheet-text">
+        You start with a family (People tab). Call them: close relatives can lend money, put you up for a while, or
+        leave you something one day. Friends and family with jobs can put in a word for you at their work.
+      </p>
+
       <h3>A good first week</h3>
       <ol className="help-list">
         <li>Street: day labour (6:00–9:00, $70 cash) or begging. Sleep at the shelter before 20:00.</li>
@@ -72,6 +80,47 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
           is $6 a meal. The soup kitchen is free.
         </li>
       </ol>
+    </Sheet>
+  );
+}
+
+/** Shown before a year skip: a year is a big piece of one life. */
+export function YearWarning({ onConfirm, onClose }: { onConfirm: (dontAsk: boolean) => void; onClose: () => void }) {
+  const [dontAsk, setDontAsk] = useState(false);
+  return (
+    <Sheet
+      label="Skip a year?"
+      onClose={onClose}
+      footer={
+        <>
+          <label className="year-dontask">
+            <input type="checkbox" checked={dontAsk} onChange={(e) => setDontAsk(e.target.checked)} /> Don't ask again
+          </label>
+          <div className="year-buttons">
+            <button className="mini-btn" onClick={onClose}>
+              Cancel
+            </button>
+            <button className="primary" onClick={() => onConfirm(dontAsk)}>
+              Skip a year
+            </button>
+          </div>
+        </>
+      }
+    >
+      <div className="sheet-kicker">Skip a whole year?</div>
+      <ul className="help-list">
+        <li>Your routine runs for 365 days: work, eat, sleep, classes, bills.</li>
+        <li>
+          <strong>Decisions are made for you.</strong> It always picks the safe option, so you'll miss chances (and
+          risks). You can read what it chose in the log.
+        </li>
+        <li>No job hunting, moving, shopping, dating or crime while skipping.</li>
+        <li>
+          It only stops for big things: losing your job or home, jail, a birth, a death in the family, serious illness,
+          or your own death.
+        </li>
+        <li>Relationships cool down if you never see anyone. Call your family first.</li>
+      </ul>
     </Sheet>
   );
 }

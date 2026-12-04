@@ -25,7 +25,7 @@ export function JobPanel({ state }: { state: GameState }) {
           </div>
         </div>
         <div className="job-pay">
-          ${payFor(level.payPerShift, state.day)}
+          ${payFor(level.payPerShift, state.day, state)}
           <span>/shift</span>
         </div>
       </div>
@@ -47,7 +47,7 @@ export function JobPanel({ state }: { state: GameState }) {
 
       {next ? (
         <div className="job-line">
-          Next: <strong>{next.title}</strong> (${payFor(next.payPerShift, state.day)}/shift) —{' '}
+          Next: <strong>{next.title}</strong> (${payFor(next.payPerShift, state.day, state)}/shift) —{' '}
           {blockers && blockers.length > 0
             ? `needs ${blockers.join(', ')}`
             : `you qualify. Chance at Friday's review: ${Math.round(promotionChance(state) * 100)}% (goes up every week you wait). Work Friday's shift to be reviewed.`}

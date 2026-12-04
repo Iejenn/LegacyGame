@@ -14,6 +14,8 @@ import { CRIMES } from './content';
 import { skillLevel } from './careers';
 import { needsSkillText } from './skills';
 import { worldMod } from './world';
+import { isWorkday } from './calendar';
+import { dayRoll } from './rng';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { CrimeDef, GameState, LogEntry } from './types';
 import type { Rng } from './rng';
@@ -28,6 +30,7 @@ export function catchChance(s: GameState, crime: CrimeDef): number {
   chance += worldMod(s, 'catch');
   chance -= skillLevel(s, 'stealth') * 0.015; // practice makes you careful
   if (s.tags.includes('trait_clumsy')) chance += 0.05;
+  if (s.tags.includes('trait_street_smart')) chance -= 0.05;
   if (s.tags.includes('known_thief')) chance += 0.04; // the street knows your face
   return Math.max(0.03, Math.min(0.9, chance));
 }
@@ -133,7 +136,114 @@ const serveTime: ActionDef = {
   }),
 };
 
-export const CRIME_ACTIONS: ActionDef[] = [serveTime, ...CRIMES.map(crimeAction)];
+// ---------- The rest of the criminal life ----------
+
+const SHARK_LOAN = 500;
+
+const loanShark: ActionDef = {
+  // Fast cash with teeth: miss payments and someone comes to collect.
+  id: 'loan_shark',
+  category: 'crime',
+  icon: '🦈',
+  label: `Borrow $${SHARK_LOAN} from Sal`,
+  hint: '$90 a week for 8 weeks · no credit check · missing a payment hurts, literally',
+  hidden: (s) => !s.tags.includes('criminal') && !s.tags.includes('knows_dealer'),
+  unavailableReason: (s) => {
+    if (s.bills.some((b) => b.id === 'shark')) return 'You already owe Sal.';
+    if (s.tags.includes('owes_shark')) return 'Sal doesn\'t lend to people who stiffed him.';
+    return null;
+  },
+  resolve: (s) => ({
+    hours: 1,
+    mode: 'awake',
+    effects: {
+      money: SHARK_LOAN,
+      addBills: [
+        {
+          id: 'shark',
+          label: 'Sal (loan)',
+          amount: 90,
+          everyDays: 7,
+          nextDueDay: s.day + 7,
+          missed: 0,
+          graceDays: 2,
+          remainingPayments: 8,
+          onDefaultRemoveTags: [],
+          onDefaultAddTags: ['owes_shark'],
+          onDefaultText: 'You missed Sal\'s payment. A car slows down next to you on the street, then drives on. A warning.',
+        },
+      ],
+    },
+    text: `Sal counts out $${SHARK_LOAN} in twenties. "Ninety a week. Don't make me come find you."`,
+  }),
+};
+
+const launder: ActionDef = {
+  // A business makes dirty money look clean and gets the police off your back.
+  id: 'launder',
+  category: 'crime',
+  icon: '🧺',
+  label: 'Launder money through your business',
+  hint: 'Heat −30 · costs 10% of your cash in "consulting fees" · once a week',
+  hidden: (s) => s.businesses.length === 0 || !s.tags.includes('criminal'),
+  unavailableReason: (s) => {
+    if ((s.counters.heat ?? 0) < 10) return 'Nothing to hide right now (heat 10+).';
+    if (s.day - (s.counters.launder_day ?? -99) < 7) return 'Once a week, or the books look strange.';
+    return null;
+  },
+  resolve: (s) => ({
+    hours: 3,
+    mode: 'awake',
+    effects: { money: -Math.round(s.money * 0.1), counters: { heat: -30 }, markDay: ['launder_day'] },
+    text: 'Invoices for services nobody received. On paper, your business had a great week.',
+  }),
+};
+
+const probationCheckin: ActionDef = {
+  id: 'probation_checkin',
+  category: 'crime',
+  icon: '📋',
+  label: 'Check in with your probation officer',
+  hint: 'Once a week while on probation · miss it and you go back inside',
+  hidden: (s) => (s.counters.probation_until ?? 0) <= s.day,
+  unavailableReason: (s) => {
+    if (!isWorkday(s.day) || s.hour < 9 || s.hour >= 17) return 'The office is open Mon–Fri, 9:00–17:00.';
+    if (s.day - (s.counters.probation_check ?? 0) < 5) return 'You checked in this week.';
+    return null;
+  },
+  resolve: (s) => ({
+    hours: 2,
+    mode: 'awake',
+    effects: { markDay: ['probation_check'], needs: { mood: -2 } },
+    text: `Forty minutes in a plastic chair, five minutes of questions. ${Math.max(0, (s.counters.probation_until ?? 0) - s.day)} days of probation left.`,
+  }),
+};
+
+const reentry: ActionDef = {
+  // The way back: employers take a chance on people who did the program.
+  id: 'reentry_program',
+  category: 'crime',
+  icon: '🌱',
+  label: 'Join a reentry program',
+  hint: '6 hours · free · employers stop holding your record against you',
+  hidden: (s) => !s.tags.includes('has_record') || s.tags.includes('reentry'),
+  unavailableReason: (s) => (!isWorkday(s.day) || s.hour < 9 || s.hour > 11 ? 'Sessions start weekdays 9:00–11:00.' : null),
+  resolve: () => ({
+    hours: 6,
+    mode: 'awake',
+    effects: { addTags: ['reentry'], addSkillXp: { discipline: 40 }, needs: { mood: 10 } },
+    text: 'A day of CV workshops, mock interviews and people who have been exactly where you are. You leave with a certificate and a phone number.',
+  }),
+};
+
+export const CRIME_ACTIONS: ActionDef[] = [
+  serveTime,
+  probationCheckin,
+  reentry,
+  loanShark,
+  launder,
+  ...CRIMES.map(crimeAction),
+];
 
 /** Midnight: heat cools down, release from jail. */
 export function processCrimeAtMidnight(s: GameState): GameState {
@@ -145,9 +255,36 @@ export function processCrimeAtMidnight(s: GameState): GameState {
       day: state.day,
       hour: state.hour,
       kind: 'warning',
-      text: 'Released. You walk out with a plastic bag of your things and a record that follows you.',
+      text: 'Released. You walk out with a plastic bag of your things and a record that follows you. 60 days of probation: check in every week (Crime tab).',
     };
-    state = { ...state, counters: { ...state.counters, jail_until: 0 }, log: [...state.log, entry] };
+    state = {
+      ...state,
+      counters: { ...state.counters, jail_until: 0, probation_until: state.day + 60, probation_check: state.day },
+      log: [...state.log, entry],
+    };
+  }
+  // Probation: miss a weekly check-in and you're back inside for a week.
+  const onProbation = (state.counters.probation_until ?? 0) > state.day;
+  if (onProbation && state.day - (state.counters.probation_check ?? state.day) > 8) {
+    const entry: LogEntry = { day: state.day, hour: state.hour, kind: 'warning', text: 'You missed your probation check-in. Officers pick you up: 7 more days inside.' };
+    state = {
+      ...state,
+      job: null,
+      tags: state.tags.filter((t) => !t.startsWith('job_')),
+      counters: { ...state.counters, jail_until: state.day + 7, probation_check: state.day + 7 },
+      log: [...state.log, entry],
+    };
+  }
+  // Owing Sal: sooner or later someone comes to collect.
+  if (state.tags.includes('owes_shark') && !isJailed(state) && dayRoll(state.day, 977) < 0.05) {
+    const entry: LogEntry = { day: state.day, hour: state.hour, kind: 'warning', text: 'Two of Sal\'s guys find you behind the laundromat. "Interest." You can barely walk home.' };
+    state = {
+      ...state,
+      tags: state.tags.filter((t) => t !== 'owes_shark'),
+      money: Math.max(0, state.money - 200),
+      needs: { ...state.needs, health: Math.max(5, state.needs.health - 35), mood: Math.max(0, state.needs.mood - 20) },
+      log: [...state.log, entry],
+    };
   }
   return state;
 }

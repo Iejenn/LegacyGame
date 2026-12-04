@@ -8,7 +8,8 @@ import { isJailed } from './crime';
 import { sleepHours } from './housing';
 import { checkMilestones } from './goals';
 import { afterBusinessAction } from './business';
-import { addPerson } from './people';
+import { addChild, addPerson } from './people';
+import { freshFirstName } from './family';
 import { conditionsPass } from './conditions';
 import { getItem, getStorylet, STORYLETS } from './content';
 import { addNeeds, killPlayer, passHours } from './needs';
@@ -65,6 +66,7 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     counters[key] = Math.max(0, (counters[key] ?? 0) + delta);
     if (key.startsWith('fame_')) counters[key] = Math.min(100, counters[key]);
   }
+  for (const key of effects.markDay ?? []) counters[key] = state.day;
 
   const next: GameState = {
     ...state,
@@ -94,7 +96,12 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
       ),
     };
   }
-  return effects.addPerson ? addPerson(result, effects.addPerson) : result;
+  let withPeople = effects.addPerson ? addPerson(result, effects.addPerson) : result;
+  if (effects.addChild) {
+    const name = freshFirstName(withPeople, new Rng(state.day * 131 + withPeople.people.length));
+    withPeople = addChild(withPeople, name, effects.addChild.age, effects.addChild.metAt, 45);
+  }
+  return withPeople;
 }
 
 function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
@@ -108,6 +115,8 @@ function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
   }
   return job;
 }
+
+const CHOICE_GAP_DAYS = 6;
 
 /** Fires at most one storylet per action, so events stay readable.
  *  Storylets with choices pause the game until you answer. */
@@ -125,10 +134,20 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     if (!conditionsPass(state, storylet.when, actionId)) continue;
     if (!rng.chance(storylet.chance)) continue;
 
+    // At most one decision every few days, so skipping time stays smooth and
+    // each choice feels like a moment rather than paperwork.
+    if (storylet.choices && state.day - (state.counters.last_choice_day ?? -99) < CHOICE_GAP_DAYS) continue;
     // Never pause on a choice you can't answer: at least one option must be open.
     if (storylet.choices && storylet.choices.every((c) => choiceBlocker(state, c) !== null)) continue;
 
-    const seen = { ...state, counters: { ...state.counters, [`seen_day_${storylet.id}`]: state.day } };
+    const seen = {
+      ...state,
+      counters: {
+        ...state.counters,
+        [`seen_day_${storylet.id}`]: state.day,
+        ...(storylet.choices ? { last_choice_day: state.day } : {}),
+      },
+    };
     const marked = storylet.once ? { ...seen, tags: [...seen.tags, seenTag] } : seen;
     if (storylet.choices) {
       return { ...addLog(marked, fillNames(marked, storylet.text), 'choice'), pendingChoice: storylet.id };
@@ -148,7 +167,12 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
 export function fillNames(s: GameState, text: string): string {
   const pick = (roles: string[]) =>
     [...s.people].sort((a, b) => b.closeness - a.closeness).find((p) => roles.includes(p.role))?.name;
+  const first = (name: string | undefined) => name?.split(' ')[0];
   return text
+    .replaceAll('{parent}', first(pick(['parent'])) ?? 'your mother')
+    .replaceAll('{sibling}', first(pick(['sibling'])) ?? 'your brother')
+    .replaceAll('{grandparent}', first(pick(['grandparent'])) ?? 'your grandmother')
+    .replaceAll('{roommate}', first(pick(['roommate'])) ?? 'your roommate')
     .replaceAll('{partner}', pick(['spouse', 'partner', 'dating']) ?? 'your partner')
     .replaceAll('{child}', pick(['child']) ?? 'your kid')
     .replaceAll('{friend}', pick(['friend']) ?? 'a friend')

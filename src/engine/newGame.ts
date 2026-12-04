@@ -4,11 +4,10 @@
 
 import { BACKGROUNDS, getItem, TRAITS } from './content';
 import { addNeeds } from './needs';
+import { addStartingFamily, randomFullName } from './family';
 import { Rng } from './rng';
 import type { GameState, StartEffects, TraitDef } from './types';
 
-// Picked from the seed so the same seed always gives the same person.
-const NAMES = ['Alex Morgan', 'Sam Rivera', 'Jordan Blake', 'Casey Novak', 'Riley Quinn', 'Jamie Cole', 'Taylor Reed', 'Drew Harper'];
 
 export const INTRO_TEXT = [
   'This morning your parents put your bag on the porch and locked the door.',
@@ -54,7 +53,8 @@ export function newGame(seed: number = Date.now()): GameState {
   const birthdayDoy = rng.int(0, 364);
 
   let state: GameState = {
-    name: NAMES[Math.abs(seed | 0) % NAMES.length],
+    // 60 × 60 first and last names, picked from the seed.
+    name: randomFullName(rng),
     day: 1,
     hour: 14, // kicked out after lunch
     money: 25,
@@ -84,12 +84,19 @@ export function newGame(seed: number = Date.now()): GameState {
 
   state = applyStart(state, background.start);
   for (const trait of traits) state = applyStart(state, trait.start);
+  // Family: parents, maybe siblings and a grandparent (People tab).
+  state = addStartingFamily(state, rng, startAge);
+  state = { ...state, rngState: rng.state };
+  const closest = [...state.people].sort((a, b) => b.closeness - a.closeness)[0];
 
   const lines = [
     background.intro,
     INTRO_TEXT[0],
     `You have $${state.money}, the clothes you are wearing, and nowhere to go.`,
     `Your traits: ${traits.map((t) => t.name).join(' and ')}. (See the You tab.)`,
+    ...(closest && closest.closeness >= 40
+      ? [`${closest.name.split(' ')[0]} texts: "I heard. If you need anything, call me." (People tab)`]
+      : ['Your family isn\'t answering. You\'re on your own for now. (People tab)']),
     // Newest line shows first: point new players at the way out.
     'Tip: day labour on the Street pays $70 cash (6:00–9:00). The guide is under You → How to play.',
   ];

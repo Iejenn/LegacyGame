@@ -6,7 +6,7 @@
 
 import { ITEMS } from './content';
 import { worldMod } from './world';
-import { CAREER_ACTIONS } from './careers';
+import { CAREER_ACTIONS, TAG_NAMES } from './careers';
 import { isJailed, CRIME_ACTIONS } from './crime';
 import { EDUCATION_ACTIONS } from './education';
 import { ECONOMY_ACTIONS } from './economy';
@@ -225,6 +225,8 @@ function itemActions(): ActionDef[] {
     hint: `1 hour · ${item.description}`,
     unavailableReason: (s: GameState) => {
       if (s.inventory.includes(item.id)) return 'You already have one.';
+      const missing = (item.requiresTags ?? []).find((t) => !s.tags.includes(t));
+      if (missing) return `You need ${TAG_NAMES[missing] ?? missing} first.`;
       if (s.hour < 9 || s.hour >= 20) return 'Shops are open 9:00–20:00.';
       if (s.money < item.price) return `You need $${item.price}.`;
       return null;

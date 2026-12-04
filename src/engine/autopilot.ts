@@ -11,7 +11,7 @@
 
 import { getAction } from './actions';
 import { isWorkday } from './calendar';
-import { getCareer } from './content';
+import { getCareer, getStorylet } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
 import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
@@ -19,12 +19,12 @@ import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
 // Homeless: keep this much aside for a room before spending on motels.
 const ROOM_SAVINGS = ROOM_RENT + ROOM_DEPOSIT + 300;
 import { balance, moveMoney } from './money';
-import { NEED_WARNINGS, tickDetailed } from './tick';
+import { NEED_WARNINGS, choiceBlocker, resolveChoice, tickDetailed } from './tick';
 import type { GameState, LogEntry } from './types';
 
-export type SkipLength = 'day' | 'week' | 'month';
+export type SkipLength = 'day' | 'week' | 'month' | 'year';
 
-const SKIP_DAYS: Record<SkipLength, number> = { day: 1, week: 7, month: 30 };
+const SKIP_DAYS: Record<SkipLength, number> = { day: 1, week: 7, month: 30, year: 365 };
 const WAKE_HOUR = 6;
 
 const can = (s: GameState, id: string) => {
@@ -74,6 +74,8 @@ export function routineAction(s: GameState): string {
   if (isJailed(s)) return 'serve_time';
   // Don't miss a shift for breakfast: work first unless you're starving.
   if (n.food >= 15 && can(s, 'work_shift')) return 'work_shift';
+  // Probation check-ins are part of the routine (after work): missing one means jail.
+  if (can(s, 'probation_checkin')) return 'probation_checkin';
   // Shift coming up? Eat beforehand so you don't work hungry.
   const preShift = s.job && s.hour >= 4 && s.hour < 9;
   if (n.food < 45 || (preShift && n.food < 70)) {
@@ -202,8 +204,35 @@ function describeRoutine(routine: Record<string, { count: number; money: number 
 }
 
 /** Fast-forwards until the target morning or until something needs you. */
+/** Year skip: decisions are made for you. Picks the safe answer: an open
+ *  option without a gamble, and of those the one that costs least. */
+export function safeChoiceIndex(s: GameState): number {
+  const storylet = s.pendingChoice ? getStorylet(s.pendingChoice) : undefined;
+  const options = (storylet?.choices ?? [])
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => choiceBlocker(s, c) === null);
+  if (options.length === 0) return -1;
+  const cost = (c: (typeof options)[number]['c']) => (c.chance !== undefined ? 1e6 : 0) - (c.success.effects.money ?? 0);
+  return [...options].sort((a, b) => cost(a.c) - cost(b.c))[0].i;
+}
+
+/** A year skip only stops for life-changing things, judged by what changed. */
+function bigChange(before: GameState, after: GameState): string | null {
+  if (!after.alive) return 'You died.';
+  if (before.job && !after.job) return 'You lost your job.';
+  if (before.tags.includes('has_address') && !after.tags.includes('has_address')) return 'You lost your home.';
+  if (!isJailed(before) && isJailed(after)) return "You're in jail.";
+  const kids = (g: GameState) => g.people.filter((p) => p.role === 'child').length;
+  if (kids(after) > kids(before)) return 'A child joined your family!';
+  const family = (g: GameState) => g.people.filter((p) => p.role === 'parent' || p.role === 'grandparent' || p.role === 'spouse').length;
+  if (family(after) < family(before)) return 'Someone close to you is gone.';
+  if (after.needs.health < 30) return 'Your health is getting dangerously low.';
+  return null;
+}
+
 export function skip(state: GameState, length: SkipLength): GameState {
   if (!state.alive || state.pendingChoice) return state;
+  const year = length === 'year';
 
   const targetDay = state.day + SKIP_DAYS[length];
   const startMoney = state.money;
@@ -214,7 +243,7 @@ export function skip(state: GameState, length: SkipLength): GameState {
   let reason: string | null = null;
 
   // Hard cap so a bug can never freeze the game.
-  for (let i = 0; i < 2000; i++) {
+  for (let i = 0; i < (year ? 20000 : 2000); i++) {
     if (s.day > targetDay || (s.day === targetDay && s.hour >= WAKE_HOUR)) break;
     s = topUpCash(s);
     const lastBefore = s.log[s.log.length - 1];
@@ -233,6 +262,21 @@ export function skip(state: GameState, length: SkipLength): GameState {
     // New entries = everything after the last entry we had (log may be capped).
     const newEntries = next.log.slice(next.log.lastIndexOf(lastBefore) + 1);
     happened.push(...newEntries);
+    if (year) {
+      // Decide for the player, then only stop for life-changing things.
+      let decided = next;
+      if (decided.pendingChoice) {
+        const idx = safeChoiceIndex(decided);
+        const label = idx >= 0 ? getStorylet(decided.pendingChoice)?.choices?.[idx].label : null;
+        decided = idx >= 0 ? resolveChoice(decided, idx) : { ...decided, pendingChoice: null };
+        if (label) decided = { ...decided, log: [...decided.log, { day: decided.day, hour: decided.hour, kind: 'event', text: `🤖 Decided for you: "${label}"` }] };
+        happened.push(...decided.log.slice(decided.log.lastIndexOf(next.log[next.log.length - 1]) + 1));
+      }
+      reason = bigChange(s, decided);
+      s = decided;
+      if (reason) break;
+      continue;
+    }
     s = next;
     reason = pauseReason(newEntries, s);
     if (reason) break;
@@ -240,7 +284,8 @@ export function skip(state: GameState, length: SkipLength): GameState {
 
   // Keep the story readable: drop the routine's own "you did X" lines,
   // keep events, paydays, warnings and choices.
-  const kept = happened.filter((e) => e.kind !== 'action');
+  // A year is too long to replay line by line: keep the moments that matter.
+  const kept = happened.filter((e) => e.kind !== 'action' && !(year && e.text.startsWith('Payday')));
   const days = s.day - state.day;
   const delta = s.money - startMoney;
   const summary: LogEntry = {

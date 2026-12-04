@@ -36,7 +36,8 @@ describe('v0.9', () => {
   it('promotion odds rise every review you wait', () => {
     const s = base({ job: job() });
     const first = promotionChance(s);
-    expect(promotionChance(base({ job: job({ reviewsWaited: 2 }) }))).toBeCloseTo(first + 0.3);
+    expect(promotionChance(base({ job: job({ reviewsWaited: 2 }) }))).toBeCloseTo(first + 0.1);
+    expect(promotionChance(base({ job: job({ reviewsWaited: 60 }) }))).toBeCloseTo(Math.min(1, first * 3));
   });
 
   it('the alarm cuts sleep short', () => {

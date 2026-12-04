@@ -69,5 +69,90 @@
         "discipline": 100
       }
     }
+  },
+  {
+    "id": "foster_kid",
+    "name": "Foster kid",
+    "intro": "You aged out of foster care on your birthday. The caseworker shook your hand and wished you luck.",
+    "start": {
+      "skills": {
+        "discipline": 50
+      }
+    }
+  },
+  {
+    "id": "army_vet",
+    "name": "Army veteran",
+    "intro": "Four years in the army, then nothing. The discharge papers don't pay rent.",
+    "start": {
+      "skills": {
+        "fitness": 200,
+        "discipline": 200
+      },
+      "items": [
+        "driving_license"
+      ]
+    }
+  },
+  {
+    "id": "ex_con",
+    "name": "Just released",
+    "intro": "Eighteen months inside for something stupid you did at nineteen. The gate closes behind you.",
+    "start": {
+      "tags": [
+        "has_record"
+      ],
+      "skills": {
+        "stealth": 100
+      },
+      "counters": {
+        "rep_petty": 10
+      }
+    }
+  },
+  {
+    "id": "care_aide",
+    "name": "Former care aide",
+    "intro": "You looked after old people at a care home until it was sold and 'restructured'.",
+    "start": {
+      "skills": {
+        "care": 200,
+        "people": 50
+      }
+    }
+  },
+  {
+    "id": "farm_kid",
+    "name": "Farm kid",
+    "intro": "You grew up fixing tractors and fences. The city has neither.",
+    "start": {
+      "skills": {
+        "handiwork": 200,
+        "fitness": 100
+      }
+    }
+  },
+  {
+    "id": "art_school",
+    "name": "Art school dropout",
+    "intro": "Two years of art school, one unpaid internship, and a sketchbook full of faces.",
+    "start": {
+      "skills": {
+        "painting": 150
+      },
+      "items": [
+        "paints"
+      ]
+    }
+  },
+  {
+    "id": "gamer",
+    "name": "Gamer",
+    "intro": "You built your own PC at fourteen. You pawned it last week.",
+    "start": {
+      "skills": {
+        "tech": 150
+      }
+    }
   }
 ]

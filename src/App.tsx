@@ -22,7 +22,24 @@ import { LifeLog } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
-import { HowToPlay, WhatsNew } from './ui/HelpSheets';
+import { HowToPlay, WhatsNew, YearWarning } from './ui/HelpSheets';
+
+const YEAR_KEY = 'legacy-year-noask';
+// localStorage can throw (private mode): treat that as "not set".
+const localStorageGet = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const localStorageSet = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    // Not saved: the warning just shows again next time.
+  }
+};
 
 // The guide opens by itself the first time someone starts a life.
 const HOWTO_KEY = 'legacy-howto-seen';
@@ -42,6 +59,7 @@ export default function App() {
   // The job offers popup opens right after a job search, for that search only.
   const [offersFrom, setOffersFrom] = useState<string | null>(null);
   const [help, setHelp] = useState<'howto' | 'news' | null>(null);
+  const [yearAsk, setYearAsk] = useState(false);
   const closeHelp = () => {
     if (help === 'howto') {
       try {
@@ -110,7 +128,16 @@ export default function App() {
   const handleLifestyle = (id: number) => setState((prev) => setLifestyle(prev, id));
   const handleAlarm = (hour: number | null) => setState((prev) => setAlarm(prev, hour));
   const handleMove = (account: AccountId, amount: number) => setState((prev) => moveMoney(prev, account, amount));
-  const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
+  // A year skip asks first (unless you ticked "don't ask again").
+  const handleSkip = (length: SkipLength) => {
+    if (length === 'year' && localStorageGet(YEAR_KEY) !== '1') return setYearAsk(true);
+    setState((prev) => skip(prev, length));
+  };
+  const confirmYear = (dontAsk: boolean) => {
+    if (dontAsk) localStorageSet(YEAR_KEY, '1');
+    setYearAsk(false);
+    setState((prev) => skip(prev, 'year'));
+  };
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   const handleHeir = (childId: number) => setState((prev) => continueAsHeir(prev, childId));
   const startNewLife = () => setState(() => newGame());
@@ -160,6 +187,7 @@ export default function App() {
         <OffersSheet state={state} source={offersFrom} onApply={handleAction} onClose={() => setOffersFrom(null)} />
       )}
       {helpSheet}
+      {yearAsk && <YearWarning onConfirm={confirmYear} onClose={() => setYearAsk(false)} />}
     </main>
   );
 }

@@ -10,12 +10,12 @@
 // A child under 18 is raised by relatives and takes over at 18.
 
 import { ageOn } from './age';
-import { getItem } from './content';
+import { getItem, getTrait } from './content';
 import { applyStart, rollTraits } from './newGame';
 import { personAge } from './people';
 import { HOUSE_TAGS } from './purchases';
 import { Rng } from './rng';
-import type { GameState, Person } from './types';
+import type { GameState, Person, TraitDef } from './types';
 
 const INHERIT_MONEY = 0.7;
 const INHERIT_SKILLS = 0.2;
@@ -35,12 +35,23 @@ export function inheritanceSummary(s: GameState) {
   };
 }
 
+/** An heir takes after the parent: often one of their traits, plus one of
+ *  their own. So family lines drift but keep a resemblance. */
+function inheritTraits(parent: GameState, rng: Rng): TraitDef[] {
+  const fresh = rollTraits(rng);
+  const fromParent = parent.traitIds.map((id) => getTrait(id)).filter((t): t is TraitDef => !!t);
+  if (fromParent.length === 0 || !rng.chance(0.6)) return fresh;
+  const kept = fromParent[rng.int(0, fromParent.length - 1)];
+  const other = fresh.find((t) => t.id !== kept.id && !t.excludes?.includes(kept.id) && !kept.excludes?.includes(t.id));
+  return other ? [kept, other] : [kept];
+}
+
 export function continueAsHeir(parent: GameState, childId: number): GameState {
   const child = parent.people.find((p) => p.id === childId && p.role === 'child');
   if (parent.alive || !child) return parent;
 
   const rng = new Rng(parent.rngState ^ (childId * 2654435761));
-  const traits = rollTraits(rng);
+  const traits = inheritTraits(parent, rng);
   const childAge = personAge(parent, child);
   // Too young to live alone: relatives raise them, and the story resumes at 18.
   const yearsLater = Math.max(0, 18 - childAge);
@@ -69,15 +80,15 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     if (xp > 0) skills[k] = xp;
   }
 
-  // Family and friends: siblings and the other parent stay in your life.
+  // Family: siblings and the other parent stay in your life, as family.
   const otherParent = parent.people.find((p) => p.id === parent.counters.baby_parent) ??
     parent.people.find((p) => p.role === 'spouse' || p.role === 'partner');
   const people: Person[] = [
     ...parent.people
       .filter((p) => p.role === 'child' && p.id !== childId)
-      .map((p) => ({ ...p, role: 'friend' as const, closeness: 55, metAt: 'home (your sibling)', livesWithYou: false, lastSeenDay: day })),
+      .map((p) => ({ ...p, role: 'sibling' as const, closeness: 55, metAt: 'home', livesWithYou: false, lastSeenDay: day })),
     ...(otherParent
-      ? [{ ...otherParent, role: 'friend' as const, closeness: 60, metAt: 'birth (your parent)', livesWithYou: false, weeklyIncome: 0, lastSeenDay: day }]
+      ? [{ ...otherParent, role: 'parent' as const, closeness: 60, metAt: 'home', livesWithYou: false, weeklyIncome: 0, lastSeenDay: day }]
       : []),
   ];
 
@@ -125,7 +136,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   const parentAge = ageOn(parent, parent.day);
   // Newest line shows first in the compact log, so the inheritance goes last.
   const lines = [
-    `Your traits: ${traits.map((t) => t.name).join(' and ')}.`,
+    `Your traits: ${traits.map((t) => t.name).join(' and ')}.${traits.some((t) => parent.traitIds.includes(t.id)) ? ` (${traits.find((t) => parent.traitIds.includes(t.id))!.name} runs in the family.)` : ''}`,
     `${parent.name} died at ${parentAge}.${yearsLater ? ' Relatives raised you until you turned 18.' : ''} You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
     `You inherit $${inherit.money.toLocaleString()}${inherit.investments ? ` plus $${inherit.investments.toLocaleString()} in savings and investments` : ''}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];

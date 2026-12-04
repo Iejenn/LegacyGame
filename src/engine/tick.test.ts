@@ -21,7 +21,7 @@ describe('tick', () => {
   });
 
   it('buying an item grants its tags', () => {
-    const start = { ...newGame(1), hour: 10 };
+    const start = { ...newGame(1), hour: 10, money: 25 };
     const s = tick(start, 'buy_sleeping_bag');
     expect(s.inventory).toContain('sleeping_bag');
     expect(s.tags).toContain('has_sleeping_bag');

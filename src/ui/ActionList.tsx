@@ -132,6 +132,7 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           {(state.job || state.tags.includes('has_address')) && <AlarmBar state={state} onChange={onAlarm} />}
           {/* Money facts in one row: weekly costs, bills and payday. */}
           <div className="owned">
+            {state.tags.includes('big_city') && <span className="chip bill">🌆 Big city · pay +30%</span>}
             {weekly > 0 && <span className="chip bill">Weekly costs ${weekly}</span>}
             {state.bills.map((bill) => (
               <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>

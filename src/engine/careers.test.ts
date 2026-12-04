@@ -38,13 +38,14 @@ describe('careers', () => {
   });
 
   it('notice board gives 1 lead, newspaper 2, phone 3 — once a day each', () => {
-    let s = { ...newGame(3), day: 2, hour: 10, tags: ['has_phone'] };
-    s = tick(s, 'search_board');
+    let s = { ...newGame(3), day: 2, hour: 10, money: 50, tags: ['has_phone'] };
+    // Random events can interrupt; this test is only about leads.
+    s = { ...tick(s, 'search_board'), pendingChoice: null };
     expect(s.leads).toHaveLength(1);
     expect(tick(s, 'search_board')).toBe(s); // already checked today
-    s = tick(s, 'search_newspaper');
+    s = { ...tick(s, 'search_newspaper'), pendingChoice: null };
     expect(s.leads).toHaveLength(3);
-    s = tick(s, 'search_phone');
+    s = { ...tick(s, 'search_phone'), pendingChoice: null };
     expect(s.leads).toHaveLength(6); // 1 + 2 + 3, never the same employer twice
     expect(new Set(s.leads.map((l) => l.careerId)).size).toBe(6);
   });
@@ -117,7 +118,7 @@ describe('careers', () => {
   });
 
   it('regional manager needs a degree, so the ladder has a ceiling', () => {
-    const s = employed({ day: 2000, skills: { leadership: 5000 }, job: job({ level: 4, performance: 95 }) });
+    const s = employed({ day: 3000, skills: { leadership: 5000 }, job: job({ level: 4, performance: 95 }) });
     expect(promotionBlockers(s)).toEqual(['a college degree']);
   });
 });

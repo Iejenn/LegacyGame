@@ -11,6 +11,16 @@ import type { Conditions, GameState, NeedKey } from './types';
 export function conditionsPass(state: GameState, when: Conditions, actionId?: string): boolean {
   // Jail is its own world: only jail events inside, never jail events outside.
   if (isJailed(state) !== !!when.inJail) return false;
+  if (when.employed !== undefined && !!state.job !== when.employed) return false;
+  if (when.minCounter) {
+    for (const [counter, min] of Object.entries(when.minCounter)) if ((state.counters[counter] ?? 0) < min) return false;
+  }
+  if (when.daysSince) {
+    for (const [counter, days] of Object.entries(when.daysSince)) {
+      const at = state.counters[counter];
+      if (at === undefined || state.day - at < days) return false;
+    }
+  }
   if (when.minHour !== undefined && state.hour < when.minHour) return false;
   if (when.maxHour !== undefined && state.hour > when.maxHour) return false;
   if (when.afterAction && (!actionId || !when.afterAction.includes(actionId))) return false;

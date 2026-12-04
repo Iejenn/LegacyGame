@@ -7,7 +7,8 @@ import { newGame } from './newGame';
 import { addPerson } from './people';
 import type { GameState } from './types';
 
-const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], ...over });
+// No starting family here: these tests count people from scratch.
+const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], people: [], counters: { clothes_day: 1 }, ...over });
 
 describe('ageing', () => {
   it('health ceiling drops after 45', () => {
@@ -57,7 +58,7 @@ describe('legacy', () => {
     expect(s.tags).toContain('owns_house');
     expect(s.skills.cooking).toBe(200);
     expect(s.generation).toBe(2);
-    expect(s.people.find((p) => p.name === 'Finn')?.metAt).toMatch(/sibling/);
+    expect(s.people.find((p) => p.name === 'Finn')?.role).toBe('sibling');
     expect(ageOn(s, s.day)).toBe(25);
   });
 

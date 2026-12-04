@@ -538,3 +538,9 @@ button { font: inherit; color: inherit; }
 
 /* Slimmer Day / Week / Month: same weight as the setting bars, takes less room. */
 .skip-btn { min-height: 28px; padding: 3px 4px; font-size: 13.5px; border-radius: 999px; }
+.person-later { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+/* Year skip warning */
+.skip-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.year-dontask { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.year-buttons { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }

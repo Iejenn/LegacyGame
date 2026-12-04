@@ -9,6 +9,28 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.10',
+    title: 'Every life different: family, network, 20 careers, 200 events',
+    notes: [
+      'Random names (3,600 combinations) and a family: parents, siblings and grandparents, each with their own job.',
+      'Family helps if you stay close: call them, ask for money or a bed, and one day they may leave you something.',
+      'Your network matters: friends and family can get you a referral at their work (+20% interview odds).',
+      'References: leave a job on good terms for +10% at interviews; getting fired costs you for six months.',
+      'Fourteen new careers: care, trades, trucking, office, school, police, garage, hair salon, gym, bank, estate agency, newspaper, fire service and hotel.',
+      'Career branches: switch tracks mid-career, e.g. senior guard → police academy, forklift driver → trucking.',
+      'Family life: roommates who pay half the rent, stepchildren, adoption, and custody with child support after a divorce.',
+      'Heirs often inherit one of your traits.',
+      '7 new backgrounds and 6 new traits, including foster kid, army veteran, just released, Big family and Estranged.',
+      'Crime: a new car-theft path, boss rungs for every path, rival crews, informants, a loan shark, laundering through your business, probation and a reentry program.',
+      'Big decision: move to the big city (pay +30%, costs +$60/week), and start over.',
+      'Talent breaks: record deals, gallery shows, book and magazine deals once you are well known.',
+      'Careers are lifelong: senior steps take years, and with everything going right the top comes around age 40–45. Waiting at a review adds 5% (not 15%).',
+      'Year → skip, with a warning first: decisions are made for you (always the safe option), and it only stops for big things like losing your job or home, jail, a birth or a death.',
+      'At most one decision every 6 days, so skipping stays smooth (about 3 a month).',
+      '117 new events, including event chains (a friend\'s startup, your big break), life stages from 25 to 60+, and rare big moments.',
+    ],
+  },
+  {
     version: '0.9',
     title: 'Goals, fair rent timing and a smarter autopilot',
     notes: [

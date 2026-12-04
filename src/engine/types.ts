@@ -116,7 +116,10 @@ export interface BusinessDef {
   workText: string;
 }
 
-export type PersonRole = 'friend' | 'dating' | 'partner' | 'spouse' | 'child' | 'ex';
+export type PersonRole =
+  | 'friend' | 'dating' | 'partner' | 'spouse' | 'child' | 'ex'
+  // Family you start with, and a roommate who shares the rent.
+  | 'parent' | 'sibling' | 'grandparent' | 'roommate';
 
 export interface Person {
   id: number;
@@ -131,6 +134,11 @@ export interface Person {
   weeklyIncome: number;
   /** Where you met, for flavour. */
   metAt: string;
+  /** What they do for a living: a career id (they can tip you off about
+   *  jobs there) or free text like "retired". */
+  occupation?: string;
+  /** Last day they did you a favour (money, a job tip, a bed). */
+  lastFavorDay?: number;
 }
 
 /** A recurring payment. Generic on purpose: rent now, later phone plans,
@@ -186,7 +194,19 @@ export interface Effects {
   /** Closeness change for everyone with these roles (e.g. your partner). */
   closeness?: { roles: PersonRole[]; delta: number };
   /** Someone new in your life. */
-  addPerson?: { name: string; role: PersonRole; closeness: number; metAt: string; age?: number };
+  addPerson?: {
+    name: string;
+    role: PersonRole;
+    closeness: number;
+    metAt: string;
+    age?: number;
+    livesWithYou?: boolean;
+    weeklyIncome?: number;
+  };
+  /** Adoption: a child joins your household. */
+  addChild?: { age: number; metAt: string };
+  /** Event chains: remember today under these counter names (see daysSince). */
+  markDay?: string[];
 }
 
 /** How hours spent on an action affect needs (per hour, before effects). */
@@ -205,6 +225,8 @@ export interface ItemDef {
   /** Breaks or wears out after about this long (years). */
   lifespanYears?: number;
   grants: string[]; // tags added while owned
+  /** Needs these first (a truck license needs a driving license). */
+  requiresTags?: string[];
 }
 
 /** Conditions are all optional; every one that is set must pass. */
@@ -231,6 +253,12 @@ export interface Conditions {
   childAge?: [number, number];
   /** Jail-only event. Everything else never happens while you're inside. */
   inJail?: boolean;
+  /** Has a job (true) or doesn't (false). */
+  employed?: boolean;
+  /** Counters at least this high (street rep, heat...). */
+  minCounter?: Record<string, number>;
+  /** Event chains: counter (a day, set with markDay) at least this many days ago. */
+  daysSince?: Record<string, number>;
 }
 
 export interface StoryletDef {
@@ -322,6 +350,17 @@ export interface CareerDef {
   /** Physical work: the Strong back trait helps here. */
   physical?: boolean;
   levels: CareerLevel[];
+  /** Side doors: from this level you can switch into another career
+   *  (keeping your experience), e.g. security guard → police academy. */
+  branches?: CareerBranch[];
+}
+
+export interface CareerBranch {
+  atLevel: number;
+  to: string;
+  toLevel: number;
+  label: string;
+  requiresTags?: string[];
 }
 
 export interface CrimeDef {

@@ -99,5 +99,58 @@
     "name": "Clumsy",
     "icon": "🤕",
     "description": "Accidents happen to you more often."
+  },
+  {
+    "id": "hard_worker",
+    "name": "Hard worker",
+    "icon": "🛠️",
+    "description": "Every shift counts a little more toward promotion.",
+    "excludes": [
+      "night_owl"
+    ]
+  },
+  {
+    "id": "big_family",
+    "name": "Big family",
+    "icon": "👨‍👩‍👧‍👦",
+    "description": "Lots of siblings, and they still pick up the phone.",
+    "excludes": [
+      "estranged"
+    ]
+  },
+  {
+    "id": "estranged",
+    "name": "Estranged",
+    "icon": "🚪",
+    "description": "Your parents cut you off. You'll have to build your own family.",
+    "excludes": [
+      "big_family"
+    ]
+  },
+  {
+    "id": "street_smart",
+    "name": "Street smart",
+    "icon": "🧢",
+    "description": "Less likely to get caught doing crime.",
+    "start": {
+      "skills": {
+        "stealth": 50
+      }
+    }
+  },
+  {
+    "id": "iron_stomach",
+    "name": "Iron stomach",
+    "icon": "🥫",
+    "description": "Bins and dodgy food never make you sick."
+  },
+  {
+    "id": "night_owl",
+    "name": "Night owl",
+    "icon": "🦉",
+    "description": "Late shifts and night work go better; mornings don't.",
+    "excludes": [
+      "hard_worker"
+    ]
   }
 ]

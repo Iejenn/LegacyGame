@@ -35,6 +35,46 @@ function endLeases(s: GameState): { removeBills: string[]; refund: number; remov
   return { removeBills, refund, removeTags: ['has_apartment'] };
 }
 
+const MOVE_COST = 1500;
+
+/** The big decision: move to the big city (30% higher pay, $60/week more to
+ *  live) or back. You start over: no home, no job, friends far away. */
+const moveCity: ActionDef = {
+  id: 'move_city',
+  category: 'home',
+  icon: '🌆',
+  label: 'Move to another city',
+  hint: `$${MOVE_COST} to move · big city: pay +30%, costs +$60/week · you start over without a home or job`,
+  hidden: (s) => !s.tags.includes('has_address') && !s.tags.includes('big_city') && s.money < MOVE_COST,
+  unavailableReason: (s) => {
+    if (s.tags.includes('owns_house')) return 'Sell your house first.';
+    if (s.money < MOVE_COST) return `You need $${MOVE_COST} for the move.`;
+    return null;
+  },
+  resolve: (s) => {
+    const toCity = !s.tags.includes('big_city');
+    const lease = endLeases(s);
+    const career = s.job ? s.job.careerId : null;
+    return {
+      hours: 12,
+      mode: 'awake',
+      effects: {
+        money: -MOVE_COST + lease.refund + (s.job?.unpaidWages ?? 0),
+        removeBills: lease.removeBills,
+        removeTags: [...lease.removeTags, ...ROOM_TAGS, 'has_space', ...(toCity ? [] : ['big_city']), ...(career ? [`job_${career}`] : [])],
+        addTags: toCity ? ['big_city'] : [],
+        setJob: null,
+        // Friends stay friends, but from far away.
+        closeness: { roles: ['friend', 'sibling', 'parent', 'grandparent'], delta: -20 },
+        needs: { mood: 10, energy: -30 },
+      },
+      text: toCity
+        ? 'You load everything into a rented van and drive to the big city. Higher wages, higher everything. You need a place to live and a job, again.'
+        : 'You move back to the old town. Smaller pay, smaller costs, familiar streets. Time to find a place and a job.',
+    };
+  },
+};
+
 const viewingHours = (s: GameState) => (s.hour < 9 || s.hour >= 19 ? 'Viewings are 9:00–19:00.' : null);
 
 const rentApartment: ActionDef = {
@@ -217,4 +257,4 @@ const sleepCar: ActionDef = {
   }),
 };
 
-export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment, buyHouse(false), buyHouse(true), sleepCar, buyCar];
+export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment, buyHouse(false), buyHouse(true), sleepCar, buyCar, moveCity];

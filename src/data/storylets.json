@@ -2970,7 +2970,10 @@
               "role": "friend",
               "closeness": 30,
               "metAt": "county jail"
-            }
+            },
+            "addTags": [
+              "knows_vic"
+            ]
           }
         }
       },
@@ -3150,5 +3153,3639 @@
         "cooking": 80
       }
     }
+  },
+  {
+    "id": "fam_parent_needs_help",
+    "text": "{parent} calls. The boiler broke and they're short. \"Could you help, just this once?\"",
+    "chance": 0.02,
+    "when": {
+      "hasRole": [
+        "parent"
+      ],
+      "minMoney": 150
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Send $150",
+        "success": {
+          "text": "{parent} goes quiet, then says thank you twice.",
+          "effects": {
+            "money": -150,
+            "closeness": {
+              "roles": [
+                "parent"
+              ],
+              "delta": 15
+            },
+            "needs": {
+              "mood": 4
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 150
+        },
+        "requiresText": "Needs $150"
+      },
+      {
+        "label": "\"I can't right now\"",
+        "success": {
+          "text": "\"Of course. Never mind.\" It stings a little.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "parent"
+              ],
+              "delta": -5
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "fam_parent_apology",
+    "text": "{parent} turns up at your door with a bag of groceries. \"I was wrong to throw you out. I'm sorry.\"",
+    "chance": 0.01,
+    "when": {
+      "hasRole": [
+        "parent"
+      ],
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Let them in",
+        "success": {
+          "text": "You talk until it's dark. Something old and heavy gets a little lighter.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "parent"
+              ],
+              "delta": 25
+            },
+            "needs": {
+              "mood": 15,
+              "food": 20
+            }
+          }
+        }
+      },
+      {
+        "label": "\"It's too late\"",
+        "success": {
+          "text": "You close the door. Your hands shake for an hour.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "parent"
+              ],
+              "delta": -15
+            },
+            "needs": {
+              "mood": -8
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "fam_sibling_wedding",
+    "text": "{sibling} is getting married and wants you there. The train and a suit will cost about $150.",
+    "chance": 0.008,
+    "when": {
+      "hasRole": [
+        "sibling"
+      ],
+      "minCloseness": 40
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Go ($150)",
+        "success": {
+          "text": "You dance badly and give a speech that makes your {parent} cry.",
+          "effects": {
+            "money": -150,
+            "closeness": {
+              "roles": [
+                "sibling",
+                "parent"
+              ],
+              "delta": 12
+            },
+            "needs": {
+              "mood": 20,
+              "energy": -20
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 150
+        },
+        "requiresText": "Needs $150"
+      },
+      {
+        "label": "Send a card",
+        "success": {
+          "text": "A card and a photo of you looking apologetic.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "sibling"
+              ],
+              "delta": -8
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "fam_sibling_crash",
+    "text": "{sibling} got kicked out by their partner. \"Can I sleep on your floor for a week?\"",
+    "chance": 0.01,
+    "when": {
+      "hasRole": [
+        "sibling"
+      ],
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "\"Of course\"",
+        "success": {
+          "text": "A week of shared cereal and late-night talks. They leave the place cleaner than they found it.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "sibling"
+              ],
+              "delta": 15
+            },
+            "money": -30,
+            "needs": {
+              "mood": 6
+            }
+          }
+        }
+      },
+      {
+        "label": "\"It's not a good time\"",
+        "success": {
+          "text": "They find a friend's couch. Things are cooler between you for a while.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "sibling"
+              ],
+              "delta": -12
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 200
+  },
+  {
+    "id": "fam_sibling_bail",
+    "text": "At 2 a.m. your phone rings. {sibling} has been arrested for a bar fight. Bail is $300.",
+    "chance": 0.004,
+    "when": {
+      "hasRole": [
+        "sibling"
+      ],
+      "minMoney": 300
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Pay the bail",
+        "success": {
+          "text": "{sibling} hugs you outside the station and swears it'll never happen again.",
+          "effects": {
+            "money": -300,
+            "closeness": {
+              "roles": [
+                "sibling"
+              ],
+              "delta": 20
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 300
+        },
+        "requiresText": "Needs $300"
+      },
+      {
+        "label": "Let them sit",
+        "success": {
+          "text": "\"A night inside might do them good,\" you tell yourself.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "sibling"
+              ],
+              "delta": -20
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "fam_care_package",
+    "text": "A box arrives from {grandparent}: socks, homemade cookies and a twenty-dollar bill taped to a card.",
+    "chance": 0.015,
+    "when": {
+      "hasRole": [
+        "grandparent"
+      ],
+      "minCloseness": 40
+    },
+    "effects": {
+      "money": 20,
+      "needs": {
+        "mood": 10,
+        "food": 15
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "fam_grandparent_recipe",
+    "text": "{grandparent} teaches you the family stew recipe over the phone, step by step, twice.",
+    "chance": 0.01,
+    "when": {
+      "hasRole": [
+        "grandparent"
+      ],
+      "minCloseness": 50
+    },
+    "effects": {
+      "addSkillXp": {
+        "cooking": 60
+      },
+      "closeness": {
+        "roles": [
+          "grandparent"
+        ],
+        "delta": 5
+      },
+      "needs": {
+        "mood": 6
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fam_grandparent_birthday",
+    "text": "{grandparent} is turning another year older and the whole family is coming.",
+    "chance": 0.008,
+    "when": {
+      "hasRole": [
+        "grandparent"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Go, bring cake ($20)",
+        "success": {
+          "text": "{grandparent} holds your hand through most of dinner.",
+          "effects": {
+            "money": -20,
+            "closeness": {
+              "roles": [
+                "grandparent",
+                "parent",
+                "sibling"
+              ],
+              "delta": 8
+            },
+            "needs": {
+              "mood": 12
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 20
+        },
+        "requiresText": "Needs $20"
+      },
+      {
+        "label": "Call instead",
+        "success": {
+          "text": "A short call. {grandparent} says it's fine. It sounds like it isn't.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "grandparent"
+              ],
+              "delta": -6
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "fam_parent_sick",
+    "text": "{parent} is in hospital. Nothing life-threatening, they say, but they ask if you'll come.",
+    "chance": 0.006,
+    "when": {
+      "hasRole": [
+        "parent"
+      ],
+      "minAge": 25
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take the day and go",
+        "success": {
+          "text": "You sit by the bed and do the crossword together.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "parent"
+              ],
+              "delta": 15
+            },
+            "needs": {
+              "mood": -4,
+              "energy": -15
+            },
+            "performanceDelta": -3
+          }
+        }
+      },
+      {
+        "label": "Send flowers ($30)",
+        "success": {
+          "text": "The nurse says the flowers made their day.",
+          "effects": {
+            "money": -30,
+            "closeness": {
+              "roles": [
+                "parent"
+              ],
+              "delta": 3
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 30
+        },
+        "requiresText": "Needs $30"
+      },
+      {
+        "label": "You can't get away",
+        "success": {
+          "text": "\"I understand,\" they say, in that voice.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "parent"
+              ],
+              "delta": -10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "fam_toolbox",
+    "text": "{parent} hands you an old toolbox. \"Your grandfather's. Someone should use it.\"",
+    "chance": 0.006,
+    "when": {
+      "hasRole": [
+        "parent"
+      ],
+      "minCloseness": 40,
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "addSkillXp": {
+        "handiwork": 80
+      },
+      "needs": {
+        "mood": 6
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fam_holiday_dinner",
+    "text": "Holiday dinner at your {parent}'s. Too much food, one argument about politics, and leftovers for days.",
+    "chance": 0.01,
+    "when": {
+      "hasRole": [
+        "parent"
+      ],
+      "minCloseness": 35
+    },
+    "effects": {
+      "needs": {
+        "food": 40,
+        "mood": 10
+      },
+      "closeness": {
+        "roles": [
+          "parent",
+          "sibling"
+        ],
+        "delta": 6
+      }
+    },
+    "cooldownDays": 300
+  },
+  {
+    "id": "fam_sibling_baby",
+    "text": "{sibling} just had a baby and sends you a blurry photo. You're an aunt or uncle now, whichever you like.",
+    "chance": 0.005,
+    "when": {
+      "hasRole": [
+        "sibling"
+      ],
+      "minAge": 24
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      },
+      "closeness": {
+        "roles": [
+          "sibling"
+        ],
+        "delta": 5
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fam_sibling_job_offer",
+    "text": "{sibling} texts: \"My work is hiring. Want me to put your name in?\"",
+    "chance": 0.01,
+    "when": {
+      "hasRole": [
+        "sibling"
+      ],
+      "minCloseness": 45,
+      "employed": false
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "\"Yes please\"",
+        "success": {
+          "text": "{sibling} says they'll talk to the boss tomorrow. You feel a bit lighter.",
+          "effects": {
+            "addTags": [
+              "has_referral"
+            ],
+            "needs": {
+              "mood": 6
+            }
+          }
+        }
+      },
+      {
+        "label": "\"I'm good\"",
+        "success": {
+          "text": "\"Suit yourself.\"",
+          "effects": {}
+        }
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "fam_parent_remarries",
+    "text": "{parent} is getting remarried, to someone called Ray who wears sandals with socks.",
+    "chance": 0.003,
+    "when": {
+      "hasRole": [
+        "parent"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 2
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "fam_lost_sibling",
+    "text": "A message from a stranger: \"I think we have the same father.\" A half-sibling you never knew about.",
+    "chance": 0.002,
+    "when": {
+      "minAge": 22
+    },
+    "effects": {
+      "addPerson": {
+        "name": "Noor",
+        "role": "sibling",
+        "closeness": 30,
+        "metAt": "a surprise message"
+      },
+      "needs": {
+        "mood": 8
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "rm_dishes",
+    "text": "{roommate} has left a tower of dishes in the sink for four days.",
+    "chance": 0.03,
+    "when": {
+      "hasRole": [
+        "roommate"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Do them yourself",
+        "success": {
+          "text": "Peace in the kitchen. A little resentment in your heart.",
+          "effects": {
+            "needs": {
+              "mood": -3
+            }
+          }
+        }
+      },
+      {
+        "label": "Have the talk",
+        "success": {
+          "text": "Awkward, but {roommate} actually listens. A chore rota goes on the fridge.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "roommate"
+              ],
+              "delta": 5
+            }
+          }
+        }
+      },
+      {
+        "label": "Leave a passive-aggressive note",
+        "success": {
+          "text": "{roommate} leaves one back. Cold war.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "roommate"
+              ],
+              "delta": -12
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 45
+  },
+  {
+    "id": "rm_party",
+    "text": "{roommate} throws a party on a weeknight. Forty people in a two-bedroom apartment.",
+    "chance": 0.02,
+    "when": {
+      "hasRole": [
+        "roommate"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Join in",
+        "success": {
+          "text": "You meet half the neighbourhood and lose your voice.",
+          "effects": {
+            "needs": {
+              "mood": 12,
+              "energy": -25
+            },
+            "closeness": {
+              "roles": [
+                "roommate"
+              ],
+              "delta": 8
+            }
+          }
+        }
+      },
+      {
+        "label": "Shut it down",
+        "success": {
+          "text": "The music stops. So does {roommate}'s goodwill.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "roommate"
+              ],
+              "delta": -15
+            },
+            "needs": {
+              "energy": 5
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 60
+  },
+  {
+    "id": "rm_late_rent",
+    "text": "{roommate} is short this week. \"I'll pay you back Friday, I swear.\"",
+    "chance": 0.015,
+    "when": {
+      "hasRole": [
+        "roommate"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Cover it ($120)",
+        "success": {
+          "text": "Friday comes and {roommate} pays you back with a six-pack on top.",
+          "effects": {
+            "money": 10,
+            "closeness": {
+              "roles": [
+                "roommate"
+              ],
+              "delta": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 120
+        },
+        "requiresText": "Needs $120"
+      },
+      {
+        "label": "\"Figure it out\"",
+        "success": {
+          "text": "{roommate} borrows from someone else and doesn't look at you for a week.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "roommate"
+              ],
+              "delta": -10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 90
+  },
+  {
+    "id": "rm_friend",
+    "text": "You and {roommate} end up talking on the balcony until 3 a.m. Somewhere along the way you became friends.",
+    "chance": 0.01,
+    "when": {
+      "hasRole": [
+        "roommate"
+      ],
+      "minCloseness": 55
+    },
+    "effects": {
+      "needs": {
+        "mood": 10
+      },
+      "closeness": {
+        "roles": [
+          "roommate"
+        ],
+        "delta": 10
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "kid_school_play",
+    "text": "{child} has one line in the school play: \"Look, a star!\" They practise it 300 times.",
+    "chance": 0.01,
+    "when": {
+      "childAge": [
+        5,
+        11
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Go and cheer",
+        "success": {
+          "text": "You clap far too loud. {child} pretends to be embarrassed and is secretly thrilled.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 10
+            },
+            "needs": {
+              "mood": 12
+            },
+            "performanceDelta": -1
+          }
+        }
+      },
+      {
+        "label": "Work instead",
+        "success": {
+          "text": "{child} tells you all about it at dinner. You can see they looked for you.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": -8
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "kid_sick",
+    "text": "{child} has a fever and can't go to daycare. Someone has to stay home.",
+    "chance": 0.012,
+    "when": {
+      "childAge": [
+        0,
+        10
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stay home",
+        "success": {
+          "text": "Cartoons, soup and a small hot hand in yours.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 6
+            },
+            "performanceDelta": -4
+          }
+        }
+      },
+      {
+        "label": "Pay a sitter ($60)",
+        "success": {
+          "text": "The sitter sends photos every hour.",
+          "effects": {
+            "money": -60
+          }
+        },
+        "requires": {
+          "minMoney": 60
+        },
+        "requiresText": "Needs $60"
+      }
+    ],
+    "cooldownDays": 60
+  },
+  {
+    "id": "kid_teen_rebellion",
+    "text": "{child} comes home at 2 a.m. smelling of smoke and says \"Whatever\" when you ask where they were.",
+    "chance": 0.01,
+    "when": {
+      "childAge": [
+        14,
+        17
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Ground them",
+        "success": {
+          "text": "Door slams. Silence for a week. Then, slowly, normal again.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": -6
+            }
+          }
+        }
+      },
+      {
+        "label": "Talk it through",
+        "success": {
+          "text": "It takes three hours and a pizza, but they tell you everything.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 8
+            },
+            "needs": {
+              "energy": -10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "kid_prize",
+    "text": "{child} wins a regional science prize with a volcano that actually works.",
+    "chance": 0.005,
+    "when": {
+      "childAge": [
+        9,
+        16
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 15
+      },
+      "closeness": {
+        "roles": [
+          "child"
+        ],
+        "delta": 5
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "kid_school_trip",
+    "text": "{child} needs $200 for the school trip to the mountains. \"Everyone's going!\"",
+    "chance": 0.008,
+    "when": {
+      "childAge": [
+        10,
+        17
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Pay for it",
+        "success": {
+          "text": "{child} comes back sunburnt with a rock they say is for you.",
+          "effects": {
+            "money": -200,
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 200
+        },
+        "requiresText": "Needs $200"
+      },
+      {
+        "label": "\"Not this year\"",
+        "success": {
+          "text": "{child} stays home and sulks. You feel it all week.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "child"
+              ],
+              "delta": -10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 300
+  },
+  {
+    "id": "kid_bike",
+    "text": "You run behind {child}'s bike holding the seat, then let go. They don't notice for twenty metres.",
+    "chance": 0.01,
+    "when": {
+      "childAge": [
+        4,
+        8
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      },
+      "closeness": {
+        "roles": [
+          "child"
+        ],
+        "delta": 6
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "kid_graduates",
+    "text": "{child} graduates high school. You cry in the car park and blame the pollen.",
+    "chance": 0.01,
+    "when": {
+      "childAge": [
+        18,
+        18
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 20
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "partner_job_loss",
+    "text": "{partner} lost their job today. They're trying to be brave about it.",
+    "chance": 0.004,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "\"We'll manage\"",
+        "success": {
+          "text": "You make dinner and update their CV together.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Worry about money out loud",
+        "success": {
+          "text": "\"Thanks for the support,\" they say flatly.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "partner_promotion",
+    "text": "{partner} got promoted! They want to celebrate somewhere nice.",
+    "chance": 0.005,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Fancy dinner ($80)",
+        "success": {
+          "text": "Candles, three courses, and {partner} glowing.",
+          "effects": {
+            "money": -80,
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 10
+            },
+            "needs": {
+              "mood": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 80
+        },
+        "requiresText": "Needs $80"
+      },
+      {
+        "label": "Cook something special",
+        "success": {
+          "text": "Not fancy, but {partner} says it's the best meal they've had all year.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 6
+            },
+            "addSkillXp": {
+              "cooking": 30
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 365
+  },
+  {
+    "id": "partner_weekend_away",
+    "text": "{partner} has found a cheap cottage by the sea for the weekend. $150 for both of you.",
+    "chance": 0.006,
+    "when": {
+      "hasRole": [
+        "partner",
+        "spouse"
+      ],
+      "minMoney": 150
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Go",
+        "success": {
+          "text": "Rain, a fireplace, no phones. You come back lighter.",
+          "effects": {
+            "money": -150,
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": 12
+            },
+            "needs": {
+              "mood": 20,
+              "energy": 10
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 150
+        },
+        "requiresText": "Needs $150"
+      },
+      {
+        "label": "\"Maybe later\"",
+        "success": {
+          "text": "Later never comes, and you both know it.",
+          "effects": {
+            "closeness": {
+              "roles": [
+                "partner",
+                "spouse"
+              ],
+              "delta": -5
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 200
+  },
+  {
+    "id": "care_resident_story",
+    "text": "Mrs Okafor in room 12 tells you about dancing in 1962. She remembers every song.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_care"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 6
+      },
+      "addSkillXp": {
+        "care": 10
+      }
+    },
+    "cooldownDays": 20
+  },
+  {
+    "id": "care_hard_night",
+    "text": "A resident passed away on your shift. You held their hand at the end.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_care"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -12
+      },
+      "addSkillXp": {
+        "care": 20
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "care_family_gift",
+    "text": "A resident's daughter presses an envelope into your hand. \"For looking after Dad.\" $50.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_care"
+      ]
+    },
+    "effects": {
+      "money": 50,
+      "needs": {
+        "mood": 8
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "trades_side_job",
+    "text": "A neighbour on site asks if you can rewire their kitchen on Saturday, cash in hand.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_trades"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Take it ($180)",
+        "success": {
+          "text": "Long Saturday, clean work, a happy neighbour.",
+          "effects": {
+            "money": 180,
+            "needs": {
+              "energy": -25
+            },
+            "addSkillXp": {
+              "handiwork": 30
+            }
+          }
+        }
+      },
+      {
+        "label": "Rest instead",
+        "success": {
+          "text": "You spend Saturday on the couch. Well earned.",
+          "effects": {
+            "needs": {
+              "energy": 10
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 30
+  },
+  {
+    "id": "trades_injury",
+    "text": "A board slips off the scaffold and clips your shoulder.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_trades"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "health": -15,
+        "mood": -6
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "trades_compliment",
+    "text": "The foreman checks your work, nods, and says \"Tidy.\" From him, that's a medal.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_trades"
+      ]
+    },
+    "effects": {
+      "performanceDelta": 3,
+      "needs": {
+        "mood": 5
+      }
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "truck_long_night",
+    "text": "Snow on the highway. You crawl the last 80 miles at 30 an hour, gripping the wheel.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_trucking"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -15,
+        "mood": -4
+      },
+      "addSkillXp": {
+        "driving": 20
+      }
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "truck_diner",
+    "text": "A truck-stop diner serves the best pie you've had in years. The waitress calls everyone \"sugar\".",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_trucking"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 30,
+        "mood": 6
+      },
+      "money": -8
+    },
+    "cooldownDays": 20
+  },
+  {
+    "id": "truck_ticket",
+    "text": "A speed camera on a downhill stretch. $120 fine.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_trucking"
+      ]
+    },
+    "effects": {
+      "money": -120,
+      "needs": {
+        "mood": -6
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "office_printer",
+    "text": "The printer jams during the board meeting prep. You fix it with a paperclip. Legend status.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_office"
+      ]
+    },
+    "effects": {
+      "performanceDelta": 3,
+      "needs": {
+        "mood": 5
+      }
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "office_politics",
+    "text": "Two managers want you on their side of a feud about the coffee budget.",
+    "chance": 0.04,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_office"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Back Linda",
+        "success": {
+          "text": "Linda wins. You get the good desk.",
+          "effects": {
+            "performanceDelta": 4
+          }
+        },
+        "fail": {
+          "text": "Linda loses. You get the desk by the toilets.",
+          "effects": {
+            "performanceDelta": -4
+          }
+        },
+        "chance": 0.5
+      },
+      {
+        "label": "Stay neutral",
+        "success": {
+          "text": "Nobody thanks you, nobody punishes you.",
+          "effects": {}
+        }
+      }
+    ],
+    "cooldownDays": 60
+  },
+  {
+    "id": "office_cake",
+    "text": "It's someone's birthday. Again. Third cake this week.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_office"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 15,
+        "mood": 3
+      }
+    },
+    "cooldownDays": 14
+  },
+  {
+    "id": "teach_breakthrough",
+    "text": "A kid who never speaks in class raises their hand and gets the answer right. The whole room claps.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_teaching"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      },
+      "addSkillXp": {
+        "teaching": 20
+      }
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "teach_parent_complaint",
+    "text": "A parent emails the head to complain about you, in capital letters.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_teaching"
+      ]
+    },
+    "effects": {
+      "performanceDelta": -3,
+      "needs": {
+        "mood": -8
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "teach_marking",
+    "text": "You spend Sunday marking 90 essays about the water cycle.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_teaching"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "energy": -15,
+        "mood": -3
+      },
+      "performanceDelta": 2
+    },
+    "cooldownDays": 21
+  },
+  {
+    "id": "police_bribe",
+    "text": "A man you pulled over holds out a folded $100 note. \"We can sort this out, officer.\"",
+    "chance": 0.04,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_police"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Arrest him for it",
+        "success": {
+          "text": "Paperwork until midnight, and a nod from the sergeant.",
+          "effects": {
+            "performanceDelta": 5,
+            "needs": {
+              "energy": -10
+            }
+          }
+        }
+      },
+      {
+        "label": "Take it",
+        "success": {
+          "text": "$100 in your pocket and a knot in your stomach.",
+          "effects": {
+            "money": 100,
+            "needs": {
+              "mood": -6
+            }
+          }
+        },
+        "fail": {
+          "text": "Internal affairs was watching. You're suspended and lose the job.",
+          "effects": {
+            "setJob": null,
+            "removeTags": [
+              "job_police"
+            ],
+            "addTags": [
+              "has_record"
+            ],
+            "needs": {
+              "mood": -30
+            }
+          }
+        },
+        "chance": 0.8
+      },
+      {
+        "label": "Just write the ticket",
+        "success": {
+          "text": "By the book. He swears at you. You've heard worse.",
+          "effects": {}
+        }
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "police_rescue",
+    "text": "You pull a kid out of the canal. The local paper calls you a hero.",
+    "chance": 0.01,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_police"
+      ]
+    },
+    "effects": {
+      "performanceDelta": 8,
+      "needs": {
+        "mood": 20,
+        "health": -5
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "police_rough_shift",
+    "text": "A call goes bad. Nobody is hurt, but you can't stop your hands shaking afterwards.",
+    "chance": 0.04,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_police"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -12
+      }
+    },
+    "cooldownDays": 45
+  },
+  {
+    "id": "crime_chopshop",
+    "text": "A man called Dmitri watches you work a car door. \"You're wasting your time on radios. Bring me parts.\"",
+    "chance": 0.15,
+    "when": {
+      "afterAction": [
+        "crime_car_breakin"
+      ],
+      "lacksTags": [
+        "knows_chopshop"
+      ]
+    },
+    "effects": {
+      "addTags": [
+        "knows_chopshop"
+      ]
+    },
+    "once": true
+  },
+  {
+    "id": "crime_rival_crew",
+    "text": "Three guys from the Eastside crew block your corner. \"This is ours now.\"",
+    "chance": 0.04,
+    "when": {
+      "hasTags": [
+        "knows_dealer"
+      ],
+      "minCounter": {
+        "rep_drugs": 25
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Stand your ground",
+        "success": {
+          "text": "Your crew shows up. They back off, for now.",
+          "effects": {
+            "counters": {
+              "rep_drugs": 8,
+              "heat": 10
+            },
+            "needs": {
+              "mood": 8
+            }
+          }
+        },
+        "fail": {
+          "text": "It turns ugly. You wake up in the ER.",
+          "effects": {
+            "needs": {
+              "health": -40,
+              "mood": -20
+            },
+            "counters": {
+              "heat": 15
+            }
+          }
+        },
+        "chance": 0.55
+      },
+      {
+        "label": "Pay them off ($500)",
+        "success": {
+          "text": "Money changes hands. Your corner stays yours.",
+          "effects": {
+            "money": -500
+          }
+        },
+        "requires": {
+          "minMoney": 500
+        },
+        "requiresText": "Needs $500"
+      },
+      {
+        "label": "Move somewhere else",
+        "success": {
+          "text": "You lose good business, but nobody gets hurt.",
+          "effects": {
+            "counters": {
+              "rep_drugs": -5
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 90
+  },
+  {
+    "id": "crime_betrayal",
+    "text": "Word on the street: someone you work with has been talking to the police.",
+    "chance": 0.03,
+    "when": {
+      "hasTags": [
+        "criminal"
+      ],
+      "minCounter": {
+        "heat": 20
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Lie low for a while",
+        "success": {
+          "text": "You stop everything. Heat cools, rep cools.",
+          "effects": {
+            "counters": {
+              "heat": -20,
+              "rep_petty": -3,
+              "rep_drugs": -3
+            }
+          }
+        }
+      },
+      {
+        "label": "Ignore it",
+        "success": {
+          "text": "Probably nothing.",
+          "effects": {}
+        },
+        "fail": {
+          "text": "It wasn't nothing. Police raid your place at dawn. Nothing found, but they know your name now.",
+          "effects": {
+            "counters": {
+              "heat": 35
+            },
+            "needs": {
+              "mood": -15
+            }
+          }
+        },
+        "chance": 0.5
+      }
+    ],
+    "cooldownDays": 120
+  },
+  {
+    "id": "crime_informant",
+    "text": "A detective sits down next to you on a bench. \"Help us with the Eastside crew, and your file gets thinner.\"",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "has_record"
+      ],
+      "minCounter": {
+        "heat": 15
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Become an informant",
+        "success": {
+          "text": "Heat drops to almost nothing. But if anyone finds out...",
+          "effects": {
+            "counters": {
+              "heat": -40
+            },
+            "addTags": [
+              "informant"
+            ]
+          }
+        },
+        "fail": {
+          "text": "Someone saw you with the detective. A brick comes through your window.",
+          "effects": {
+            "counters": {
+              "heat": -40
+            },
+            "needs": {
+              "health": -15,
+              "mood": -20
+            }
+          }
+        },
+        "chance": 0.8
+      },
+      {
+        "label": "\"I don't know anything\"",
+        "success": {
+          "text": "He leaves his card on the bench anyway.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "crime_vic_job",
+    "text": "Vic, your old cellmate, calls. \"One night, one warehouse, one truck. Your cut is $1,500. You in?\"",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "knows_vic"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "You're in",
+        "success": {
+          "text": "Smooth as anything. Vic hands you an envelope and disappears again.",
+          "effects": {
+            "money": 1500,
+            "counters": {
+              "heat": 20,
+              "rep_petty": 10
+            },
+            "addTags": [
+              "criminal"
+            ]
+          }
+        },
+        "fail": {
+          "text": "An alarm nobody knew about. You run, get away, but cut your arm badly on the fence.",
+          "effects": {
+            "needs": {
+              "health": -25,
+              "mood": -15
+            },
+            "counters": {
+              "heat": 40
+            }
+          }
+        },
+        "chance": 0.65
+      },
+      {
+        "label": "Hang up",
+        "success": {
+          "text": "\"Your loss, kid.\" You never hear from Vic again.",
+          "effects": {
+            "removeTags": [
+              "knows_vic"
+            ]
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "crime_raid",
+    "text": "Police knock at 6 a.m. with a warrant. They search everything and find nothing, this time.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "criminal",
+        "has_address"
+      ],
+      "minCounter": {
+        "heat": 50
+      }
+    },
+    "effects": {
+      "needs": {
+        "mood": -15,
+        "energy": -10
+      },
+      "counters": {
+        "heat": -10
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "crime_gang_recruit",
+    "text": "A guy in an expensive jacket watches you beg for a while. \"You could make real money. Ask for Marcus.\"",
+    "chance": 0.01,
+    "when": {
+      "afterAction": [
+        "beg"
+      ],
+      "lacksTags": [
+        "knows_dealer"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Ask for Marcus",
+        "success": {
+          "text": "Marcus gives you a burner phone. \"I'll call when there's work.\"",
+          "effects": {
+            "addTags": [
+              "knows_dealer"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Walk away",
+        "success": {
+          "text": "Some doors are easier to keep closed.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "crime_old_debt",
+    "text": "Someone you ripped off years ago recognises you at the bus stop.",
+    "chance": 0.008,
+    "when": {
+      "hasTags": [
+        "criminal"
+      ],
+      "minAge": 25
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Pay him back ($200)",
+        "success": {
+          "text": "He takes the money and spits on the ground. Square.",
+          "effects": {
+            "money": -200
+          }
+        },
+        "requires": {
+          "minMoney": 200
+        },
+        "requiresText": "Needs $200"
+      },
+      {
+        "label": "Run",
+        "success": {
+          "text": "You lose him in the market. Your heart doesn't slow down for an hour.",
+          "effects": {
+            "needs": {
+              "mood": -6,
+              "energy": -10
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "crime_going_straight",
+    "text": "You haven't done anything illegal in months. Your hands have stopped checking every pocket they pass.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "criminal"
+      ],
+      "lacksTags": [
+        "went_straight"
+      ],
+      "employed": true,
+      "minAge": 20
+    },
+    "effects": {
+      "addTags": [
+        "went_straight"
+      ],
+      "needs": {
+        "mood": 10
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "chain_startup_pitch",
+    "text": "{friend} is starting a company that delivers houseplants by bike. \"Put in $1,000 and you own a slice.\"",
+    "chance": 0.01,
+    "when": {
+      "hasRole": [
+        "friend"
+      ],
+      "minCloseness": 50,
+      "minMoney": 2000,
+      "lacksTags": [
+        "invested_startup"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Invest $1,000",
+        "success": {
+          "text": "{friend} hugs you. \"You won't regret this.\" You'll find out in about six months.",
+          "effects": {
+            "money": -1000,
+            "addTags": [
+              "invested_startup"
+            ],
+            "markDay": [
+              "startup_day"
+            ],
+            "closeness": {
+              "roles": [
+                "friend"
+              ],
+              "delta": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Wish them luck",
+        "success": {
+          "text": "\"No worries, I get it.\"",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "chain_startup_result",
+    "text": "An email from {friend}: \"Big news about the company. Call me.\"",
+    "chance": 0.2,
+    "when": {
+      "hasTags": [
+        "invested_startup"
+      ],
+      "daysSince": {
+        "startup_day": 150
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Call",
+        "success": {
+          "text": "A bigger company bought them out! Your slice is worth $7,000.",
+          "effects": {
+            "money": 7000,
+            "removeTags": [
+              "invested_startup"
+            ],
+            "needs": {
+              "mood": 25
+            }
+          }
+        },
+        "fail": {
+          "text": "The company folded. \"I'm so sorry,\" {friend} says. The $1,000 is gone.",
+          "effects": {
+            "removeTags": [
+              "invested_startup"
+            ],
+            "needs": {
+              "mood": -10
+            }
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_break_singing",
+    "text": "A small record label heard you sing at the festival. They offer a deal: $3,000 up front.",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_singing": 55
+      },
+      "lacksTags": [
+        "signed_singing"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign it",
+        "success": {
+          "text": "You sign. $3,000 lands in your account, and your name on something real.",
+          "effects": {
+            "money": 3000,
+            "addTags": [
+              "signed_singing"
+            ],
+            "markDay": [
+              "signed_singing_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_singing": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Turn it down",
+        "success": {
+          "text": "You want to do this your way. Maybe another chance will come.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_singing",
+    "text": "The numbers for your record are in.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_singing"
+      ],
+      "daysSince": {
+        "signed_singing_day": 120
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Look at them",
+        "success": {
+          "text": "It's a hit! Royalties, interviews, strangers who know your name. $12,000 so far.",
+          "effects": {
+            "money": 12000,
+            "needs": {
+              "mood": 30
+            },
+            "counters": {
+              "fame_singing": 20
+            }
+          }
+        },
+        "fail": {
+          "text": "It did okay. Not a hit, not a flop. $800 more, and a line on your CV.",
+          "effects": {
+            "money": 800,
+            "needs": {
+              "mood": 4
+            }
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_break_guitar",
+    "text": "A producer wants your guitar on an album, with a $2,500 advance and a share of the sales.",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_guitar": 55
+      },
+      "lacksTags": [
+        "signed_guitar"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign it",
+        "success": {
+          "text": "You sign. $2,500 lands in your account, and your name on something real.",
+          "effects": {
+            "money": 2500,
+            "addTags": [
+              "signed_guitar"
+            ],
+            "markDay": [
+              "signed_guitar_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_guitar": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Turn it down",
+        "success": {
+          "text": "You want to do this your way. Maybe another chance will come.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_guitar",
+    "text": "The numbers for your album are in.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_guitar"
+      ],
+      "daysSince": {
+        "signed_guitar_day": 120
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Look at them",
+        "success": {
+          "text": "It's a hit! Royalties, interviews, strangers who know your name. $12,000 so far.",
+          "effects": {
+            "money": 12000,
+            "needs": {
+              "mood": 30
+            },
+            "counters": {
+              "fame_guitar": 20
+            }
+          }
+        },
+        "fail": {
+          "text": "It did okay. Not a hit, not a flop. $800 more, and a line on your CV.",
+          "effects": {
+            "money": 800,
+            "needs": {
+              "mood": 4
+            }
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_break_drums",
+    "text": "A touring band's drummer broke his wrist. They need you for six weeks, $4,000.",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_drums": 55
+      },
+      "lacksTags": [
+        "signed_drums"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign it",
+        "success": {
+          "text": "You sign. $4,000 lands in your account, and your name on something real.",
+          "effects": {
+            "money": 4000,
+            "addTags": [
+              "signed_drums"
+            ],
+            "markDay": [
+              "signed_drums_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_drums": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Turn it down",
+        "success": {
+          "text": "You want to do this your way. Maybe another chance will come.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_drums",
+    "text": "The numbers for your tour are in.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_drums"
+      ],
+      "daysSince": {
+        "signed_drums_day": 120
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Look at them",
+        "success": {
+          "text": "It's a hit! Royalties, interviews, strangers who know your name. $12,000 so far.",
+          "effects": {
+            "money": 12000,
+            "needs": {
+              "mood": 30
+            },
+            "counters": {
+              "fame_drums": 20
+            }
+          }
+        },
+        "fail": {
+          "text": "It did okay. Not a hit, not a flop. $800 more, and a line on your CV.",
+          "effects": {
+            "money": 800,
+            "needs": {
+              "mood": 4
+            }
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_break_painting",
+    "text": "A gallery owner wants a solo show of your work. \"We split sales 50/50.\"",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_painting": 55
+      },
+      "lacksTags": [
+        "signed_painting"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign it",
+        "success": {
+          "text": "You sign. $1,500 lands in your account, and your name on something real.",
+          "effects": {
+            "money": 1500,
+            "addTags": [
+              "signed_painting"
+            ],
+            "markDay": [
+              "signed_painting_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_painting": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Turn it down",
+        "success": {
+          "text": "You want to do this your way. Maybe another chance will come.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_painting",
+    "text": "The numbers for your show are in.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_painting"
+      ],
+      "daysSince": {
+        "signed_painting_day": 120
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Look at them",
+        "success": {
+          "text": "It's a hit! Royalties, interviews, strangers who know your name. $12,000 so far.",
+          "effects": {
+            "money": 12000,
+            "needs": {
+              "mood": 30
+            },
+            "counters": {
+              "fame_painting": 20
+            }
+          }
+        },
+        "fail": {
+          "text": "It did okay. Not a hit, not a flop. $800 more, and a line on your CV.",
+          "effects": {
+            "money": 800,
+            "needs": {
+              "mood": 4
+            }
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_break_writing",
+    "text": "A publisher read your articles and offers a small book deal: $3,000 advance.",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_writing": 55
+      },
+      "lacksTags": [
+        "signed_writing"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign it",
+        "success": {
+          "text": "You sign. $3,000 lands in your account, and your name on something real.",
+          "effects": {
+            "money": 3000,
+            "addTags": [
+              "signed_writing"
+            ],
+            "markDay": [
+              "signed_writing_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_writing": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Turn it down",
+        "success": {
+          "text": "You want to do this your way. Maybe another chance will come.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_writing",
+    "text": "The numbers for your book are in.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_writing"
+      ],
+      "daysSince": {
+        "signed_writing_day": 120
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Look at them",
+        "success": {
+          "text": "It's a hit! Royalties, interviews, strangers who know your name. $12,000 so far.",
+          "effects": {
+            "money": 12000,
+            "needs": {
+              "mood": 30
+            },
+            "counters": {
+              "fame_writing": 20
+            }
+          }
+        },
+        "fail": {
+          "text": "It did okay. Not a hit, not a flop. $800 more, and a line on your CV.",
+          "effects": {
+            "money": 800,
+            "needs": {
+              "mood": 4
+            }
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_break_photography",
+    "text": "A magazine wants you on a monthly contract: $2,000 to start.",
+    "chance": 0.03,
+    "when": {
+      "minCounter": {
+        "fame_photography": 55
+      },
+      "lacksTags": [
+        "signed_photography"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign it",
+        "success": {
+          "text": "You sign. $2,000 lands in your account, and your name on something real.",
+          "effects": {
+            "money": 2000,
+            "addTags": [
+              "signed_photography"
+            ],
+            "markDay": [
+              "signed_photography_day"
+            ],
+            "needs": {
+              "mood": 25
+            },
+            "counters": {
+              "fame_photography": 10
+            }
+          }
+        }
+      },
+      {
+        "label": "Turn it down",
+        "success": {
+          "text": "You want to do this your way. Maybe another chance will come.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "talent_result_photography",
+    "text": "The numbers for your contract are in.",
+    "chance": 0.1,
+    "when": {
+      "hasTags": [
+        "signed_photography"
+      ],
+      "daysSince": {
+        "signed_photography_day": 120
+      }
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Look at them",
+        "success": {
+          "text": "It's a hit! Royalties, interviews, strangers who know your name. $12,000 so far.",
+          "effects": {
+            "money": 12000,
+            "needs": {
+              "mood": 30
+            },
+            "counters": {
+              "fame_photography": 20
+            }
+          }
+        },
+        "fail": {
+          "text": "It did okay. Not a hit, not a flop. $800 more, and a line on your CV.",
+          "effects": {
+            "money": 800,
+            "needs": {
+              "mood": 4
+            }
+          }
+        },
+        "chance": 0.3
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "life_quarter_crisis",
+    "text": "You look at old school photos and wonder what you're doing with your life.",
+    "chance": 0.01,
+    "when": {
+      "minAge": 25,
+      "maxAge": 29
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Sign up for something new",
+        "success": {
+          "text": "You promise yourself one new thing this year.",
+          "effects": {
+            "needs": {
+              "mood": 6
+            },
+            "addSkillXp": {
+              "discipline": 20
+            }
+          }
+        }
+      },
+      {
+        "label": "Wallow a bit",
+        "success": {
+          "text": "A weekend of sad music. It helps, oddly.",
+          "effects": {
+            "needs": {
+              "mood": -4,
+              "energy": 5
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "life_30th",
+    "text": "You turn thirty. Your friends throw a party with a banner that says OLD.",
+    "chance": 0.05,
+    "when": {
+      "minAge": 30,
+      "maxAge": 30,
+      "hasRole": [
+        "friend"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 15
+      },
+      "closeness": {
+        "roles": [
+          "friend"
+        ],
+        "delta": 5
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "life_back_pain",
+    "text": "You pick up a sock and your back says no. Welcome to your forties.",
+    "chance": 0.01,
+    "when": {
+      "minAge": 40,
+      "maxAge": 49
+    },
+    "effects": {
+      "needs": {
+        "health": -8,
+        "mood": -5
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "life_midlife",
+    "text": "You catch yourself looking at motorbikes online for two hours.",
+    "chance": 0.01,
+    "when": {
+      "minAge": 45,
+      "maxAge": 55,
+      "minMoney": 3000
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Buy one ($2,500)",
+        "success": {
+          "text": "Wind in your hair. Your knees disagree, your heart doesn't.",
+          "effects": {
+            "money": -2500,
+            "needs": {
+              "mood": 30
+            },
+            "addTags": [
+              "has_vehicle"
+            ]
+          }
+        }
+      },
+      {
+        "label": "Close the laptop",
+        "success": {
+          "text": "You buy a nice jacket instead. Close enough.",
+          "effects": {
+            "money": -80,
+            "needs": {
+              "mood": 6
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "life_checkup",
+    "text": "The doctor says your blood pressure is \"something to keep an eye on\".",
+    "chance": 0.01,
+    "when": {
+      "minAge": 50
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Start walking every day",
+        "success": {
+          "text": "Thirty minutes a day. You feel better within a month.",
+          "effects": {
+            "needs": {
+              "health": 8
+            },
+            "addSkillXp": {
+              "fitness": 30
+            }
+          }
+        }
+      },
+      {
+        "label": "Ignore it",
+        "success": {
+          "text": "It's probably fine.",
+          "effects": {
+            "needs": {
+              "health": -5
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "life_60th",
+    "text": "Sixty. Your knees creak, your jokes are better, and you finally know what you like.",
+    "chance": 0.05,
+    "when": {
+      "minAge": 60,
+      "maxAge": 60
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "life_retire_thoughts",
+    "text": "Your boss asks, carefully, whether you've \"thought about the future\".",
+    "chance": 0.01,
+    "when": {
+      "minAge": 62,
+      "employed": true
+    },
+    "effects": {
+      "needs": {
+        "mood": -4
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "life_grandchild",
+    "text": "{child} calls with news: you're going to be a grandparent.",
+    "chance": 0.01,
+    "when": {
+      "childAge": [
+        24,
+        40
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 30
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "life_reunion",
+    "text": "An invitation to a school reunion. Twenty years, apparently.",
+    "chance": 0.008,
+    "when": {
+      "minAge": 36,
+      "maxAge": 40
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Go ($30)",
+        "success": {
+          "text": "Everyone is balder and kinder than you remembered.",
+          "effects": {
+            "money": -30,
+            "needs": {
+              "mood": 12
+            },
+            "addPerson": {
+              "name": "Dana",
+              "role": "friend",
+              "closeness": 30,
+              "metAt": "a school reunion"
+            }
+          }
+        },
+        "requires": {
+          "minMoney": 30
+        },
+        "requiresText": "Needs $30"
+      },
+      {
+        "label": "Skip it",
+        "success": {
+          "text": "You look at the photos online instead.",
+          "effects": {}
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "life_old_friend",
+    "text": "A message from a childhood friend you haven't spoken to in fifteen years: \"Remember me?\"",
+    "chance": 0.005,
+    "when": {
+      "minAge": 30
+    },
+    "effects": {
+      "addPerson": {
+        "name": "Robin",
+        "role": "friend",
+        "closeness": 35,
+        "metAt": "childhood"
+      },
+      "needs": {
+        "mood": 8
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "sit_coat_drive",
+    "text": "A church hands out winter coats. You get a good one, almost new.",
+    "chance": 0.05,
+    "when": {
+      "lacksTags": [
+        "has_address"
+      ],
+      "worldEvent": "cold_snap"
+    },
+    "effects": {
+      "needs": {
+        "mood": 8,
+        "health": 4
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "sit_library_card",
+    "text": "The librarian gives you a card without asking for an address. \"Everyone deserves books.\"",
+    "chance": 0.02,
+    "when": {
+      "lacksTags": [
+        "has_address",
+        "library_card"
+      ]
+    },
+    "effects": {
+      "addTags": [
+        "library_card"
+      ],
+      "needs": {
+        "mood": 6
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "sit_neighbour_feud",
+    "text": "Your neighbour starts drilling at 7 a.m. every Sunday.",
+    "chance": 0.015,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Knock and ask nicely",
+        "success": {
+          "text": "He's embarrassed. Brings you cookies the next week.",
+          "effects": {
+            "needs": {
+              "mood": 4
+            }
+          }
+        }
+      },
+      {
+        "label": "Drill back at 6 a.m.",
+        "success": {
+          "text": "War. You both lose sleep.",
+          "effects": {
+            "needs": {
+              "energy": -15,
+              "mood": -4
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 200
+  },
+  {
+    "id": "sit_power_cut",
+    "text": "A power cut for a whole evening. You light candles and eat everything in the fridge.",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 20,
+        "mood": 2
+      }
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "sit_job_fair",
+    "text": "There's a job fair at the community centre today. Free coffee, too.",
+    "chance": 0.02,
+    "when": {
+      "employed": false,
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "addTags": [
+        "has_referral"
+      ],
+      "needs": {
+        "mood": 4
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "sit_volunteer",
+    "text": "The food bank is short-staffed. You help pack boxes for an afternoon.",
+    "chance": 0.01,
+    "when": {},
+    "effects": {
+      "needs": {
+        "mood": 10,
+        "energy": -10
+      },
+      "addSkillXp": {
+        "people": 20
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "sit_city_loneliness",
+    "text": "The big city is loud and full of people, and you don't know a single one of them.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "big_city"
+      ],
+      "lacksRole": [
+        "partner",
+        "spouse"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -8
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "sit_city_networking",
+    "text": "A rooftop networking event. Someone gives you their card and says to call about a job.",
+    "chance": 0.015,
+    "when": {
+      "hasTags": [
+        "big_city"
+      ]
+    },
+    "effects": {
+      "addTags": [
+        "has_referral"
+      ],
+      "addPerson": {
+        "name": "Kemal",
+        "role": "friend",
+        "closeness": 25,
+        "metAt": "a rooftop party"
+      }
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "sit_bike_flat",
+    "text": "Your bike tyre is flat. Again. You walk it home in the rain.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "has_bike"
+      ]
+    },
+    "effects": {
+      "money": -8,
+      "needs": {
+        "mood": -4
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "sit_car_breakdown",
+    "text": "Your car dies on the ring road. The tow and repair cost $350.",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "has_car"
+      ]
+    },
+    "effects": {
+      "money": -350,
+      "needs": {
+        "mood": -10
+      }
+    },
+    "cooldownDays": 180
+  },
+  {
+    "id": "sit_phone_cracked",
+    "text": "You drop your phone face-down on the pavement. The screen is a spider web now.",
+    "chance": 0.01,
+    "when": {
+      "hasTags": [
+        "has_phone"
+      ]
+    },
+    "effects": {},
+    "choices": [
+      {
+        "label": "Fix it ($60)",
+        "success": {
+          "text": "Good as new.",
+          "effects": {
+            "money": -60
+          }
+        },
+        "requires": {
+          "minMoney": 60
+        },
+        "requiresText": "Needs $60"
+      },
+      {
+        "label": "Live with it",
+        "success": {
+          "text": "You learn to read around the cracks.",
+          "effects": {
+            "needs": {
+              "mood": -2
+            }
+          }
+        }
+      }
+    ],
+    "cooldownDays": 200
+  },
+  {
+    "id": "sit_good_samaritan",
+    "text": "The old woman from the bus finds you. Her son runs a business and is looking for someone reliable.",
+    "chance": 0.02,
+    "when": {
+      "hasTags": [
+        "good_samaritan"
+      ],
+      "employed": false
+    },
+    "effects": {
+      "addTags": [
+        "has_referral"
+      ],
+      "needs": {
+        "mood": 10
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "sit_benefits",
+    "text": "The benefits office finally approves your claim: $120 while you look for work.",
+    "chance": 0.02,
+    "when": {
+      "employed": false,
+      "hasTags": [
+        "has_address"
+      ],
+      "lacksTags": [
+        "got_benefits"
+      ]
+    },
+    "effects": {
+      "money": 120,
+      "addTags": [
+        "got_benefits"
+      ]
+    },
+    "once": true
+  },
+  {
+    "id": "sit_landlord_sells",
+    "text": "Your landlord is selling the building. \"Nothing changes,\" the letter says. Rent goes up $10 a week.",
+    "chance": 0.003,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ],
+      "lacksTags": [
+        "owns_house"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -6
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "rare_radio_contest",
+    "text": "You call into a radio quiz on a whim and win $1,000.",
+    "chance": 0.001,
+    "when": {},
+    "effects": {
+      "money": 1000,
+      "needs": {
+        "mood": 25
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "rare_viral",
+    "text": "A video of you singing in the supermarket goes viral. Strangers stop you on the street for a week.",
+    "chance": 0.002,
+    "when": {},
+    "effects": {
+      "needs": {
+        "mood": 15
+      },
+      "counters": {
+        "fame_singing": 15
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "rare_fire",
+    "text": "A fire in the building downstairs. Everyone gets out, but smoke ruins half your things.",
+    "chance": 0.0015,
+    "when": {
+      "hasTags": [
+        "has_address"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -25,
+        "health": -5
+      },
+      "money": -200
+    },
+    "once": true
+  },
+  {
+    "id": "rare_jury",
+    "text": "A letter: jury duty, two weeks. Your boss is not thrilled.",
+    "chance": 0.002,
+    "when": {
+      "employed": true,
+      "minAge": 21
+    },
+    "effects": {
+      "performanceDelta": -5,
+      "needs": {
+        "mood": -2
+      },
+      "addSkillXp": {
+        "people": 30
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "rare_witness",
+    "text": "You witness a hit-and-run and give the police the plate number. They catch the driver.",
+    "chance": 0.002,
+    "when": {},
+    "effects": {
+      "needs": {
+        "mood": 8
+      },
+      "counters": {
+        "heat": -10
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "rare_unknown_relative",
+    "text": "A lawyer's letter: a great-aunt you never met has left you $4,000.",
+    "chance": 0.0008,
+    "when": {
+      "minAge": 22
+    },
+    "effects": {
+      "money": 4000,
+      "needs": {
+        "mood": 20
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "rare_lawsuit",
+    "text": "You slip on a wet floor at the mall and the store offers $1,500 to \"make this go away\".",
+    "chance": 0.001,
+    "when": {},
+    "effects": {
+      "money": 1500,
+      "needs": {
+        "health": -10
+      }
+    },
+    "once": true
+  },
+  {
+    "id": "mech_classic",
+    "text": "A man brings in a 1968 Mustang and lets you take it round the block after the repair.",
+    "chance": 0.04,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_mechanic"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      },
+      "addSkillXp": {
+        "driving": 20
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "mech_side_repair",
+    "text": "A neighbour asks if you can fix their brakes on Sunday for cash.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_mechanic"
+      ]
+    },
+    "effects": {},
+    "cooldownDays": 30,
+    "choices": [
+      {
+        "label": "Do it ($120)",
+        "success": {
+          "text": "Squeaky clean brakes and a grateful neighbour.",
+          "effects": {
+            "money": 120,
+            "needs": {
+              "energy": -15
+            },
+            "addSkillXp": {
+              "handiwork": 20
+            }
+          }
+        }
+      },
+      {
+        "label": "Not on Sundays",
+        "success": {
+          "text": "Rest is part of the job too.",
+          "effects": {
+            "needs": {
+              "energy": 8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "salon_regular",
+    "text": "A regular asks for you by name and tips $20. \"Nobody does it like you.\"",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_salon"
+      ]
+    },
+    "effects": {
+      "money": 20,
+      "needs": {
+        "mood": 8
+      }
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "salon_disaster",
+    "text": "A bleach job goes orange. The client cries; so do you, later.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_salon"
+      ]
+    },
+    "effects": {
+      "performanceDelta": -4,
+      "needs": {
+        "mood": -10
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "gym_client_win",
+    "text": "Your client deadlifts her bodyweight for the first time and screams with joy.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_gym"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 10
+      },
+      "performanceDelta": 2
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "gym_free_workout",
+    "text": "After closing you have the whole gym to yourself.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_gym"
+      ]
+    },
+    "effects": {
+      "addSkillXp": {
+        "fitness": 20
+      },
+      "needs": {
+        "energy": -10,
+        "mood": 5
+      }
+    },
+    "cooldownDays": 14
+  },
+  {
+    "id": "bank_fraud",
+    "text": "You notice a customer's account being drained by small transfers and flag it.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_bank"
+      ]
+    },
+    "effects": {
+      "performanceDelta": 6,
+      "needs": {
+        "mood": 8
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "bank_temptation",
+    "text": "The vault count is $500 over. Nobody else has noticed.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_bank"
+      ]
+    },
+    "effects": {},
+    "cooldownDays": 365,
+    "choices": [
+      {
+        "label": "Report it",
+        "success": {
+          "text": "Your manager thanks you. Integrity noted.",
+          "effects": {
+            "performanceDelta": 5
+          }
+        }
+      },
+      {
+        "label": "Pocket it",
+        "success": {
+          "text": "$500, and a knot in your stomach.",
+          "effects": {
+            "money": 500,
+            "needs": {
+              "mood": -8
+            }
+          }
+        },
+        "fail": {
+          "text": "The audit catches it. You're fired and reported.",
+          "effects": {
+            "setJob": null,
+            "removeTags": [
+              "job_bank"
+            ],
+            "addTags": [
+              "has_record"
+            ],
+            "needs": {
+              "mood": -30
+            }
+          }
+        },
+        "chance": 0.7
+      }
+    ]
+  },
+  {
+    "id": "re_big_sale",
+    "text": "You close a sale on a family house. The commission is $900.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_realestate"
+      ]
+    },
+    "effects": {
+      "money": 900,
+      "needs": {
+        "mood": 15
+      }
+    },
+    "cooldownDays": 45
+  },
+  {
+    "id": "re_no_show",
+    "text": "You wait two hours at an empty house for buyers who never come.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_realestate"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -6
+      }
+    },
+    "cooldownDays": 20
+  },
+  {
+    "id": "news_scoop",
+    "text": "Your story about the mayor's expenses makes the front page.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_news"
+      ]
+    },
+    "effects": {
+      "performanceDelta": 8,
+      "needs": {
+        "mood": 15
+      },
+      "addSkillXp": {
+        "writing": 30
+      }
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "news_threat",
+    "text": "Someone you wrote about leaves an angry voicemail. Then three more.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_news"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -8
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "fire_rescue",
+    "text": "You carry a child out of a smoke-filled stairwell. Her mother won't stop thanking you.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_fire"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 20,
+        "health": -5
+      },
+      "performanceDelta": 6
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "fire_station_dinner",
+    "text": "Station dinner: chilli, bad jokes and a bell that rings halfway through.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_fire"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 35,
+        "mood": 6
+      }
+    },
+    "cooldownDays": 14
+  },
+  {
+    "id": "hotel_celebrity",
+    "text": "A famous actor checks in and tips you $100 to keep quiet about it.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_hotel"
+      ]
+    },
+    "effects": {
+      "money": 100,
+      "needs": {
+        "mood": 10
+      }
+    },
+    "cooldownDays": 180
+  },
+  {
+    "id": "hotel_complaint",
+    "text": "A guest complains that the ocean view is \"too wet\". You smile through it.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_hotel"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -4
+      },
+      "addSkillXp": {
+        "people": 15
+      }
+    },
+    "cooldownDays": 30
   }
 ]

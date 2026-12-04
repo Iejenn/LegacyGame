@@ -10,6 +10,7 @@ export function CrimePanel({ state }: { state: GameState }) {
     ['Petty', state.counters.rep_petty ?? 0],
     ['Drugs', state.counters.rep_drugs ?? 0],
     ['Cyber', state.counters.rep_cyber ?? 0],
+    ['Cars', state.counters.rep_cars ?? 0],
   ].filter(([name, value]) => name === 'Petty' || (value as number) > 0);
   const jailed = isJailed(state);
 

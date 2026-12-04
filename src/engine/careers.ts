@@ -52,6 +52,11 @@ export const TAG_NAMES: Record<string, string> = {
   has_address: 'a home address',
   has_vehicle: 'a bike or vehicle',
   has_phone: 'a phone',
+  has_first_aid: 'a first aid certificate',
+  has_trade_cert: 'an electrical safety certificate',
+  has_truck_license: 'a truck license',
+  has_hair_cert: 'a hairdressing certificate',
+  has_trainer_cert: 'a personal trainer certificate',
 };
 
 const FORBID_NAMES: Record<string, string> = { has_record: 'a clean criminal record' };
@@ -85,14 +90,16 @@ export function promotionBlockers(state: GameState): string[] | null {
   return blockers;
 }
 
-/** Odds a spot opens at the next Friday review, if you qualify. +15% for
- *  every review you've already waited through. */
+/** Odds a spot opens at the next Friday review, if you qualify. Each review
+ *  you wait through adds 5%, up to three times the base odds: patience
+ *  helps, but senior spots stay rare. */
 export function promotionChance(state: GameState): number {
   const job = state.job;
   if (!job) return 0;
   const next = getCareer(job.careerId)!.levels[job.level + 1];
   if (!next) return 0;
-  return Math.min(1, (next.openingChance ?? 0) + 0.15 * (job.reviewsWaited ?? 0));
+  const base = next.openingChance ?? 0;
+  return Math.min(1, base * 3, base + 0.05 * (job.reviewsWaited ?? 0));
 }
 
 function log(state: GameState, text: string, kind: LogEntry['kind']): GameState {
@@ -108,6 +115,8 @@ function fire(state: GameState, reason: string): GameState {
     money: state.money + job.unpaidWages,
     job: null,
     tags: state.tags.filter((t) => t !== career.jobTag),
+    // Getting fired follows you: a bad reference for six months.
+    counters: { ...state.counters, ref_bad: state.day },
   };
   s = log(s, `${reason} You're fired from ${career.employer}.`, 'warning');
   if (job.unpaidWages > 0) s = log(s, `Final paycheck: $${job.unpaidWages}.`, 'event');
@@ -195,8 +204,17 @@ export function hireChecklist(state: GameState, career: CareerDef): CheckItem[] 
 }
 
 /** Odds an interview goes well, so it's never a hidden dice roll. */
-export function interviewChance(state: GameState): number {
+export function interviewChance(state: GameState, careerId?: string): number {
   let chance = 0.35 + state.needs.hygiene / 250 + state.needs.mood / 400;
+  // Someone put in a word for you.
+  if (careerId && state.leads.some((l) => l.careerId === careerId && l.source === 'referral')) chance += 0.2;
+  // A contact said they'd vouch for you (family, a job fair, a stranger you helped).
+  else if (state.tags.includes('has_referral')) chance += 0.15;
+  // References from your last job follow you around for a while.
+  if (state.day - (state.counters.ref_good ?? -9999) < 365) chance += 0.1;
+  if (state.day - (state.counters.ref_bad ?? -9999) < 180) chance -= 0.1;
+  // A record makes employers hesitate, unless you did the reentry program.
+  if (state.tags.includes('has_record') && !state.tags.includes('reentry')) chance -= 0.1;
   if (state.tags.includes('trait_smooth_talker')) chance += 0.2;
   if (state.tags.includes('worn_clothes')) chance -= 0.15;
   chance += worldMod(state, 'hire');
@@ -206,6 +224,8 @@ export function interviewChance(state: GameState): number {
 /** What moves your interview odds, in plain words. */
 export function interviewTips(state: GameState): string[] {
   const tips: string[] = [];
+  if (state.day - (state.counters.ref_bad ?? -9999) < 180) tips.push('time (a bad reference fades)');
+  if (state.tags.includes('has_record') && !state.tags.includes('reentry')) tips.push('a reentry program (Crime tab)');
   if (state.needs.hygiene < 80) tips.push('wash first');
   if (state.needs.mood < 50) tips.push('better mood');
   if (state.tags.includes('worn_clothes')) tips.push('new clothes');
@@ -337,7 +357,7 @@ function applyActions(): ActionDef[] {
         return blocker ? `Can't apply yet: ${blocker}.` : null;
       },
       resolve: (state: GameState, rng: Rng): ActionOutcome => {
-        if (!rng.chance(interviewChance(state))) {
+        if (!rng.chance(interviewChance(state, career.id))) {
           return {
             hours: 2,
             mode: 'awake',
@@ -367,7 +387,7 @@ function applyActions(): ActionDef[] {
             setJob: job,
             money: (job.advance ?? 0) + (old ? state.job!.unpaidWages : 0),
             addTags: [career.jobTag],
-            removeTags: old ? [old.jobTag] : [],
+            removeTags: [...(old ? [old.jobTag] : []), 'has_referral'], // the referral is used up
             removeLeads: [career.id],
             needs: { mood: 20 },
           },
@@ -421,6 +441,8 @@ const workShift: ActionDef = {
     if (state.needs.mood < 25) delta -= 2;
     if (state.needs.food < 25) delta -= 2;
     if (career.physical && state.tags.includes('trait_strong_back')) delta += 1;
+    if (state.tags.includes('trait_hard_worker')) delta += 1;
+    if (state.tags.includes('trait_night_owl')) delta += career.shift.onTimeBy >= 12 ? 1 : career.shift.onTimeBy <= 8 ? -1 : 0;
     if (state.tags.includes('worn_clothes') && !career.physical) delta -= 1;
     // Getting from 50 to 70 is easy; staying at 90 takes near-perfect days.
     if (delta > 0) delta = Math.round(delta * ((110 - job.performance) / 60));
@@ -436,7 +458,7 @@ const workShift: ActionDef = {
     const before: Effects = { jobChange: { lastShiftDay: state.day, missedShifts: 0 } };
 
     if (performance < FIRE_BELOW_PERFORMANCE) {
-      const finalPay = job.unpaidWages + payFor(level.payPerShift, state.day);
+      const finalPay = job.unpaidWages + payFor(level.payPerShift, state.day, state);
       return {
         before,
         hours: career.shift.hours,
@@ -446,7 +468,7 @@ const workShift: ActionDef = {
       };
     }
 
-    const pay = payFor(level.payPerShift, state.day);
+    const pay = payFor(level.payPerShift, state.day, state);
     const change: NonNullable<Effects['jobChange']> = { performance, addWages: pay };
 
     // Friday review: the only moment a promotion can happen.
@@ -459,7 +481,7 @@ const workShift: ActionDef = {
         if (rng.chance(promotionChance(state))) {
           performance = Math.max(50, performance - 10); // new role, prove yourself again
           Object.assign(change, { level: job.level + 1, startedLevelDay: state.day + 1, performance, reviewsWaited: 0 });
-          notes.push(`🎉 Promotion! You're the new ${next.title.toLowerCase()}: $${payFor(next.payPerShift, state.day)}/shift.`);
+          notes.push(`🎉 Promotion! You're the new ${next.title.toLowerCase()}: $${payFor(next.payPerShift, state.day, state)}/shift.`);
         } else {
           const waited = (job.reviewsWaited ?? 0) + 1;
           change.reviewsWaited = waited;
@@ -492,13 +514,58 @@ const quitJob: ActionDef = {
   unavailableReason: (s) => (s.job ? null : "You don't have a job."),
   resolve: (state) => {
     const career = getCareer(state.job!.careerId)!;
+    const good = state.job!.performance >= 70 && state.day - (state.job!.hiredDay ?? state.job!.startedLevelDay) >= 60;
     return {
       hours: 1,
       mode: 'awake',
-      effects: { money: state.job!.unpaidWages, setJob: null, removeTags: [career.jobTag] },
-      text: `You hand in your notice at ${career.employer}.`,
+      effects: {
+        money: state.job!.unpaidWages,
+        setJob: null,
+        removeTags: [career.jobTag],
+        // Leaving on good terms after a solid run gets you a reference letter.
+        ...(good ? { markDay: ['ref_good'] } : {}),
+      },
+      text: `You hand in your notice at ${career.employer}.${good ? ' Your manager writes you a glowing reference.' : ''}`,
     };
   },
 };
 
-export const CAREER_ACTIONS: ActionDef[] = [workShift, ...applyActions(), ...searchActions(), quitJob];
+/** Career branches: a side door into another ladder at your current level. */
+function branchActions(): ActionDef[] {
+  return CAREERS.flatMap((career) =>
+    (career.branches ?? []).map((b): ActionDef => {
+      const target = getCareer(b.to)!;
+      return {
+        id: `branch_${career.id}_${b.to}`,
+        category: 'work',
+        icon: target.icon,
+        label: b.label,
+        hint: `Switch to ${target.employer} as ${target.levels[b.toLevel].title.toLowerCase()} ($${target.levels[b.toLevel].payPerShift}/shift) · skills and experience come with you`,
+        hidden: (s) => s.job?.careerId !== career.id || s.job.level < b.atLevel,
+        unavailableReason: (s) => {
+          const missing = [...(b.requiresTags ?? []), ...(target.hire.tags ?? [])].find((t) => !s.tags.includes(t));
+          if (missing) return `You need ${TAG_NAMES[missing] ?? missing}.`;
+          if ((target.hire.forbidTags ?? []).some((t) => s.tags.includes(t))) return 'Your record rules this out.';
+          if (s.job!.performance < 60) return 'Your manager won\'t recommend you (performance 60+).';
+          return null;
+        },
+        resolve: (s) => ({
+          hours: 2,
+          mode: 'awake',
+          effects: {
+            setJob: {
+              careerId: target.id, level: b.toLevel, performance: 60, startedLevelDay: s.day,
+              lastShiftDay: s.day - 1, hiredDay: s.day, missedShifts: 0, unpaidWages: 0,
+            },
+            money: s.job!.unpaidWages,
+            removeTags: [career.jobTag],
+            addTags: [target.jobTag],
+          },
+          text: `You move from ${career.employer} to ${target.employer} as ${target.levels[b.toLevel].title.toLowerCase()}. Last week's $${s.job!.unpaidWages} is paid out. New ladder, same you.`,
+        }),
+      };
+    }),
+  );
+}
+
+export const CAREER_ACTIONS: ActionDef[] = [workShift, ...applyActions(), ...searchActions(), ...branchActions(), quitJob];
