@@ -131,7 +131,13 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   );
 
   // What carries over.
+  // A surviving parent looks after you: you live in the family home (no rent)
+  // and they give you a start, about a tenth of your share (at least $10k).
+  const startGift = inherit.heldBy && inherit.heldMoney > 0 ? Math.round(Math.min(inherit.heldMoney, Math.max(10_000, inherit.heldMoney * 0.1))) : 0;
+  const livesAtHome = !!inherit.heldBy && inherit.heldHouse;
   const keepTags = new Set<string>([
+    ...(livesAtHome ? ['has_address', 'has_bed', 'has_shower', 'has_kitchen', 'has_power_outlet', 'lives_with_parent'] : []),
+    ...(livesAtHome && parent.tags.includes('hood_nice') ? ['hood_nice'] : []),
     ...(inherit.house ? HOUSE_TAGS : []),
     ...(inherit.car ? ['has_car', 'has_vehicle'] : []),
     ...gifts.tags,
@@ -166,7 +172,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     day,
     hour: 9,
     // A trust fund passes on in full (wealth.ts), with no inheritance tax.
-    money: inherit.money + inherit.trust,
+    money: inherit.money + inherit.trust + startGift,
     needs: { food: 70, energy: 80, hygiene: 80, health: 95, mood: 35 },
     tags: [
       ...keepTags,
@@ -194,7 +200,8 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
       ...(inherit.heldBy
         ? {
             estate_held_by: inherit.heldBy.id,
-            estate_money: inherit.heldMoney,
+            estate_money: inherit.heldMoney - startGift,
+            estate_start: 1,
             ...(inherit.heldHouse ? { estate_house_value: parent.counters.house_value ?? 0, estate_home_tier: parent.counters.home_tier ?? 0 } : {}),
           }
         : {}),
@@ -234,7 +241,11 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     `${parent.name} died at ${parentAge}.${yearsLater ? ' Relatives raised you until you turned 18.' : ''} You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
     ...(inherit.trust ? [`💼 The trust fund pays out: $${inherit.trust.toLocaleString()}${inherit.kids > 1 ? ' (your share)' : ', all of it yours'}, tax-free.`] : []),
     ...(inherit.heldBy
-      ? [`🏠 ${inherit.heldBy.name.split(' ')[0]} keeps the house and the money for now. When they pass away, your share comes to you${inherit.heldHouse ? ', with the family house' : ''}.`]
+      ? [
+          `🏠 ${inherit.heldBy.name.split(' ')[0]} keeps the house and the money for now. When they pass away, the rest of your share comes to you${inherit.heldHouse ? ', with the family house' : ''}.`,
+          ...(livesAtHome ? [`You still live at home with ${inherit.heldBy.name.split(' ')[0]}: no rent, a bed, a kitchen.`] : []),
+          ...(startGift ? [`💸 ${inherit.heldBy.name.split(' ')[0]} gives you $${startGift.toLocaleString()} to start your own life.`] : []),
+        ]
       : []),
     ...(inherit.kids > 1 && !inherit.heldBy ? [`👪 The estate is split equally between ${inherit.kids} children. Your brothers and sisters got the same.`] : []),
     ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (Study tab).`] : []),

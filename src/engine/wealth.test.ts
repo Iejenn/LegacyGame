@@ -106,12 +106,14 @@ describe('a surviving spouse inherits first', () => {
     const wife: Person = { id: 50, name: 'Sara Grant', bornDay: -50 * 365, role: 'spouse', closeness: 80, lastSeenDay: 1, livesWithYou: true, weeklyIncome: 0, metAt: 'a bar' };
     const dead: GameState = { ...rich(), money: 500_000, people: [kid, wife], alive: false };
     const heir = continueAsHeir(dead, 99);
-    expect(heir.money).toBe(0);
+    // Mum keeps the estate, but you live at home and get a start.
+    expect(heir.money).toBe(50_000);
+    expect(heir.tags).toContain('has_address');
     expect(heir.tags).not.toContain('owns_house');
     expect(heir.counters.estate_held_by).toBe(50);
     // Mum passes away.
     const after = processEstateAtMidnight({ ...heir, people: heir.people.filter((p) => p.id !== 50) });
-    expect(after.money).toBe(500_000 - 80_000);
+    expect(after.money).toBe(50_000 + 450_000 - 70_000);
     expect(after.tags).toContain('owns_house');
     expect(after.counters.estate_held_by).toBe(0);
   });
@@ -187,5 +189,17 @@ describe('the very rich', () => {
     expect(processLuxuryAtMidnight(island).needs.mood).toBeGreaterThan(island.needs.mood);
     const jet = { ...tick({ ...island, hour: 10 }, 'buy_private_jet'), pendingChoice: null, counters: { ...island.counters, vacation_day: s.day - 40 } };
     expect(getAction('trip_beach')!.unavailableReason({ ...jet, money: 10_000 })).toBeNull();
+  });
+});
+
+describe('heirs from v0.14 who started on the street', () => {
+  it('the surviving parent calls them home once', async () => {
+    const { processEstateAtMidnight } = await import('./estate');
+    const mum: Person = { id: 50, name: 'Sara Grant', bornDay: -50 * 365, role: 'parent', closeness: 60, lastSeenDay: 1, livesWithYou: false, weeklyIncome: 0, metAt: 'home' };
+    const s: GameState = { ...newGame(30), money: 15, people: [mum], counters: { ...newGame(30).counters, estate_held_by: 50, estate_money: 1_000_000, estate_house_value: 300_000 } };
+    const once = processEstateAtMidnight(s);
+    expect(once.money).toBe(15 + 100_000);
+    expect(once.tags).toContain('has_address');
+    expect(processEstateAtMidnight(once).money).toBe(once.money);
   });
 });
