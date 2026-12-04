@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.14.1',
+    title: 'Mum still looks after you',
+    notes: [
+      'When your parent is still alive and holds the family money, you\'re no longer on the street with nothing: you live at home (no rent) and they give you about a tenth of your share (at least $10,000) to get started. The rest comes when they pass away. Heirs who already started on the street get the call home at the next midnight.',
+    ],
+  },
+  {
     version: '0.14',
     title: 'Empires and inheritances',
     notes: [

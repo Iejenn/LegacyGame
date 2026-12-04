@@ -7,10 +7,23 @@ import type { Bill, GameState } from './types';
 
 const log = (s: GameState, text: string): GameState => ({ ...s, log: [...s.log, { day: s.day, hour: s.hour, text, kind: 'warning' }] });
 
+/** Lives from v0.14 started before the parent helped out (on the street with
+ *  nothing): move them back home and give them their start, once. */
+function startHelp(s: GameState, name: string): GameState {
+  const money = s.counters.estate_money ?? 0;
+  const gift = money > 0 ? Math.round(Math.min(money, Math.max(10_000, money * 0.1))) : 0;
+  const home = (s.counters.estate_house_value ?? 0) > 0 && !s.tags.includes('has_address');
+  const tags = home ? [...new Set([...s.tags, 'has_address', 'has_bed', 'has_shower', 'has_kitchen', 'has_power_outlet', 'lives_with_parent'])] : s.tags;
+  const st: GameState = { ...s, tags, money: s.money + gift, counters: { ...s.counters, estate_start: 1, estate_money: money - gift } };
+  return log(st, `🏠 ${name} calls: "${home ? 'Come home. ' : ''}${gift ? `I'm sending you $${gift.toLocaleString()} to get started.` : ''}"`);
+}
+
 /** Midnight (after family.ts): did the parent holding the estate pass away? */
 export function processEstateAtMidnight(s: GameState): GameState {
   const holder = s.counters.estate_held_by;
-  if (!holder || s.people.some((p) => p.id === holder)) return s;
+  if (!holder) return s;
+  const parent = s.people.find((p) => p.id === holder);
+  if (parent) return s.counters.estate_start ? s : startHelp(s, parent.name.split(' ')[0]);
 
   const gross = s.counters.estate_money ?? 0;
   const tax = estateTax(gross);
