@@ -13,6 +13,7 @@ export const CHANGELOG: Release[] = [
     title: 'The menu',
     notes: [
       'New ☰ menu in the top right while you play: back to your lives, How to play, What\'s new, Achievements, Hall of Fame and Backups, without leaving your game.',
+      'Work tab: the notice board, newspaper and phone are now one "Look for jobs" button, and Quit your job is always at the bottom.',
       'Settings: turn the "skip a year" warning on or off, larger text, and show How to play again.',
     ],
   },

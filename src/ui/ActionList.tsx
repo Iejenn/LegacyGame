@@ -11,6 +11,8 @@ import { neighbourhood } from '../engine/purchases';
 import { MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
+import { Fragment, useState } from 'react';
+import { Sheet } from './HelpSheets';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
@@ -91,11 +93,26 @@ interface PanelProps {
 
 export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onMenu, onHelp, onGo }: PanelProps) {
   const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
+  const [searching, setSearching] = useState(false);
   // Applications live in the offers list (with their checklist), not as loose tiles.
+  // The three ways to find work sit behind one "Look for jobs" card.
   const actions = sortForTab(
     category,
-    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state) && !a.id.startsWith('apply_')),
+    ACTIONS.filter((a) => a.category === category && !a.hidden?.(state) && !a.id.startsWith('apply_') && !a.id.startsWith('search_')),
   );
+  const searches = ACTIONS.filter((a) => a.id.startsWith('search_') && !a.hidden?.(state));
+  const openSearch = searches.find((a) => a.unavailableReason(state) === null);
+  const searchCard = category === 'work' && searches.length > 0 && (
+    <button className={`card ${openSearch ? '' : 'locked'}`} disabled={!openSearch} onClick={() => setSearching(true)}>
+      <span className="card-icon" aria-hidden>
+        🔍
+      </span>
+      <span className="card-label">Look for jobs</span>
+      <span className="card-hint">{openSearch ? 'Notice board, newspaper or phone' : '🔒 Nothing new until tomorrow.'}</span>
+    </button>
+  );
+  // With a job, "Look for jobs" goes right under your shift; without one it's first.
+  const hasShiftCard = actions.some((a) => a.id === 'work_shift');
 
   return (
     <div className="cards">
@@ -161,9 +178,45 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           ))}
         </div>
       )}
+      {searching && (
+        <Sheet
+          label="Look for jobs"
+          onClose={() => setSearching(false)}
+          footer={
+            <button className="mini-btn sheet-close" onClick={() => setSearching(false)}>
+              Cancel
+            </button>
+          }
+        >
+          <div className="sheet-kicker">Where do you look?</div>
+          <div className="cards">
+            {searches.map((action) => {
+              const reason = action.unavailableReason(state);
+              return (
+                <button
+                  key={action.id}
+                  className={`card ${reason ? 'locked' : ''}`}
+                  disabled={reason !== null}
+                  onClick={() => {
+                    setSearching(false);
+                    onAction(action.id);
+                  }}
+                >
+                  <span className="card-icon" aria-hidden>
+                    {action.icon}
+                  </span>
+                  <span className="card-label">{action.label}</span>
+                  <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Sheet>
+      )}
+      {!hasShiftCard && searchCard}
       {actions.map((action) => {
         const reason = action.unavailableReason(state);
-        return (
+        const card = (
           <button
             key={action.id}
             className={`card ${reason ? 'locked' : ''}`}
@@ -176,6 +229,14 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
             <span className="card-label">{action.label}</span>
             <span className="card-hint">{reason ? `🔒 ${reason}` : action.hint}</span>
           </button>
+        );
+        return action.id === 'work_shift' ? (
+          <Fragment key={action.id}>
+            {card}
+            {searchCard}
+          </Fragment>
+        ) : (
+          card
         );
       })}
     </div>
