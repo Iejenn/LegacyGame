@@ -15,7 +15,7 @@ export const CHANGELOG: Release[] = [
       'New: shower at home, any time of day, once you have a place with a shower.',
       'New: nap on the couch at home for an hour, for a bit of energy.',
       'Sleeping at home now lasts until your alarm, or until 7:00 without one (an hour before an early shift). Going to bed at 20:00 no longer wakes you at 4 in the morning.',
-      'The shelter, motel and a friend\'s couch also let you sleep until your alarm or 7:00, instead of putting you on the street at 2 in the morning.',
+      'The shelter (even checking in at 18:00), motel and a friend\'s couch also let you sleep until your alarm or 7:00, instead of putting you on the street at 2 in the morning.',
       'More ways to start: the warehouse, the building site and the garage now hire you without an address. To get promoted there, you need a home.',
       'With a home, the public restroom and the soup kitchen are gone from the Care tab, and so is sleeping in your car.',
     ],

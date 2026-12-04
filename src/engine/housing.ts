@@ -68,7 +68,7 @@ export const HOME_WAKE_HOUR = 7;
 
 /** Hours to sleep: 8, or until the alarm when that's sooner (min 3).
  *  At home (`untilMorning`) you sleep in: until your alarm, or until 7:00
- *  without one, up to 12 hours. Going to bed at 20:00 no longer wakes you at 4. */
+ *  without one, up to 13 hours. Going to bed at 20:00 no longer wakes you at 4. */
 export function sleepHours(s: GameState, planned: number, untilMorning = false): number {
   const alarm = alarmOf(s);
   if (untilMorning) {
@@ -77,7 +77,8 @@ export function sleepHours(s: GameState, planned: number, untilMorning = false):
     const target = alarm ?? (shift !== undefined && shift <= HOME_WAKE_HOUR ? shift - 1 : HOME_WAKE_HOUR);
     const until = (target - s.hour + 24) % 24;
     // With an alarm: wake when it rings. Without one: only ever sleep longer than planned, never shorter.
-    if (until >= 3 && until <= 12 && (alarm !== null || until >= planned)) return until;
+    // Up to 13 hours: the shelter lets you in from 18:00, and 18:00 → 7:00 is 13.
+    if (until >= 3 && until <= 13 && (alarm !== null || until >= planned)) return until;
     return planned;
   }
   if (alarm === null) return planned;
