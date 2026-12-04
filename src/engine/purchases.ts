@@ -44,11 +44,16 @@ const moveCity: ActionDef = {
   id: 'move_city',
   category: 'home',
   icon: '🌆',
-  label: 'Move to another city',
-  hint: `$${MOVE_COST} to move · big city: pay +30%, costs +$60/week · you start over without a home or job`,
-  hidden: (s) => !s.tags.includes('has_address') && !s.tags.includes('big_city') && s.money < MOVE_COST,
+  // There are two places: your home town and the big city. The bonus doesn't stack.
+  label: 'Move to the big city',
+  hint: `$${MOVE_COST} to move · pay +30%, costs +$60/week · you start over without a home or job`,
+  hidden: (s) => s.tags.includes('big_city') || (!s.tags.includes('has_address') && s.money < MOVE_COST),
   unavailableReason: (s) => {
     if (s.tags.includes('owns_house')) return 'Sell your house first.';
+    // One move a month: a move is a 12-hour day, and moving back and forth starved people.
+    const since = s.day - (s.counters.moved_day ?? -999);
+    if (since < 30) return `You just moved. Give it ${30 - since} more day${30 - since === 1 ? '' : 's'}.`;
+    if (s.needs.food < 30 || s.needs.energy < 35) return 'Eat and rest first: moving takes all day.';
     if (s.money < MOVE_COST) return `You need $${MOVE_COST} for the move.`;
     return null;
   },
@@ -67,7 +72,9 @@ const moveCity: ActionDef = {
         setJob: null,
         // Friends stay friends, but from far away.
         closeness: { roles: ['friend', 'sibling', 'parent', 'grandparent'], delta: -20 },
-        needs: { mood: 10, energy: -30 },
+        // Burgers at a petrol station on the way: you don't arrive starving.
+        needs: { mood: 10, energy: -30, food: 25 },
+        markDay: ['moved_day'],
       },
       text: toCity
         ? 'You load everything into a rented van and drive to the big city. Higher wages, higher everything. You need a place to live and a job, again.'
@@ -280,4 +287,14 @@ const sleepCar: ActionDef = {
   }),
 };
 
-export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment(false), rentApartment(true), buyHouse(false), buyHouse(true), sleepCar, buyCar, moveCity];
+/** The way back: same move, the other direction. */
+const moveBack: ActionDef = {
+  ...moveCity,
+  id: 'move_back',
+  icon: '🏡',
+  label: 'Move back to your home town',
+  hint: `$${MOVE_COST} to move · normal pay, lower costs · you start over without a home or job`,
+  hidden: (s) => !s.tags.includes('big_city'),
+};
+
+export const PURCHASE_ACTIONS: ActionDef[] = [rentApartment(false), rentApartment(true), buyHouse(false), buyHouse(true), sleepCar, buyCar, moveCity, moveBack];

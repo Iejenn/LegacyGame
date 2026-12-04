@@ -255,3 +255,16 @@ describe('dating app', () => {
     expect(matched).toBeGreaterThan(3);
   });
 });
+
+describe('moving city', () => {
+  // Player feedback: moving back and forth a few times starved them.
+  it('one move a month, and you arrive fed', () => {
+    const s: GameState = { ...newGame(14), hour: 8, money: 9000 };
+    const moved = { ...tick(s, 'move_city'), pendingChoice: null };
+    expect(moved.tags).toContain('big_city');
+    expect(moved.needs.food).toBeGreaterThan(40);
+    expect(tick({ ...moved, hour: 8, needs: { ...moved.needs, energy: 90, food: 90 } }, 'move_back').tags).toContain('big_city');
+    // After a month you can go back home.
+    expect(tick({ ...moved, day: moved.day + 31, hour: 8, needs: { ...moved.needs, energy: 90, food: 90 } }, 'move_back').tags).not.toContain('big_city');
+  });
+});
