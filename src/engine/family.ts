@@ -31,7 +31,7 @@ export function genderOf(p: Person): Gender {
   return WOMEN_NAMES.includes(first) ? 'woman' : 'man';
 }
 
-export const GENDER_ICON: Record<Gender, string> = { woman: '👩', man: '👨', nonbinary: '🧑' };
+export const GENDER_ICON: Record<Gender, string> = { woman: '♀️', man: '♂️', nonbinary: '⚧️' };
 
 /** A free first name for someone of this gender (unisex names fit anyone). */
 export function firstNameFor(s: GameState, rng: Rng, gender: Gender): string {
