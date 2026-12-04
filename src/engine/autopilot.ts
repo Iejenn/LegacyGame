@@ -74,6 +74,8 @@ export function routineAction(s: GameState): string {
   if (isJailed(s)) return 'serve_time';
   // Don't miss a shift for breakfast: work first unless you're starving.
   if (n.food >= 15 && can(s, 'work_shift')) return 'work_shift';
+  // Probation check-ins are part of the routine (after work): missing one means jail.
+  if (can(s, 'probation_checkin')) return 'probation_checkin';
   // Shift coming up? Eat beforehand so you don't work hungry.
   const preShift = s.job && s.hour >= 4 && s.hour < 9;
   if (n.food < 45 || (preShift && n.food < 70)) {

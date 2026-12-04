@@ -538,3 +538,4 @@ button { font: inherit; color: inherit; }
 
 /* Slimmer Day / Week / Month: same weight as the setting bars, takes less room. */
 .skip-btn { min-height: 28px; padding: 3px 4px; font-size: 13.5px; border-radius: 999px; }
+.person-later { margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.4; }

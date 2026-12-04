@@ -33,6 +33,8 @@ export const TAB_ORDER: Record<string, string[]> = {
     'buy_house_mortgage',
     'buy_house_cash',
     'sell_house',
+    'find_roommate',
+    'move_city',
   ],
   work: [
     'work_shift',

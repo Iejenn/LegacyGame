@@ -96,7 +96,7 @@ export const FOOD_ACTIONS: ActionDef[] = [
       return full(s);
     },
     resolve: (s, rng) => {
-      if (rng.chance(0.15)) {
+      if (!s.tags.includes('trait_iron_stomach') && rng.chance(0.15)) {
         return {
           hours: 1,
           mode: 'awake',

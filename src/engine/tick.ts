@@ -8,7 +8,8 @@ import { isJailed } from './crime';
 import { sleepHours } from './housing';
 import { checkMilestones } from './goals';
 import { afterBusinessAction } from './business';
-import { addPerson } from './people';
+import { addChild, addPerson } from './people';
+import { freshFirstName } from './family';
 import { conditionsPass } from './conditions';
 import { getItem, getStorylet, STORYLETS } from './content';
 import { addNeeds, killPlayer, passHours } from './needs';
@@ -65,6 +66,7 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
     counters[key] = Math.max(0, (counters[key] ?? 0) + delta);
     if (key.startsWith('fame_')) counters[key] = Math.min(100, counters[key]);
   }
+  for (const key of effects.markDay ?? []) counters[key] = state.day;
 
   const next: GameState = {
     ...state,
@@ -94,7 +96,12 @@ export function applyEffects(state: GameState, effects: Effects): GameState {
       ),
     };
   }
-  return effects.addPerson ? addPerson(result, effects.addPerson) : result;
+  let withPeople = effects.addPerson ? addPerson(result, effects.addPerson) : result;
+  if (effects.addChild) {
+    const name = freshFirstName(withPeople, new Rng(state.day * 131 + withPeople.people.length));
+    withPeople = addChild(withPeople, name, effects.addChild.age, effects.addChild.metAt, 45);
+  }
+  return withPeople;
 }
 
 function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
@@ -148,7 +155,12 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
 export function fillNames(s: GameState, text: string): string {
   const pick = (roles: string[]) =>
     [...s.people].sort((a, b) => b.closeness - a.closeness).find((p) => roles.includes(p.role))?.name;
+  const first = (name: string | undefined) => name?.split(' ')[0];
   return text
+    .replaceAll('{parent}', first(pick(['parent'])) ?? 'your mother')
+    .replaceAll('{sibling}', first(pick(['sibling'])) ?? 'your brother')
+    .replaceAll('{grandparent}', first(pick(['grandparent'])) ?? 'your grandmother')
+    .replaceAll('{roommate}', first(pick(['roommate'])) ?? 'your roommate')
     .replaceAll('{partner}', pick(['spouse', 'partner', 'dating']) ?? 'your partner')
     .replaceAll('{child}', pick(['child']) ?? 'your kid')
     .replaceAll('{friend}', pick(['friend']) ?? 'a friend')

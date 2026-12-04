@@ -10,20 +10,22 @@
 // through interact(state, personId, kind), a pure function like tick().
 
 import { addNeeds, passHours } from './needs';
+import { freshFirstName, isFamily, rollOccupation } from './family';
+import { getCareer } from './content';
 import { Rng } from './rng';
 import type { ActionDef } from './actions';
 import type { Bill, Effects, GameState, LogEntry, Person, PersonRole } from './types';
 
-const NAMES = [
-  'Maya', 'Leon', 'Sofia', 'Noah', 'Ava', 'Elias', 'Zoe', 'Marco', 'Lena', 'Omar', 'Iris', 'Daan',
-  'Nadia', 'Felix', 'Rosa', 'Theo', 'Amara', 'Luca', 'Jade', 'Sami', 'Nina', 'Ruben', 'Yara', 'Milo',
-];
-const CHILD_NAMES = ['Lily', 'Finn', 'Emma', 'Sam', 'Mila', 'Jesse', 'Noor', 'Levi', 'Sara', 'Max', 'Eva', 'Ben'];
 
 const log = (s: GameState, text: string, kind: LogEntry['kind'] = 'event'): GameState => ({
   ...s,
   log: [...s.log, { day: s.day, hour: s.hour, text, kind }],
 });
+
+const LOAN_AMOUNT = 300;
+const ADOPTION_FEE = 2500;
+// Apartment rent is monthly; a roommate pays half of the weekly equivalent.
+const APT_RENT_WEEKLY = (1100 * 12) / 52;
 
 export const personAge = (s: GameState, p: Person) => Math.max(0, Math.floor((s.day - p.bornDay) / 365));
 const isRomantic = (p: Person) => p.role === 'dating' || p.role === 'partner' || p.role === 'spouse';
@@ -43,24 +45,69 @@ export function addPerson(s: GameState, spec: NonNullable<Effects['addPerson']>)
     role: spec.role,
     closeness: spec.closeness,
     lastSeenDay: s.day,
-    livesWithYou: false,
+    livesWithYou: spec.livesWithYou ?? false,
     // Most adults you meet have some income they'd share if you lived together.
-    weeklyIncome: spec.role === 'child' ? 0 : incomeRoll < 0.3 ? 0 : Math.round(150 + incomeRoll * 450),
+    weeklyIncome: spec.weeklyIncome ?? (spec.role === 'child' ? 0 : incomeRoll < 0.3 ? 0 : Math.round(150 + incomeRoll * 450)),
     metAt: spec.metAt,
+    // What they do: friends with a job can tip you off about openings there.
+    occupation: spec.role === 'child' ? undefined : rollOccupation(new Rng(id * 2654435761 + s.day), age),
   };
   return { ...s, people: [...s.people, person], counters: { ...s.counters, next_person: id } };
 }
 
-/** A random new name you don't already know. */
-function newName(s: GameState, rng: Rng, list = NAMES): string {
-  const known = new Set(s.people.map((p) => p.name));
-  const free = list.filter((n) => !known.has(n) && n !== s.name.split(' ')[0]);
-  return free.length ? free[rng.int(0, free.length - 1)] : list[rng.int(0, list.length - 1)];
-}
+/** A random new first name nobody in your life has. */
+const newName = (s: GameState, rng: Rng): string => freshFirstName(s, rng);
 
 // ---------- Meeting people (regular actions) ----------
 
 export const MEET_ACTIONS: ActionDef[] = [
+  {
+    // Halves the apartment rent, at the cost of sharing your space.
+    id: 'find_roommate',
+    category: 'home',
+    icon: '🛋️',
+    label: 'Find a roommate',
+    hint: 'They pay half the rent · less privacy · moves out if you never get along',
+    hidden: (s) =>
+      !s.tags.includes('has_apartment') ||
+      s.people.some((p) => p.role === 'roommate' || ((p.role === 'partner' || p.role === 'spouse') && p.livesWithYou)),
+    unavailableReason: (s) => (s.hour < 9 || s.hour > 21 ? 'Viewings are between 9:00 and 21:00.' : null),
+    resolve: (s, rng) => {
+      const name = newName(s, rng);
+      const share = Math.round(APT_RENT_WEEKLY / 2);
+      return {
+        hours: 2,
+        mode: 'awake',
+        effects: { addPerson: { name, role: 'roommate', closeness: 40, metAt: 'a flat-share ad', livesWithYou: true, weeklyIncome: share } },
+        text: `${name} moves into the spare room. They'll pay $${share} a week, and they label their food. (People tab)`,
+      };
+    },
+  },
+  {
+    id: 'adopt_child',
+    category: 'people',
+    icon: '🧸',
+    label: `Adopt a child ($${ADOPTION_FEE.toLocaleString()})`,
+    hint: 'Months of paperwork · needs space, a job, a clean record, age 25+',
+    hidden: (s) => !s.tags.includes('has_space'),
+    unavailableReason: (s) => {
+      if (!s.job) return 'The agency needs proof of steady income.';
+      if (s.tags.includes('has_record')) return 'A criminal record rules you out.';
+      if (Math.floor((s.day - s.startDay) / 365) + s.startAge < 25) return 'You need to be 25 or older.';
+      if (s.people.filter((p) => p.role === 'child' && p.livesWithYou).length >= 3) return 'Your home is full.';
+      if (s.money < ADOPTION_FEE) return `You need $${ADOPTION_FEE.toLocaleString()} for the fees.`;
+      return null;
+    },
+    resolve: (_s, rng) => {
+      const age = rng.int(1, 9);
+      return {
+        hours: 4,
+        mode: 'awake',
+        effects: { money: -ADOPTION_FEE, addChild: { age, metAt: 'adoption' }, needs: { mood: 25 } },
+        text: `After months of forms and home visits, a social worker brings a ${age}-year-old to your door with one small suitcase. (People tab)`,
+      };
+    },
+  },
   {
     id: 'go_out_bar',
     category: 'people',
@@ -158,7 +205,14 @@ export type InteractionKind =
   | 'propose'
   | 'baby'
   | 'break_up'
-  | 'reconnect';
+  | 'reconnect'
+  // Family and network
+  | 'call'
+  | 'ask_money'
+  | 'stay_over'
+  | 'job_tip'
+  | 'ask_loan'
+  | 'ask_leave';
 
 interface Interaction {
   kind: InteractionKind;
@@ -181,7 +235,7 @@ const RING_PRICE = 800;
 export const INTERACTIONS: Interaction[] = [
   {
     kind: 'hang_out',
-    label: (p) => (p.role === 'child' ? 'Spend time together' : 'Hang out ($10)'),
+    label: (p) => (p.role === 'child' ? 'Spend time together' : isFamily(p) ? 'Visit ($10)' : 'Hang out ($10)'),
     applies: (_s, p) => p.role !== 'ex',
     blocker: (s, p) => {
       if (p.lastSeenDay === s.day && p.role !== 'child' && !p.livesWithYou) return 'Already saw them today.';
@@ -192,7 +246,8 @@ export const INTERACTIONS: Interaction[] = [
       // Diminishing: the closer you are, the slower it grows.
       const gain = Math.max(2, Math.round(10 * (1 - p.closeness / 130)));
       let st = update(s, p.id, { closeness: closer(p, gain), lastSeenDay: s.day });
-      st = { ...st, money: st.money - (p.role === 'child' ? 0 : 10), needs: addNeeds(st.needs, { mood: 8 }) };
+      const food = p.role === 'grandparent' ? 30 : 0; // nobody leaves grandma's hungry
+      st = { ...st, money: st.money - (p.role === 'child' ? 0 : 10), needs: addNeeds(st.needs, { mood: 8, food }) };
       const lines: Record<PersonRole, string> = {
         friend: `You and ${p.name} grab food and talk for hours.`,
         dating: `A long evening with ${p.name}. You forget to check the time.`,
@@ -200,6 +255,10 @@ export const INTERACTIONS: Interaction[] = [
         spouse: `A quiet evening with ${p.name}. It's the best part of the week.`,
         child: `You and ${p.name} spend the afternoon at the park.`,
         ex: '',
+        parent: `You visit ${p.name}. Coffee, small talk, and one real moment at the door.`,
+        sibling: `You and ${p.name} end up laughing about things only the two of you remember.`,
+        grandparent: `${p.name} makes far too much food and sends you home with leftovers.`,
+        roommate: `You and ${p.name} order pizza and watch something terrible.`,
       };
       return { s: passHours(st, 2, 'awake'), text: lines[p.role] };
     },
@@ -228,7 +287,15 @@ export const INTERACTIONS: Interaction[] = [
     label: () => 'Make it official',
     applies: (_s, p) => p.role === 'dating',
     blocker: (_s, p) => (p.closeness < 65 ? 'Too soon (closeness 65+).' : null),
-    run: (s, p) => ({ s: update(s, p.id, { role: 'partner', closeness: closer(p, 5) }), text: `You and ${p.name} are officially together.` }),
+    run: (s, p, rng) => {
+      // Some partners come with a kid: a stepchild who moves in with them.
+      const hasKid = personAge(s, p) >= 24 && rng.chance(0.25);
+      const st = update(s, p.id, { role: 'partner', closeness: closer(p, 5) });
+      return {
+        s: hasKid ? { ...st, counters: { ...st.counters, [`stepkid_${p.id}`]: rng.int(3, 12) } } : st,
+        text: `You and ${p.name} are officially together.${hasKid ? ` ${p.name} has a kid from before. You'll meet when you move in together.` : ''}`,
+      };
+    },
   },
   {
     kind: 'move_in',
@@ -239,10 +306,22 @@ export const INTERACTIONS: Interaction[] = [
       if (p.closeness < 70) return 'Not ready yet (closeness 70+).';
       return null;
     },
-    run: (s, p) => ({
-      s: update(s, p.id, { livesWithYou: true, closeness: closer(p, 5) }),
-      text: `${p.name} moves in with three boxes and a plant.${p.weeklyIncome ? ` They'll chip in $${p.weeklyIncome} a week.` : ''}`,
-    }),
+    run: (s, p, rng) => {
+      let st = update(s, p.id, { livesWithYou: true, closeness: closer(p, 5) });
+      // A roommate makes way for a partner.
+      st = { ...st, people: st.people.filter((x) => x.role !== 'roommate') };
+      const kidAge = s.counters[`stepkid_${p.id}`];
+      let extra = '';
+      if (kidAge) {
+        const name = newName(st, rng);
+        st = addChild(st, name, kidAge, `stepchild (via ${p.name})`, 30);
+        extra = ` ${p.name}'s kid ${name} (${kidAge}) comes too, and eyes you suspiciously.`;
+      }
+      return {
+        s: st,
+        text: `${p.name} moves in with three boxes and a plant.${p.weeklyIncome ? ` They'll chip in $${p.weeklyIncome} a week.` : ''}${extra}`,
+      };
+    },
   },
   {
     kind: 'propose',
@@ -282,14 +361,14 @@ export const INTERACTIONS: Interaction[] = [
   {
     kind: 'break_up',
     label: (p) => (p.role === 'spouse' ? 'Divorce' : p.role === 'friend' ? 'Cut contact' : 'Break up'),
-    applies: (_s, p) => p.role !== 'child' && p.role !== 'ex',
+    applies: (_s, p) => p.role === 'friend' || isRomantic(p),
     blocker: () => null,
     run: (s, p) => {
       const divorce = p.role === 'spouse';
       let st = update(s, p.id, { role: 'ex', livesWithYou: false, closeness: 5 });
       if (p.role === 'friend') st = { ...st, people: st.people.filter((x) => x.id !== p.id) };
-      // Divorce splits what you have.
-      if (divorce) st = { ...st, money: Math.floor(st.money / 2) };
+      // Divorce splits what you have, and maybe the kids.
+      if (divorce) st = splitFamily({ ...st, money: Math.floor(st.money / 2) }, p);
       st = { ...st, needs: addNeeds(st.needs, { mood: p.role === 'friend' ? -5 : -25 }) };
       return {
         s: st,
@@ -311,7 +390,175 @@ export const INTERACTIONS: Interaction[] = [
       return { s: update(s, p.id, { lastSeenDay: s.day }), text: `${p.name} reads your message and doesn't reply.` };
     },
   },
+  {
+    // Family: a free phone call keeps the bond alive.
+    kind: 'call',
+    label: () => 'Call',
+    applies: (_s, p) => isFamily(p),
+    blocker: (s, p) => (p.lastSeenDay === s.day ? 'You already talked today.' : null),
+    run: (s, p) => ({
+      s: { ...update(s, p.id, { closeness: closer(p, 3), lastSeenDay: s.day }), needs: addNeeds(s.needs, { mood: 3 }) },
+      text: `A long call with ${p.name}.`,
+    }),
+  },
+  {
+    kind: 'ask_money',
+    label: () => 'Ask for money',
+    applies: (_s, p) => p.role === 'parent' || p.role === 'grandparent',
+    blocker: (s, p) => favorBlocker(s, p, 50, 60),
+    run: (s, p, rng) => {
+      // Closer means more likely and more generous. Asking always costs a little.
+      if (!rng.chance(0.35 + p.closeness / 150)) {
+        return { s: update(s, p.id, { closeness: closer(p, -6), lastFavorDay: s.day }), text: `${p.name} sighs. "We're stretched thin too." No money, and an awkward silence.` };
+      }
+      const amount = Math.round((50 + p.closeness * 3) / 10) * 10;
+      return {
+        s: { ...update(s, p.id, { closeness: closer(p, -3), lastFavorDay: s.day }), money: s.money + amount },
+        text: `${p.name} sends you $${amount}. "Don't tell the others."`,
+      };
+    },
+  },
+  {
+    kind: 'stay_over',
+    label: () => 'Ask to stay a while',
+    applies: (s, p) => (p.role === 'parent' || p.role === 'grandparent' || p.role === 'sibling') && !s.tags.includes('has_address'),
+    blocker: (s, p) => favorBlocker(s, p, 60, 90),
+    run: (s, p) => ({
+      // Reuses the couch: a safe bed for a couple of weeks.
+      s: { ...update(s, p.id, { closeness: closer(p, -5), lastFavorDay: s.day }), counters: { ...s.counters, couch_nights: (s.counters.couch_nights ?? 0) + 14 } },
+      text: `${p.name} makes up the spare bed. "Two weeks. Then we talk." (Home tab: sleep on the couch)`,
+    }),
+  },
+  {
+    // Your network: anyone who works somewhere can put in a word for you.
+    kind: 'job_tip',
+    label: (p) => `Ask about jobs at ${getCareer(p.occupation ?? '')?.employer ?? 'their work'}`,
+    applies: (_s, p) => !!getCareer(p.occupation ?? '') && p.role !== 'child' && p.role !== 'ex',
+    blocker: (s, p) => {
+      if (s.job?.careerId === p.occupation) return 'You already work there.';
+      return favorBlocker(s, p, 45, 30);
+    },
+    run: (s, p) => {
+      const career = getCareer(p.occupation!)!;
+      const lead = { careerId: career.id, expiresDay: s.day + 2, source: 'referral' };
+      return {
+        s: {
+          ...update(s, p.id, { lastFavorDay: s.day }),
+          leads: [...s.leads.filter((l) => l.careerId !== career.id), lead],
+        },
+        text: `${p.name} puts in a word at ${career.employer}. You can apply for the next 3 days, with a better shot at the interview. (Work tab)`,
+      };
+    },
+  },
+  {
+    kind: 'ask_loan',
+    label: () => `Borrow $${LOAN_AMOUNT}`,
+    applies: (_s, p) => p.role === 'friend' || p.role === 'sibling',
+    blocker: (s, p) => favorBlocker(s, p, 60, 180),
+    run: (s, p, rng) => {
+      if (!rng.chance(0.3 + p.closeness / 140)) {
+        return { s: update(s, p.id, { closeness: closer(p, -5), lastFavorDay: s.day }), text: `${p.name} winces. "I can't right now, sorry."` };
+      }
+      // Paid back weekly. Missing payments costs you the friendship, not a fee.
+      const bill: Bill = {
+        id: `loan_person_${p.id}`,
+        label: `Loan from ${p.name}`,
+        amount: Math.round(LOAN_AMOUNT / 10),
+        everyDays: 7,
+        nextDueDay: s.day + 7,
+        missed: 0,
+        graceDays: 3,
+        remainingPayments: 10,
+        keepOnDefault: true,
+        onDefaultRemoveTags: [],
+        onDefaultText: `You've missed paying ${p.name} back again. They stop asking, and stop calling.`,
+      };
+      return {
+        s: { ...update(s, p.id, { lastFavorDay: s.day }), money: s.money + LOAN_AMOUNT, bills: [...s.bills, bill] },
+        text: `${p.name} lends you $${LOAN_AMOUNT}. $${bill.amount} a week for 10 weeks, no interest. Don't make it weird.`,
+      };
+    },
+  },
+  {
+    kind: 'ask_leave',
+    label: () => 'Ask them to move out',
+    applies: (_s, p) => p.role === 'roommate',
+    blocker: () => null,
+    run: (s, p) => ({
+      s: { ...s, people: s.people.filter((x) => x.id !== p.id) },
+      text: `${p.name} packs up by the weekend. The apartment is quiet, and the rent is all yours again.`,
+    }),
+  },
 ];
+
+
+
+/** Favours need closeness and time between asks. */
+function favorBlocker(s: GameState, p: Person, minCloseness: number, everyDays: number): string | null {
+  if (p.closeness < minCloseness) return `You're not close enough (closeness ${minCloseness}+).`;
+  const since = s.day - (p.lastFavorDay ?? -999);
+  if (since < everyDays) return `They helped ${since === 0 ? 'today' : `${since} days ago`}. Give it ${everyDays - since} more days.`;
+  return null;
+}
+
+/** A child joins the household (birth, adoption, stepchild). */
+export function addChild(s: GameState, name: string, age: number, metAt: string, closeness: number): GameState {
+  let st = addPerson(s, { name, role: 'child', closeness, metAt, age });
+  const id = st.counters.next_person;
+  st = update(st, id, { livesWithYou: true, ...(age === 0 ? { bornDay: s.day } : {}) });
+  const bill: Bill = {
+    id: `childcare_${id}`,
+    label: `Childcare (${name})`,
+    amount: CHILDCARE,
+    everyDays: 7,
+    nextDueDay: s.day + 7,
+    missed: 0,
+    graceDays: 7,
+    remainingPayments: Math.max(1, (18 - age) * 52),
+    keepOnDefault: true,
+    onDefaultAddTags: ['bad_credit'],
+    onDefaultRemoveTags: [],
+    onDefaultText: `You're behind on ${name}'s childcare. The debt piles up.`,
+  };
+  return { ...st, bills: [...st.bills, bill] };
+}
+
+const CHILD_SUPPORT = 60;
+
+/** Divorce or a partner leaving: each child at home may go with them.
+ *  Kids who leave stop costing childcare but you pay child support. */
+function splitFamily(s: GameState, ex: Person): GameState {
+  let st = s;
+  const rng = new Rng((s.day * 31) ^ ex.id);
+  for (const kid of st.people.filter((p) => p.role === 'child' && p.livesWithYou)) {
+    if (!rng.chance(0.5)) continue;
+    const yearsLeft = Math.max(1, 18 - personAge(st, kid));
+    st = update(st, kid.id, { livesWithYou: false, closeness: closer(kid, -10) });
+    st = { ...st, bills: st.bills.filter((b) => b.id !== `childcare_${kid.id}`) };
+    st = {
+      ...st,
+      bills: [
+        ...st.bills,
+        {
+          id: `support_${kid.id}`,
+          label: `Child support (${kid.name})`,
+          amount: CHILD_SUPPORT,
+          everyDays: 7,
+          nextDueDay: st.day + 7,
+          missed: 0,
+          graceDays: 7,
+          remainingPayments: yearsLeft * 52,
+          keepOnDefault: true,
+          onDefaultAddTags: ['bad_credit'],
+          onDefaultRemoveTags: [],
+          onDefaultText: `You're behind on child support for ${kid.name}. A letter from the court arrives.`,
+        },
+      ],
+    };
+    st = log(st, `${kid.name} goes to live with ${ex.name}. You'll see them on weekends, and pay $${CHILD_SUPPORT} a week in support.`, 'warning');
+  }
+  return st;
+}
 
 /** Interactions shown for one person, with why they're locked. */
 export function interactionsFor(s: GameState, p: Person) {
@@ -344,25 +591,9 @@ export function processPeopleAtMidnight(state: GameState): GameState {
   // A baby is born.
   if ((s.counters.baby_due ?? 0) === s.day) {
     const parent = s.people.find((p) => p.id === s.counters.baby_parent);
-    const idx = (s.counters.next_person ?? 0) % CHILD_NAMES.length;
-    const name = CHILD_NAMES[idx];
-    s = addPerson(s, { name, role: 'child', closeness: 70, metAt: 'birth', age: 0 });
-    s = update(s, s.counters.next_person, { bornDay: s.day, livesWithYou: true });
-    const bill: Bill = {
-      id: `childcare_${s.counters.next_person}`,
-      label: `Childcare (${name})`,
-      amount: CHILDCARE,
-      everyDays: 7,
-      nextDueDay: s.day + 7,
-      missed: 0,
-      graceDays: 7,
-      remainingPayments: 18 * 52,
-      keepOnDefault: true,
-      onDefaultAddTags: ['bad_credit'],
-      onDefaultRemoveTags: [],
-      onDefaultText: `You're behind on ${name}'s childcare. The debt piles up.`,
-    };
-    s = { ...s, bills: [...s.bills, bill], needs: addNeeds(s.needs, { mood: 30 }) };
+    const name = freshFirstName(s, new Rng(s.day * 977));
+    s = addChild(s, name, 0, 'birth', 70);
+    s = { ...s, needs: addNeeds(s.needs, { mood: 30 }) };
     s = log(s, `👶 ${name} is born${parent ? `, with ${parent.name}` : ''}. Tiny, loud and perfect.`, 'event');
   }
 
@@ -376,10 +607,24 @@ export function processPeopleAtMidnight(state: GameState): GameState {
       s = { ...s, money: s.money + partner.weeklyIncome };
       s = log(s, `${partner.name} puts $${partner.weeklyIncome} into the household pot.`, 'action');
     }
+    const roommate = s.people.find((p) => p.role === 'roommate');
+    if (roommate) {
+      s = { ...s, money: s.money + roommate.weeklyIncome };
+      s = log(s, `${roommate.name} pays their half of the rent: $${roommate.weeklyIncome}.`, 'action');
+    }
     const kept: Person[] = [];
     for (const p of s.people) {
       if (p.role === 'child' || p.role === 'ex') {
         kept.push(p);
+        continue;
+      }
+      // Family is patient: it cools slowly and never just drifts away.
+      if (isFamily(p)) {
+        kept.push({ ...p, closeness: s.day - p.lastSeenDay > 30 ? Math.max(0, p.closeness - 1) : p.closeness });
+        continue;
+      }
+      if (p.role === 'roommate' && p.closeness < 10) {
+        s = log(s, `${p.name} moves out without much warning. The rent is all yours again.`, 'warning');
         continue;
       }
       const neglected = s.day - p.lastSeenDay > 7 && !p.livesWithYou;
@@ -391,7 +636,7 @@ export function processPeopleAtMidnight(state: GameState): GameState {
       }
       if (isRomantic(p) && closeness < 20) {
         s = log(s, `💔 ${p.name} leaves you. "You're never really here." ${p.role === 'spouse' ? 'The divorce takes half your savings.' : ''}`, 'warning');
-        if (p.role === 'spouse') s = { ...s, money: Math.floor(s.money / 2) };
+        if (p.role === 'spouse') s = splitFamily({ ...s, money: Math.floor(s.money / 2) }, p);
         s = { ...s, needs: addNeeds(s.needs, { mood: -25 }) };
         kept.push({ ...p, role: 'ex', livesWithYou: false, closeness: 5 });
         continue;

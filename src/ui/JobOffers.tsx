@@ -39,7 +39,7 @@ function OfferCards({ state, leads, onApply }: ListProps) {
                 </div>
               </div>
               <div className="offer-pay">
-                ${payFor(level.payPerShift, state.day)}
+                ${payFor(level.payPerShift, state.day, state)}
                 <span>/shift</span>
               </div>
             </div>
@@ -52,7 +52,7 @@ function OfferCards({ state, leads, onApply }: ListProps) {
                 ))}
               </ul>
             )}
-            {blocker === null && <Odds state={state} />}
+            {blocker === null && <Odds state={state} careerId={lead.careerId} />}
             <button className="primary offer-apply" disabled={blocker !== null} onClick={() => onApply(actionId)}>
               Apply · 2 hour interview
             </button>
@@ -65,12 +65,14 @@ function OfferCards({ state, leads, onApply }: ListProps) {
 }
 
 /** Interview odds and what would raise them. */
-function Odds({ state }: { state: GameState }) {
-  const pct = Math.round(interviewChance(state) * 100);
+function Odds({ state, careerId }: { state: GameState; careerId: string }) {
+  const pct = Math.round(interviewChance(state, careerId) * 100);
+  const referral = state.leads.some((l) => l.careerId === careerId && l.source === 'referral') || state.tags.includes('has_referral');
   const tips = interviewTips(state);
   return (
     <div className="offer-odds">
       Interview odds: <strong>{pct}%</strong>
+      {referral && <span> · someone put in a word for you</span>}
       {tips.length > 0 && <span> · to improve: {tips.join(', ')}</span>}
     </div>
   );
@@ -98,7 +100,7 @@ export function OfferRows({ state, leads, onApply }: ListProps) {
               <div className={missing.length ? 'offer-row-sub missing' : 'offer-row-sub'}>
                 {missing.length
                   ? `Missing: ${missing.map((m) => m.label).join(', ')}`
-                  : (blocker ?? `Interview odds ${Math.round(interviewChance(state) * 100)}%`)}
+                  : (blocker ?? `Interview odds ${Math.round(interviewChance(state, lead.careerId) * 100)}%`)}
               </div>
             </div>
             <button className="mini-btn offer-row-btn" disabled={blocker !== null} onClick={() => onApply(actionId)}>

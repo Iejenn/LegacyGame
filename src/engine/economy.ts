@@ -42,7 +42,9 @@ export function wageIndex(day: number): number {
   return 1.02 ** ((day - 1) / 365);
 }
 
-export const payFor = (base: number, day: number) => Math.round(base * wageIndex(day));
+/** The big city pays 30% more (and costs more to live in, see below). */
+export const cityMult = (s?: GameState) => (s?.tags.includes('big_city') ? 1.3 : 1);
+export const payFor = (base: number, day: number, s?: GameState) => Math.round(base * wageIndex(day) * cityMult(s));
 
 // ---------- Lifestyle ----------
 // Part of every paycheck goes to *living*: going out, gifts, takeaway,
@@ -80,6 +82,7 @@ export function weeklyLivingCosts(s: GameState): { label: string; amount: number
   if (s.tags.includes('has_address')) costs.push({ label: 'toiletries and household stuff', amount: 10 });
   if (s.tags.includes('has_phone')) costs.push({ label: 'phone plan', amount: 20 });
   if (s.tags.includes('has_car')) costs.push({ label: 'fuel and car upkeep', amount: 30 });
+  if (s.tags.includes('big_city')) costs.push({ label: 'big-city prices', amount: 60 });
   return costs;
 }
 

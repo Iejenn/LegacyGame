@@ -99,7 +99,18 @@
         "openingChance": 0.012
       }
     ],
-    "physical": true
+    "physical": true,
+    "branches": [
+      {
+        "atLevel": 1,
+        "to": "trucking",
+        "toLevel": 0,
+        "label": "Drive for the freight side",
+        "requiresTags": [
+          "has_driving_license"
+        ]
+      }
+    ]
   },
   {
     "id": "diner",
@@ -184,6 +195,17 @@
           "has_culinary_diploma"
         ],
         "openingChance": 0.015
+      }
+    ],
+    "branches": [
+      {
+        "atLevel": 2,
+        "to": "care",
+        "toLevel": 0,
+        "label": "Cook at Sunrise Care instead",
+        "requiresTags": [
+          "has_first_aid"
+        ]
       }
     ]
   },
@@ -367,6 +389,17 @@
           "has_record"
         ]
       }
+    ],
+    "branches": [
+      {
+        "atLevel": 2,
+        "to": "office",
+        "toLevel": 1,
+        "label": "Move to head office",
+        "requiresTags": [
+          "has_diploma"
+        ]
+      }
     ]
   },
   {
@@ -448,6 +481,18 @@
           "vigilance": 8
         },
         "openingChance": 0.02
+      }
+    ],
+    "branches": [
+      {
+        "atLevel": 1,
+        "to": "police",
+        "toLevel": 0,
+        "label": "Join the police academy",
+        "requiresTags": [
+          "has_diploma",
+          "has_driving_license"
+        ]
       }
     ]
   },
@@ -536,6 +581,501 @@
           "has_degree"
         ],
         "openingChance": 0.012
+      }
+    ]
+  },
+  {
+    "id": "care",
+    "employer": "Sunrise Care",
+    "icon": "🩺",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_first_aid"
+      ],
+      "minHygiene": 55
+    },
+    "shift": {
+      "earliestStart": 6,
+      "onTimeBy": 7,
+      "latestStart": 8,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "care": 10,
+      "people": 4
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_care",
+    "levels": [
+      {
+        "title": "Care assistant",
+        "payPerShift": 78
+      },
+      {
+        "title": "Senior care assistant",
+        "payPerShift": 96,
+        "minDaysAtPrevious": 45,
+        "minPerformance": 62,
+        "requiresSkills": {
+          "care": 2
+        },
+        "openingChance": 0.28
+      },
+      {
+        "title": "Nurse aide",
+        "payPerShift": 118,
+        "minDaysAtPrevious": 150,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "care": 4
+        },
+        "requiresTags": [
+          "has_diploma"
+        ],
+        "openingChance": 0.15
+      },
+      {
+        "title": "Registered nurse",
+        "payPerShift": 190,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 75,
+        "requiresSkills": {
+          "care": 6
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.1
+      },
+      {
+        "title": "Head nurse",
+        "payPerShift": 260,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "care": 8,
+          "leadership": 4
+        },
+        "openingChance": 0.04
+      }
+    ],
+    "branches": [
+      {
+        "atLevel": 1,
+        "to": "teaching",
+        "toLevel": 0,
+        "label": "Become a school support worker",
+        "requiresTags": [
+          "has_diploma"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "trades",
+    "employer": "BuildRight Construction",
+    "icon": "🔨",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 25
+    },
+    "shift": {
+      "earliestStart": 6,
+      "onTimeBy": 7,
+      "latestStart": 8,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "handiwork": 10,
+      "fitness": 5
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_trades",
+    "physical": true,
+    "levels": [
+      {
+        "title": "Site labourer",
+        "payPerShift": 82
+      },
+      {
+        "title": "Apprentice electrician",
+        "payPerShift": 92,
+        "minDaysAtPrevious": 30,
+        "minPerformance": 60,
+        "requiresTags": [
+          "has_trade_cert"
+        ],
+        "openingChance": 0.3
+      },
+      {
+        "title": "Electrician",
+        "payPerShift": 150,
+        "minDaysAtPrevious": 240,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "handiwork": 5
+        },
+        "openingChance": 0.14
+      },
+      {
+        "title": "Master electrician",
+        "payPerShift": 210,
+        "minDaysAtPrevious": 540,
+        "minPerformance": 78,
+        "requiresSkills": {
+          "handiwork": 8
+        },
+        "openingChance": 0.06
+      },
+      {
+        "title": "Site foreman",
+        "payPerShift": 270,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 84,
+        "requiresSkills": {
+          "leadership": 5,
+          "handiwork": 9
+        },
+        "openingChance": 0.03
+      }
+    ]
+  },
+  {
+    "id": "trucking",
+    "employer": "Northline Freight",
+    "icon": "🚚",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_driving_license"
+      ],
+      "minHygiene": 35
+    },
+    "shift": {
+      "earliestStart": 5,
+      "onTimeBy": 6,
+      "latestStart": 7,
+      "hours": 10
+    },
+    "skillsPerShift": {
+      "driving": 10,
+      "navigation": 4
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 4
+      }
+    },
+    "jobTag": "job_trucking",
+    "levels": [
+      {
+        "title": "Delivery van driver",
+        "payPerShift": 95
+      },
+      {
+        "title": "Truck driver",
+        "payPerShift": 140,
+        "minDaysAtPrevious": 60,
+        "minPerformance": 65,
+        "requiresSkills": {
+          "driving": 3
+        },
+        "requiresTags": [
+          "has_truck_license"
+        ],
+        "openingChance": 0.25
+      },
+      {
+        "title": "Long-haul driver",
+        "payPerShift": 185,
+        "minDaysAtPrevious": 240,
+        "minPerformance": 72,
+        "requiresSkills": {
+          "driving": 6
+        },
+        "openingChance": 0.12
+      },
+      {
+        "title": "Fleet planner",
+        "payPerShift": 230,
+        "minDaysAtPrevious": 540,
+        "minPerformance": 80,
+        "requiresSkills": {
+          "navigation": 5,
+          "leadership": 3
+        },
+        "openingChance": 0.05
+      }
+    ]
+  },
+  {
+    "id": "office",
+    "employer": "Brightline Offices",
+    "icon": "🗂️",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma"
+      ],
+      "minHygiene": 60
+    },
+    "shift": {
+      "earliestStart": 8,
+      "onTimeBy": 9,
+      "latestStart": 10,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "admin": 10,
+      "people": 3
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_office",
+    "levels": [
+      {
+        "title": "Receptionist",
+        "payPerShift": 84
+      },
+      {
+        "title": "Administrative assistant",
+        "payPerShift": 104,
+        "minDaysAtPrevious": 45,
+        "minPerformance": 62,
+        "requiresSkills": {
+          "admin": 2
+        },
+        "openingChance": 0.28
+      },
+      {
+        "title": "Office coordinator",
+        "payPerShift": 135,
+        "minDaysAtPrevious": 180,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "admin": 4
+        },
+        "openingChance": 0.14
+      },
+      {
+        "title": "Office manager",
+        "payPerShift": 190,
+        "minDaysAtPrevious": 450,
+        "minPerformance": 78,
+        "requiresSkills": {
+          "admin": 6,
+          "leadership": 3
+        },
+        "openingChance": 0.07
+      },
+      {
+        "title": "Operations director",
+        "payPerShift": 300,
+        "minDaysAtPrevious": 900,
+        "minPerformance": 85,
+        "requiresSkills": {
+          "leadership": 7
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.025
+      }
+    ],
+    "branches": [
+      {
+        "atLevel": 2,
+        "to": "it",
+        "toLevel": 0,
+        "label": "Move into the IT department",
+        "requiresTags": [
+          "has_coding_cert"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "teaching",
+    "employer": "Westside School",
+    "icon": "📚",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma"
+      ],
+      "minHygiene": 60,
+      "forbidTags": [
+        "has_record"
+      ]
+    },
+    "shift": {
+      "earliestStart": 7,
+      "onTimeBy": 8,
+      "latestStart": 8,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "teaching": 10,
+      "people": 4
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_teaching",
+    "levels": [
+      {
+        "title": "Teaching assistant",
+        "payPerShift": 80
+      },
+      {
+        "title": "Learning support lead",
+        "payPerShift": 98,
+        "minDaysAtPrevious": 90,
+        "minPerformance": 65,
+        "requiresSkills": {
+          "teaching": 3
+        },
+        "openingChance": 0.25
+      },
+      {
+        "title": "Teacher",
+        "payPerShift": 165,
+        "minDaysAtPrevious": 180,
+        "minPerformance": 72,
+        "requiresSkills": {
+          "teaching": 4
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.2
+      },
+      {
+        "title": "Head of department",
+        "payPerShift": 215,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 80,
+        "requiresSkills": {
+          "teaching": 7,
+          "leadership": 3
+        },
+        "openingChance": 0.06
+      },
+      {
+        "title": "Headteacher",
+        "payPerShift": 290,
+        "minDaysAtPrevious": 1095,
+        "minPerformance": 86,
+        "requiresSkills": {
+          "leadership": 7
+        },
+        "openingChance": 0.02
+      }
+    ]
+  },
+  {
+    "id": "police",
+    "employer": "City Police",
+    "icon": "🚓",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma",
+        "has_driving_license"
+      ],
+      "minHygiene": 60,
+      "forbidTags": [
+        "has_record"
+      ]
+    },
+    "shift": {
+      "earliestStart": 13,
+      "onTimeBy": 14,
+      "latestStart": 14,
+      "hours": 9
+    },
+    "skillsPerShift": {
+      "vigilance": 8,
+      "fitness": 4,
+      "people": 3
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_police",
+    "physical": true,
+    "levels": [
+      {
+        "title": "Police recruit",
+        "payPerShift": 100
+      },
+      {
+        "title": "Police officer",
+        "payPerShift": 130,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 65,
+        "requiresSkills": {
+          "fitness": 3,
+          "vigilance": 2
+        },
+        "openingChance": 0.3
+      },
+      {
+        "title": "Detective",
+        "payPerShift": 185,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 75,
+        "requiresSkills": {
+          "vigilance": 5
+        },
+        "openingChance": 0.1
+      },
+      {
+        "title": "Sergeant",
+        "payPerShift": 225,
+        "minDaysAtPrevious": 540,
+        "minPerformance": 80,
+        "requiresSkills": {
+          "leadership": 4
+        },
+        "openingChance": 0.06
+      },
+      {
+        "title": "Inspector",
+        "payPerShift": 300,
+        "minDaysAtPrevious": 1095,
+        "minPerformance": 86,
+        "requiresSkills": {
+          "leadership": 7
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.02
       }
     ]
   }

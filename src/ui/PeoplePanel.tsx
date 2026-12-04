@@ -2,6 +2,7 @@
 // can do together. Plus your pets.
 
 import { interactionsFor, personAge, type InteractionKind } from '../engine/people';
+import { occupationLabel } from '../engine/family';
 import { ownedPets } from '../engine/pets';
 import type { GameState, PersonRole } from '../engine/types';
 
@@ -12,10 +13,27 @@ const ROLE_LABEL: Record<PersonRole, string> = {
   spouse: 'Spouse',
   child: 'Child',
   ex: 'Ex',
+  parent: 'Parent',
+  sibling: 'Sibling',
+  grandparent: 'Grandparent',
+  roommate: 'Roommate',
 };
 
 // Closest relationships first.
-const ROLE_ORDER: PersonRole[] = ['spouse', 'partner', 'dating', 'child', 'friend', 'ex'];
+const ROLE_ORDER: PersonRole[] = ['spouse', 'partner', 'dating', 'child', 'roommate', 'parent', 'grandparent', 'sibling', 'friend', 'ex'];
+
+/** "Not close enough (closeness 45+)" → 45. */
+const closenessGate = (blocker: string | null) => {
+  const m = blocker?.match(/closeness (\d+)\+/);
+  return m ? Number(m[1]) : null;
+};
+
+function lockedByCloseness(state: GameState, p: GameState['people'][number]) {
+  return interactionsFor(state, p)
+    .map((i) => ({ label: i.label, need: closenessGate(i.blocker) }))
+    .filter((i): i is { label: string; need: number } => i.need !== null)
+    .sort((a, b) => a.need - b.need);
+}
 
 interface Props {
   state: GameState;
@@ -38,7 +56,7 @@ export function PeoplePanel({ state, onInteract }: Props) {
         <div className="job">
           <div className="job-line">
             Nobody yet. Go out for drinks, try a dating app, or get to know people at work. Relationships need time:
-            neglect someone and they drift away.
+            neglect someone and they drift away. Friends with jobs can tip you off about openings.
           </div>
         </div>
       )}
@@ -48,7 +66,9 @@ export function PeoplePanel({ state, onInteract }: Props) {
             <div>
               <div className="person-name">{p.name}</div>
               <div className="person-sub">
-                {ROLE_LABEL[p.role]} · {personAge(state, p)} · met at {p.metAt}
+                {ROLE_LABEL[p.role]} · {personAge(state, p)}
+                {p.metAt !== 'home' && p.metAt !== 'birth' ? ` · met at ${p.metAt}` : ''}
+                {occupationLabel(p.occupation) ? ` · ${occupationLabel(p.occupation)}` : ''}
                 {p.livesWithYou ? ' · lives with you' : ''}
               </div>
             </div>
@@ -58,7 +78,8 @@ export function PeoplePanel({ state, onInteract }: Props) {
             <div className={`bar-fill ${p.closeness < 25 ? 'danger' : ''}`} style={{ width: `${p.closeness}%` }} />
           </div>
           <div className="person-actions">
-            {interactionsFor(state, p).map((i) => (
+            {/* Things you're not close enough for yet go in one quiet line, not a wall of locked buttons. */}
+            {interactionsFor(state, p).filter((i) => !closenessGate(i.blocker)).map((i) => (
               <button
                 key={i.kind}
                 className="mini-btn"
@@ -71,6 +92,11 @@ export function PeoplePanel({ state, onInteract }: Props) {
               </button>
             ))}
           </div>
+          {lockedByCloseness(state, p).length > 0 && (
+            <div className="person-later">
+              Closer: {lockedByCloseness(state, p).map((l) => `${l.need}+ ${l.label[0].toLowerCase()}${l.label.slice(1)}`).join(' · ')}
+            </div>
+          )}
         </div>
       ))}
       {pets.length > 0 && (

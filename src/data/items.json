@@ -162,5 +162,41 @@
       "has_drum_kit"
     ],
     "lifespanYears": 12
+  },
+  {
+    "id": "first_aid_cert",
+    "name": "First aid course",
+    "icon": "🩹",
+    "price": 60,
+    "category": "work",
+    "description": "One afternoon. Needed for care work, and you'll know what to do.",
+    "grants": [
+      "has_first_aid"
+    ]
+  },
+  {
+    "id": "trade_cert",
+    "name": "Electrical safety course",
+    "icon": "⚡",
+    "price": 450,
+    "category": "work",
+    "description": "A week of evening classes. Opens the electrician apprenticeship.",
+    "grants": [
+      "has_trade_cert"
+    ]
+  },
+  {
+    "id": "truck_license",
+    "name": "Truck license",
+    "icon": "🚛",
+    "price": 900,
+    "category": "work",
+    "description": "Heavy vehicle license. Needs a driving license first.",
+    "grants": [
+      "has_truck_license"
+    ],
+    "requiresTags": [
+      "has_driving_license"
+    ]
   }
 ]

@@ -6,7 +6,8 @@ import { newGame } from './newGame';
 import { tick } from './tick';
 import type { GameState } from './types';
 
-const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], ...over });
+// No starting family here: these tests count people from scratch.
+const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], people: [], counters: { clothes_day: 1 }, ...over });
 const withFriend = (closeness: number, over: Partial<GameState> = {}) =>
   addPerson(base(over), { name: 'Maya', role: 'friend', closeness, metAt: 'a bar', age: 25 });
 

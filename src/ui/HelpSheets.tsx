@@ -59,6 +59,12 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
         something needs you.
       </p>
 
+      <h3>People</h3>
+      <p className="sheet-text">
+        You start with a family (People tab). Call them: close relatives can lend money, put you up for a while, or
+        leave you something one day. Friends and family with jobs can put in a word for you at their work.
+      </p>
+
       <h3>A good first week</h3>
       <ol className="help-list">
         <li>Street: day labour (6:00–9:00, $70 cash) or begging. Sleep at the shelter before 20:00.</li>
