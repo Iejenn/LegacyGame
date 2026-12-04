@@ -11,6 +11,7 @@ import type { GameState } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { isJailed } from './engine/crime';
 import { setLifestyle } from './engine/economy';
+import { setAlarm } from './engine/housing';
 import { moveMoney, type AccountId } from './engine/money';
 import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
@@ -107,6 +108,7 @@ export default function App() {
   const handleInteract = (personId: number, kind: InteractionKind) =>
     setState((prev) => interact(prev, personId, kind));
   const handleLifestyle = (id: number) => setState((prev) => setLifestyle(prev, id));
+  const handleAlarm = (hour: number | null) => setState((prev) => setAlarm(prev, hour));
   const handleMove = (account: AccountId, amount: number) => setState((prev) => moveMoney(prev, account, amount));
   const handleSkip = (length: SkipLength) => setState((prev) => skip(prev, length));
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
@@ -143,9 +145,11 @@ export default function App() {
                   onAction={handleAction}
                   onInteract={handleInteract}
                   onLifestyle={handleLifestyle}
+                  onAlarm={handleAlarm}
                   onMove={handleMove}
                   onMenu={backToMenu}
                   onHelp={() => setHelp('howto')}
+                  onGo={setCategory}
                 />
               </>
             )}

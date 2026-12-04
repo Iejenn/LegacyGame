@@ -173,20 +173,21 @@ const BASE_ACTIONS: ActionDef[] = [
           hours: 1,
           mode: 'awake',
           effects: { needs: { mood: -8 } },
-          text: 'The van fills up before you get picked. No work today.',
+          text: `You wait at the pickup spot from ${state.hour}:00, but the van fills up before you get picked. No work today.`,
         };
       }
       return {
         hours: 8,
         mode: 'working',
         effects: { money: 70, needs: { mood: 5 } },
-        text: 'You get picked and haul drywall for eight hours. $70 cash.',
+        text: `You get picked at ${state.hour}:00 and haul drywall until ${state.hour + 8}:00. $70 cash.`,
       };
     },
   },
   {
     id: 'sleep_rough',
     category: 'home',
+    hidden: (s) => s.tags.includes('has_address'), // housed: no more street nights
     icon: '📦',
     label: 'Sleep on the street',
     hint: '8 hours · restores energy · hard on health',

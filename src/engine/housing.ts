@@ -8,10 +8,11 @@
 
 import type { ActionDef } from './actions';
 import { worldMod } from './world';
+import { paydayOnOrAfter, shortDate } from './calendar';
 import type { Bill, GameState } from './types';
 
 export const ROOM_RENT = 110;
-export const ROOM_DEPOSIT = 110;
+export const ROOM_DEPOSIT = 150;
 export const MOTEL_PRICE = 40;
 
 export function tooAwakeToSleep(s: GameState): string | null {
@@ -32,7 +33,10 @@ function rentBill(state: GameState): Bill {
     label: 'Rent',
     amount: ROOM_RENT,
     everyDays: 7,
-    nextDueDay: state.day + 7,
+    // Due on payday (Sat 00:00, wages are paid first), so a new job's first
+    // pay always lands before the first rent. The first week paid up front
+    // covers 7–13 days.
+    nextDueDay: paydayOnOrAfter(state.day, 7),
     missed: 0,
     graceDays: 2,
     onDefaultRemoveTags: ROOM_TAGS,
@@ -42,7 +46,59 @@ function rentBill(state: GameState): Bill {
   };
 }
 
+// ---------- Alarm clock ----------
+// Sleep normally runs 8 hours. With an alarm set you wake at that hour
+// instead (if it's 3+ hours away), e.g. to catch day labour after a late shift.
+export const ALARM_HOURS = [5, 6, 7];
+
+/** Alarm hour, or null when off. Stored as hour + 1 so 0 means unset. */
+export const alarmOf = (s: GameState): number | null => (s.counters.alarm ? s.counters.alarm - 1 : null);
+
+export function setAlarm(s: GameState, hour: number | null): GameState {
+  const counters = { ...s.counters, alarm: hour === null ? 0 : hour + 1 };
+  return { ...s, counters };
+}
+
+/** Hours to sleep: 8, or until the alarm when that's sooner (min 3). */
+export function sleepHours(s: GameState, planned: number): number {
+  const alarm = alarmOf(s);
+  if (alarm === null) return planned;
+  const until = (alarm - s.hour + 24) % 24;
+  return until >= 3 && until < planned ? until : planned;
+}
+
+/** The rent bill (room or apartment) that's overdue or due within 2 days. */
+function rentDueSoon(s: GameState): Bill | undefined {
+  return s.bills.find((b) => b.id.startsWith('rent') && (b.missed > 0 || b.nextDueDay - s.day <= 2));
+}
+
 export const HOUSING_ACTIONS: ActionDef[] = [
+  {
+    // Pay by hand: catch up on overdue rent, or pay early to be safe.
+    id: 'pay_rent',
+    category: 'home',
+    icon: '🧾',
+    label: 'Pay rent now',
+    hidden: (s) => !rentDueSoon(s),
+    hint: 'Pay the landlord now instead of on the due date',
+    unavailableReason: (s) => {
+      const bill = rentDueSoon(s);
+      if (!bill) return 'No rent due.';
+      if (s.money < bill.amount) return `You need $${bill.amount}.`;
+      return null;
+    },
+    resolve: (s) => {
+      const bill = rentDueSoon(s)!;
+      // Overdue: this pays the missed week. Not yet due: this pays the coming one.
+      const paid: Bill = { ...bill, missed: 0, nextDueDay: bill.nextDueDay + bill.everyDays };
+      return {
+        hours: 0,
+        mode: 'awake',
+        effects: { money: -bill.amount, removeBills: [bill.id], addBills: [paid] },
+        text: `You pay $${bill.amount} ${bill.label.toLowerCase()}. Next due ${shortDate(paid.nextDueDay)}.`,
+      };
+    },
+  },
   {
     // From the Cousin in town trait or a friend's offer: a few free nights.
     id: 'sleep_couch',
@@ -71,6 +127,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'sleep_shelter',
     category: 'home',
+    hidden: (s) => hasRoom(s), // you've moved past this stage
     icon: '🏚️',
     label: 'Night shelter (free)',
     hint: 'Check-in 18:00–23:00 · before 20:00 you almost always get a bed, after 22:00 it\'s a gamble',
@@ -102,6 +159,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'sleep_motel',
     category: 'home',
+    hidden: (s) => hasRoom(s), // you've moved past this stage
     icon: '🛏️',
     label: `Motel room ($${MOTEL_PRICE})`,
     hint: '8 hours · safe, shower, proper rest',
@@ -119,7 +177,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'rent_room',
     category: 'home',
-    hidden: (s) => s.tags.includes('has_apartment') || s.tags.includes('owns_house'),
+    hidden: (s) => hasRoom(s),
     icon: '🔑',
     label: `Rent a room ($${ROOM_RENT + ROOM_DEPOSIT})`,
     hint: `$${ROOM_RENT}/week + $${ROOM_DEPOSIT} deposit · gives you an address · landlords want hygiene 40+`,
@@ -140,7 +198,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
         addBills: [rentBill(state)],
         needs: { mood: 25 },
       },
-      text: 'You sign the lease for a small room above a laundromat. It has a lock. It is yours.',
+      text: `You sign the lease for a small room above a laundromat. It has a lock. It is yours. Rent is due every Saturday, right after payday: next on ${shortDate(paydayOnOrAfter(state.day, 7))}.`,
     }),
   },
   {

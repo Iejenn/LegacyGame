@@ -10,10 +10,10 @@ const richAt = (hour: number, money: number) => ({ ...newGame(1), hour, money })
 describe('housing', () => {
   it('renting a room costs rent + deposit and gives an address', () => {
     const s = tick(richAt(10, 400), 'rent_room');
-    expect(s.money).toBe(400 - 110 - 110); // first week + deposit
+    expect(s.money).toBe(400 - 110 - 150); // first week + deposit
     expect(s.tags).toContain('has_address');
     expect(s.bills.map((b) => b.id)).toEqual(['rent']);
-    expect(s.bills[0].nextDueDay).toBe(8);
+    expect(s.bills[0].nextDueDay).toBe(13); // first Saturday a week out: right after payday
   });
 
   it('landlords refuse you when you look rough', () => {
@@ -23,27 +23,36 @@ describe('housing', () => {
 
   it('rent is charged automatically on the due day', () => {
     let s = tick(richAt(10, 400), 'rent_room');
-    s = { ...s, day: 8, money: 200 };
+    s = { ...s, day: 13, money: 200 };
     s = processBills(s);
     expect(s.money).toBe(90);
-    expect(s.bills[0].nextDueDay).toBe(15);
+    expect(s.bills[0].nextDueDay).toBe(20);
   });
 
   it('you get evicted after the grace days run out', () => {
     let s = tick(richAt(10, 400), 'rent_room');
     s = { ...s, money: 0 };
-    for (const day of [8, 9, 10]) s = processBills({ ...s, day });
+    for (const day of [13, 14, 15]) s = processBills({ ...s, day });
     expect(s.tags).not.toContain('has_address');
     expect(s.bills).toEqual([]);
   });
 
   it('paying late resets the missed counter', () => {
     let s = tick(richAt(10, 400), 'rent_room');
-    s = processBills({ ...s, day: 8, money: 0 });
+    s = processBills({ ...s, day: 13, money: 0 });
     expect(s.bills[0].missed).toBe(1);
-    s = processBills({ ...s, day: 9, money: 150 });
+    s = processBills({ ...s, day: 14, money: 150 });
     expect(s.bills[0].missed).toBe(0);
     expect(s.tags).toContain('has_address');
+  });
+
+  it('Pay rent now catches up on overdue rent', () => {
+    let s = tick(richAt(10, 400), 'rent_room');
+    s = processBills({ ...s, day: 13, money: 0 }); // missed
+    s = { ...s, day: 13, hour: 12, money: 150 };
+    s = tick(s, 'pay_rent');
+    expect(s.money).toBe(40);
+    expect(s.bills[0]).toMatchObject({ missed: 0, nextDueDay: 20 });
   });
 
   it('the motel needs $40', () => {

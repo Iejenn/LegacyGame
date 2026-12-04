@@ -74,6 +74,9 @@ export interface Job {
   lastShiftDay: number;
   /** Day you were hired: no shift is expected that day. */
   hiredDay?: number;
+  /** Friday reviews you qualified for but no spot opened. Each one raises
+   *  the next review's odds, so a promotion is never endless bad luck. */
+  reviewsWaited?: number;
   /** Pay advance on hire, taken back from the first paycheck. */
   advance?: number;
   missedShifts: number; // in a row; resets when you show up

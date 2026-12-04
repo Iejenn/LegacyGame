@@ -3,9 +3,10 @@
 // (design pillar 3: readable cause and effect).
 
 import { ACTIONS, type ActionCategory } from '../engine/actions';
-import { shortDate } from '../engine/calendar';
+import { paydayOnOrAfter, shortDate } from '../engine/calendar';
 import { weeklyLivingCosts } from '../engine/economy';
 import { LifestyleBar } from './LifestyleBar';
+import { AlarmBar } from './AlarmBar';
 import { MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
@@ -16,6 +17,7 @@ import { JobGuide, OfferRows } from './JobOffers';
 import type { InteractionKind } from '../engine/people';
 import { PeoplePanel } from './PeoplePanel';
 import { ProfilePanel } from './ProfilePanel';
+import { GoalsPanel } from './GoalsPanel';
 import { StudyPanel } from './StudyPanel';
 import { TalentPanel } from './TalentPanel';
 
@@ -77,12 +79,15 @@ interface PanelProps {
   onAction: (actionId: string) => void;
   onInteract: (personId: number, kind: InteractionKind) => void;
   onLifestyle: (id: number) => void;
+  onAlarm: (hour: number | null) => void;
   onMove: (account: AccountId, amount: number) => void;
   onMenu: () => void;
   onHelp: () => void;
+  onGo: (tab: ActionCategory) => void;
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onMove, onMenu, onHelp }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onMenu, onHelp, onGo }: PanelProps) {
+  const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
   // Applications live in the offers list (with their checklist), not as loose tiles.
   const actions = sortForTab(
     category,
@@ -91,6 +96,11 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
 
   return (
     <div className="cards">
+      {category === 'me' && (
+        <div className="profile">
+          <GoalsPanel state={state} onGo={onGo} />
+        </div>
+      )}
       {category === 'me' && <ProfilePanel state={state} />}
       {category === 'me' && (
         <div className="menu-row">
@@ -117,22 +127,21 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'money' && <MoneyPanel state={state} onMove={onMove} />}
       {category === 'home' && (
         <>
-          <LifestyleBar state={state} onChange={onLifestyle} />
+          {/* Settings only once they matter: lifestyle needs a pay, the alarm a routine. */}
+          {state.job && <LifestyleBar state={state} onChange={onLifestyle} />}
+          {(state.job || state.tags.includes('has_address')) && <AlarmBar state={state} onChange={onAlarm} />}
+          {/* Money facts in one row: weekly costs, bills and payday. */}
           <div className="owned">
-            <span className="chip bill">
-              Weekly costs: ${weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0)}
-            </span>
+            {weekly > 0 && <span className="chip bill">Weekly costs ${weekly}</span>}
+            {state.bills.map((bill) => (
+              <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
+                {bill.label} ${bill.amount} · due {shortDate(bill.nextDueDay)}
+              </span>
+            ))}
+            {/* Payday next to the bills, so you can see if the money lands in time. */}
+            {state.job && <span className="chip bill">Payday {shortDate(paydayOnOrAfter(state.day + 1) - 1)} night</span>}
           </div>
         </>
-      )}
-      {category === 'home' && state.bills.length > 0 && (
-        <div className="owned">
-          {state.bills.map((bill) => (
-            <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
-              {bill.label} ${bill.amount} · due {shortDate(bill.nextDueDay)}
-            </span>
-          ))}
-        </div>
       )}
       {category === 'shop' && state.inventory.length > 0 && (
         <div className="owned">

@@ -78,14 +78,19 @@ export function routineAction(s: GameState): string {
   const preShift = s.job && s.hour >= 4 && s.hour < 9;
   if (n.food < 45 || (preShift && n.food < 70)) {
     if (can(s, 'cook_home')) return 'cook_home';
+    // Groceries are ~$3.60 a meal vs $6 for fast food: shop, then cook.
+    if (can(s, 'buy_groceries')) return 'buy_groceries';
     if (s.money < 40 && can(s, 'soup_kitchen')) return 'soup_kitchen';
     if (can(s, 'eat_cheap')) return 'eat_cheap';
     if (n.food < 20 && can(s, 'dumpster_dive')) return 'dumpster_dive';
   }
-  // Keep groceries stocked when it doesn't put rent at risk.
-  if (!((s.counters.groceries ?? 0) > 0) && s.money >= 25 + billsReserve(s) + 20 && can(s, 'buy_groceries')) {
+  // Keep groceries stocked. It's the cheapest way to eat, so it isn't held
+  // back by the rent reserve: skipping it means fast food, which costs more.
+  if ((s.counters.groceries ?? 0) < 2 && s.money >= 45 && can(s, 'buy_groceries')) {
     return 'buy_groceries';
   }
+  // No job: the 6–9 pickup is the best honest money, so it comes before chores.
+  if (!s.job && n.energy >= 40 && n.food >= 15 && can(s, 'day_labour')) return 'day_labour';
   if (can(s, 'work_shift')) return 'work_shift';
   // Enrolled? The routine goes to class — it's part of your schedule.
   const lesson = ['class_ged', 'class_coding', 'class_culinary', 'class_degree'].find((id) => can(s, id));

@@ -43,7 +43,8 @@ const rentApartment: ActionDef = {
   icon: '🏢',
   label: `Rent an apartment ($${APT_RENT.toLocaleString()}/month)`,
   hint: `+ $${APT_RENT.toLocaleString()} deposit · needs a job · room for a partner and kids`,
-  hidden: (s) => s.tags.includes('has_apartment') || s.tags.includes('owns_house'),
+  // A later step: only shown once you have a room or a job (landlords want income).
+  hidden: (s) => (!s.tags.includes('has_address') && !s.job) || s.tags.includes('has_apartment') || s.tags.includes('owns_house'),
   unavailableReason: (s) => {
     const v = viewingHours(s);
     if (v) return v;
@@ -96,7 +97,10 @@ function buyHouse(withMortgage: boolean): ActionDef {
     hint: withMortgage
       ? `$${weekly}/week for ${payments} weeks · miss payments and the bank takes it`
       : 'Yours forever · property tax · passed on to your heirs',
-    hidden: (s) => s.tags.includes('owns_house') || (withMortgage ? s.money >= HOUSE_PRICE : s.money < down),
+    hidden: (s) =>
+      s.tags.includes('owns_house') ||
+      (!s.tags.includes('has_apartment') && s.money < down) || // not the next step yet
+      (withMortgage ? s.money >= HOUSE_PRICE : s.money < down),
     unavailableReason: (s) => {
       const v = viewingHours(s);
       if (v) return v;

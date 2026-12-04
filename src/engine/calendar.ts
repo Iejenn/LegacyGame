@@ -23,6 +23,14 @@ export function isSaturday(day: number): boolean {
   return weekday(day) === 5;
 }
 
+/** First payday midnight (Saturday 00:00) at least `minDays` away.
+ *  Weekly rent falls due right after wages land, never just before. */
+export function paydayOnOrAfter(day: number, minDays = 0): number {
+  let d = day + minDays;
+  while (!isSaturday(d)) d++;
+  return d;
+}
+
 // ---------- Dates ----------
 // The story starts on Monday 1 March of year 1. Years are 365 days
 // (no leap years — simpler, and nobody will notice).
