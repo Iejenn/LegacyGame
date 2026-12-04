@@ -13,6 +13,16 @@ import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
 import { useState } from 'react';
 import { groupActions } from './groups';
+import { getItem } from '../engine/content';
+
+/** " · ~5 mo left" for things that wear out. */
+function lifeLeft(state: GameState, id: string): string {
+  const item = getItem(id);
+  const bought = state.counters[`bought_${id}`];
+  if (!item?.lifespanYears || bought === undefined) return '';
+  const days = item.lifespanYears * 365 - (state.day - bought);
+  return days > 60 ? ` · ~${Math.round(days / 30)} mo left` : ` · ${Math.max(0, days)} days left`;
+}
 import { Sheet } from './HelpSheets';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
@@ -176,6 +186,8 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           {state.inventory.map((id) => (
             <span key={id} className="chip">
               {id.replaceAll('_', ' ')}
+              {/* How long until it wears out (economy.ts), so it never just vanishes. */}
+              {lifeLeft(state, id)}
             </span>
           ))}
         </div>

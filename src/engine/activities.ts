@@ -97,8 +97,8 @@ export const ACTIVITY_ACTIONS: ActionDef[] = [
   simple('walk_park', '🌳', 'Walk in the park', '1 hour · free · clears your head', 0, 1, [6, 21], { needs: { mood: 6, energy: -5 }, addSkillXp: { fitness: 5 } }, 'Ducks, dogs, old men playing chess. You feel a bit lighter.'),
   simple('meditate', '🧘', 'Meditate', '30 minutes · free · calm', 0, 1, [0, 23], { needs: { mood: 5 }, addSkillXp: { discipline: 8 } }, 'Ten minutes of breathing. Your mind wanders twenty times. You bring it back twenty-one.'),
   simple('library', '📖', 'Read at the library', '2 hours · free · writing, and a quiet warm place', 0, 2, [9, 19], { needs: { mood: 4 }, addSkillXp: { writing: 15, discipline: 5 } }, 'You lose yourself in a novel until the librarian dims the lights.'),
-  simple('concert', '🎟️', 'Concert', 'Evening · live music · mood way up', 60, 3, [19, 22], { needs: { mood: 20, energy: -10 } }, 'The bass hits you in the chest. For two hours nothing else exists.'),
-  simple('nightclub', '🪩', 'Go clubbing', 'Late · dancing until your feet hurt', 25, 4, [22, 23], { needs: { mood: 15, energy: -25, hygiene: -15 } }, 'Lights, sweat and a song you\'ll hum for a week.'),
+  simple('concert', '🎟️', 'Concert', 'Evening · live music · mood way up', 60, 3, [19, 22], { needs: { mood: 20, energy: -10 }, addSkillXp: { people: 8 } }, 'The bass hits you in the chest. For two hours nothing else exists.'),
+  simple('nightclub', '🪩', 'Go clubbing', 'Late · dancing until your feet hurt', 25, 4, [22, 23], { needs: { mood: 15, energy: -25, hygiene: -15 }, addSkillXp: { people: 12 } }, 'Lights, sweat and a song you\'ll hum for a week.'),
   simple('spa_day', '💆', 'Spa day', 'Half a day · massage, sauna · stress melts', 120, 4, [9, 17], { needs: { mood: 25, hygiene: 40, energy: 15 } }, 'A massage, a sauna, a nap in a robe. You leave a softer person.'),
   {
     id: 'horse_races',

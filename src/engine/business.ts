@@ -16,12 +16,17 @@ import type { ActionDef } from './actions';
 import type { BusinessDef, GameState, LogEntry, OwnedBusiness } from './types';
 
 const BUSINESS_TAX = 0.2;
+/** A manager alone gets reputation this far; the last stretch needs you. */
+export const MANAGER_CAP = 75;
 
 export const owned = (s: GameState, id: string) => s.businesses.find((b) => b.id === id);
 
-/** Revenue multiplier: 0.6 at zero reputation, 1.0 at 100. Margins are
- *  thin, so reputation is the difference between losing and making money. */
-const repFactor = (rep: number) => 0.6 + rep / 250;
+/** Revenue multiplier: 0.75 at zero reputation, 1.0 at 100. A business that's
+ *  looked after makes a little money from the start and more as word spreads;
+ *  a neglected one loses customers (see NEGLECT) and bleeds money. */
+const repFactor = (rep: number) => 0.75 + rep / 400;
+/** Nobody running it this week: customers notice right away. */
+const NEGLECT = 0.85;
 
 export function businessValue(def: BusinessDef, b: OwnedBusiness): number {
   return Math.round(def.price * (0.4 + (b.reputation / 100) * 0.8));
@@ -105,7 +110,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
       category: 'money',
       icon: '🧑‍💼',
       label: 'Hire a manager',
-      hint: `$${def.managerCost.toLocaleString()}/week · keeps reputation up while you're away`,
+      hint: `$${def.managerCost.toLocaleString()}/week · runs it while you're away and builds its reputation to ${MANAGER_CAP}`,
       hidden: (s) => !owned(s, def.id) || !!owned(s, def.id)?.manager,
       unavailableReason: () => null,
       resolve: () => ({ hours: 2, mode: 'awake', effects: {}, text: `You hire a manager for the ${def.name.toLowerCase()}.` }),
@@ -178,12 +183,17 @@ export function processBusinessesAtMidnight(s: GameState): GameState {
     if (!def) continue;
     const luck = 0.8 + dayRoll(st.day, 400 + def.price % 97) * 0.4;
     const effort = b.manager ? 1 : 1 + Math.min(b.daysWorked, 5) * 0.02;
-    const revenue = def.revenue * repFactor(b.reputation) * worldMod(st, 'business') * luck * effort;
+    const worked = b.daysWorked >= 2;
+    const cared = b.manager || worked;
+    const revenue = def.revenue * repFactor(b.reputation) * worldMod(st, 'business') * luck * effort * (cared ? 1 : NEGLECT);
     const costs = def.costs + (b.manager ? def.managerCost : 0);
     let profit = Math.round(revenue - costs);
     if (profit > 0) profit -= Math.round(profit * BUSINESS_TAX);
-    const cared = b.manager || b.daysWorked >= 2;
-    const reputation = Math.max(0, Math.min(100, b.reputation + (cared ? 1 : -6)));
+    // Reputation: a manager builds it steadily up to 75; your own hands-on work
+    // builds it faster and all the way to 100. Both together is best.
+    const managerGain = b.manager ? Math.max(0, Math.min(2, MANAGER_CAP - b.reputation)) : 0;
+    const ownerGain = worked ? 3 : 0;
+    const reputation = Math.max(0, Math.min(100, b.reputation + (cared ? Math.max(managerGain + ownerGain, b.manager ? 0 : 1) : -6)));
 
     if (st.money + profit < 0) {
       st = log(
