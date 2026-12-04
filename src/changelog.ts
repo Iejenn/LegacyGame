@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.3',
+    title: 'Even more growing up',
+    notes: [
+      'Twice as many childhood moments: 88 instead of 43. Peekaboo, a cardboard box, a snow day, a lemonade stand, the spelling bee, your first concert, the school final, your first car and your last day of school.',
+      'Lives that start after 18 now get moments in those last years at home too: paying rent to your parents, evening courses, a school reunion, a backpacking trip.',
+    ],
+  },
+  {
     version: '0.12.2',
     title: 'A childhood worth playing',
     notes: [

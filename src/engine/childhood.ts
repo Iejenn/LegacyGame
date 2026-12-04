@@ -349,6 +349,205 @@ export const MOMENTS: Moment[] = [
     { label: 'No idea', text: '"That\'s fine. Nobody does." It helps more than you expected.', effect: (s) => family(s, 4) },
     { label: 'Storm off', text: 'Why does everyone keep asking?', effect: (s) => family(s, -3) },
   ] },
+  // More moments (v0.12.3).
+  { id: 'peekaboo', ages: [0, 1], text: 'Grandpa plays peekaboo. Where did he go?!', options: [
+    { label: 'Laugh until you hiccup', text: 'He does it forty more times.', effect: (s) => family(s, 3) },
+    { label: 'Cry', text: 'He never does it again. You never forget it.', effect: same },
+  ] },
+  { id: 'baby_food', ages: [0, 1], text: 'Mashed broccoli on a tiny spoon is heading your way.', options: [
+    { label: 'Open wide', text: 'A healthy eater. For now.', effect: (s) => skill(s, 'fitness', 5) },
+    { label: 'Spit it at the wall', text: 'Abstract art, some would say.', effect: (s) => skill(s, 'painting', 10) },
+    { label: 'Feed it to the dog', text: 'The dog loves you forever.', effect: (s) => skill(s, 'stealth', 10) },
+  ] },
+  { id: 'cardboard_box', ages: [1, 3], text: 'You get an expensive toy for your birthday. It came in a big cardboard box.', options: [
+    { label: 'Play with the toy', text: 'Exactly as intended.', effect: same },
+    { label: 'Play with the box', text: 'It is a car, a castle and a spaceship. For months.', effect: (s) => skill(s, 'handiwork', 15) },
+  ] },
+  { id: 'pots_pans', ages: [1, 3], text: 'You find the kitchen cupboard with the pots and pans.', options: [
+    { label: 'Drum on everything', text: 'The neighbours knock on the wall.', effect: (s) => skill(s, 'drums', 20) },
+    { label: 'Cook pretend soup', text: 'Everyone has to taste it. Delicious.', effect: (s) => skill(s, 'cooking', 15) },
+  ] },
+  { id: 'haircut', ages: [2, 5], text: 'You find the scissors.', options: [
+    { label: 'Give yourself a haircut', text: 'The school photo that year is legendary.', effect: (s) => skill(s, 'people', 5) },
+    { label: 'Give the cat a haircut', text: 'The cat has never forgiven you.', effect: (s) => skill(s, 'stealth', 5) },
+    { label: 'Hand them to a grown-up', text: 'Good kid.', effect: (s) => family(s, 2) },
+  ] },
+  { id: 'potty', ages: [2, 3], text: 'Potty training. The big moment.', options: [
+    { label: 'Nail it first try', text: 'A sticker chart full of gold stars.', effect: (s) => skill(s, 'discipline', 15) },
+    { label: 'Not today', text: 'Or the next day. You get there.', effect: same },
+  ] },
+  { id: 'imaginary_friend', ages: [3, 6], text: 'You have a new best friend. Nobody else can see them.', options: [
+    { label: 'Set a place at the table', text: 'Mum plays along. Dad is a bit worried.', effect: (s) => skill(s, 'writing', 20) },
+    { label: 'Blame them for everything', text: '"Bob broke the vase." Bob is grounded.', effect: (s) => skill(s, 'acting', 15) },
+  ] },
+  { id: 'zoo', ages: [3, 7], text: 'A family day at the zoo.', options: [
+    { label: 'Stare at the lions all day', text: 'You decide to be a lion when you grow up.', effect: (s) => family(s, 2) },
+    { label: 'Get licked by a giraffe', text: 'Best day of your life so far.', effect: (s) => skill(s, 'people', 10) },
+    { label: 'Climb the fence', text: 'You don\'t get far. A keeper has a word with your dad.', effect: (s) => skill(s, 'fitness', 10) },
+  ] },
+  { id: 'bike', ages: [4, 7], text: 'The stabilisers come off your bike.', options: [
+    { label: 'Go, go, go!', text: 'Down the street on your own. Freedom.', effect: (s) => skill(s, 'fitness', 20),
+      risk: { chance: 0.35, text: 'Straight into a hedge. Grazed knees, big smile.', effect: (s) => skill(s, 'fitness', 10) } },
+    { label: 'Keep them on a bit longer', text: 'No rush.', effect: same },
+  ] },
+  { id: 'santa', ages: [5, 8], text: 'A kid at school says Santa isn\'t real.', options: [
+    { label: 'Investigate', text: 'You find the presents in the attic. Case closed.', effect: (s) => skill(s, 'stealth', 15) },
+    { label: 'Refuse to believe it', text: 'Two more magical Christmases.', effect: (s) => family(s, 3) },
+  ] },
+  { id: 'lemonade', ages: [5, 9], text: 'It\'s a hot summer. You could set up a lemonade stand.', options: [
+    { label: 'Open for business', text: 'You sell out by lunch. $20 profit!', effect: (s) => skill(money(s, 20), 'people', 10),
+      risk: { chance: 0.3, text: 'Two customers all day, both your grandparents. $2.', effect: (s) => money(s, 2) } },
+    { label: 'Drink it all yourself', text: 'Sticky, but happy.', effect: same },
+  ] },
+  { id: 'spelling_bee', ages: [6, 10], text: 'You make it to the final of the school spelling bee. The word is "necessary".', options: [
+    { label: 'N-E-C-E-S-S-A-R-Y', text: 'Champion! Your photo in the local paper.', effect: (s) => skill(s, 'writing', 30),
+      risk: { chance: 0.4, text: 'One C, two S... no. Second place.', effect: (s) => skill(s, 'writing', 15) } },
+  ] },
+  { id: 'magic_trick', ages: [6, 11], text: 'You get a magic set for your birthday.', options: [
+    { label: 'Practise every day', text: 'You can make a coin vanish. Everyone wants to see.', effect: (s) => skill(skill(s, 'acting', 15), 'stealth', 15) },
+    { label: 'Lose the pieces', text: 'The rabbit was the first to go.', effect: same },
+  ] },
+  { id: 'snow_day', ages: [5, 12], text: 'A snow day! School is closed.', options: [
+    { label: 'Build the biggest snowman', text: 'Taller than your dad.', effect: (s) => skill(s, 'handiwork', 10) },
+    { label: 'Snowball war', text: 'The whole street joins in.', effect: (s) => friend(skill(s, 'fitness', 10), 'a snowball fight', 45) },
+    { label: 'Stay in bed', text: 'Hot chocolate and cartoons.', effect: (s) => family(s, 2) },
+  ] },
+  { id: 'piano_recital', ages: [6, 12], text: 'Your first music recital. Grandma is in the front row.', options: [
+    { label: 'Play your heart out', text: 'One wrong note. Nobody notices. Grandma cries.', effect: (s) => family(skill(s, 'singing', 15), 3) },
+    { label: 'Fake being ill', text: 'You watch from the sofa, a bit ashamed.', effect: (s) => skill(s, 'acting', 10) },
+  ] },
+  { id: 'school_trip', ages: [7, 12], text: 'A school trip to the museum.', options: [
+    { label: 'Read every sign', text: 'You come home talking about Egyptians for a week.', effect: (s) => skill(s, 'writing', 20) },
+    { label: 'Sneak off from the group', text: 'You find the gift shop. And the exit alarm.', effect: (s) => skill(s, 'stealth', 15) },
+    { label: 'Sit next to the new kid', text: 'You end up friends.', effect: (s) => friend(s, 'a school trip', 50) },
+  ] },
+  { id: 'robot_kit', ages: [8, 13], text: 'You find an old computer at the tip.', options: [
+    { label: 'Bring it home and fix it', text: 'It boots! You are hooked.', effect: (s) => skill(s, 'tech', 35) },
+    { label: 'Smash it for fun', text: 'Very satisfying.', effect: (s) => skill(s, 'fitness', 5) },
+  ] },
+  { id: 'neighbour_dog', ages: [8, 13], text: 'The old lady next door can\'t walk her dog any more.', options: [
+    { label: 'Walk it for her', text: 'She pays you in biscuits and $5 a week.', effect: (s) => skill(money(s, 60), 'fitness', 10) },
+    { label: 'Not your problem', text: 'The dog howls every night.', effect: same },
+  ] },
+  { id: 'tree_house', ages: [8, 12], text: 'You and your friends want to build a tree house.', options: [
+    { label: 'Draw up a plan', text: 'It has two floors and a rope ladder.', effect: (s) => skill(skill(s, 'handiwork', 25), 'leadership', 10) },
+    { label: 'Just start hammering', text: 'It collapses. Twice. Third time is a charm.', effect: (s) => skill(s, 'handiwork', 15) },
+  ] },
+  { id: 'sibling_fight', ages: [6, 13], text: 'You and your cousin both want the front seat. Every. Single. Time.', options: [
+    { label: 'Call shotgun first', text: 'Rules are rules.', effect: (s) => skill(s, 'people', 5) },
+    { label: 'Let them have it', text: 'Your parents notice. Extra dessert.', effect: (s) => family(s, 3) },
+  ] },
+  { id: 'hospital', ages: [6, 14], weight: 0.5, text: 'You get your appendix out. A week in hospital.', options: [
+    { label: 'Charm the nurses', text: 'Extra jelly, every day.', effect: (s) => skill(s, 'people', 15) },
+    { label: 'Read everything', text: 'Twelve books in seven days.', effect: (s) => skill(s, 'writing', 20) },
+  ] },
+  { id: 'pocket_money', ages: [9, 13], text: 'You\'ve saved up some pocket money.', options: [
+    { label: 'Keep saving', text: 'The piggy bank is getting heavy.', effect: (s) => skill(money(s, 30), 'discipline', 10) },
+    { label: 'Spend it on sweets', text: 'A glorious afternoon. A stomach ache.', effect: same },
+    { label: 'Buy a gift for mum', text: 'She keeps it forever.', effect: (s) => family(s, 4) },
+  ] },
+  { id: 'sleepwalk', ages: [7, 12], weight: 0.6, text: 'You wake up in the garden. In your pyjamas. At 3 am.', options: [
+    { label: 'Tell your parents', text: 'They put a bell on your door.', effect: (s) => family(s, 2) },
+    { label: 'Keep it a secret', text: 'You never find out where you were going.', effect: (s) => skill(s, 'stealth', 10) },
+  ] },
+  { id: 'class_rep', ages: [10, 14], text: 'Elections for class representative.', options: [
+    { label: 'Run with big promises', text: 'Longer breaks for everyone! You win by a landslide.', effect: (s) => skill(skill(s, 'leadership', 25), 'people', 10),
+      risk: { chance: 0.4, text: 'You lose to the popular kid by two votes.', effect: (s) => skill(s, 'leadership', 10) } },
+    { label: 'Vote for your friend', text: 'They win. You are their right hand.', effect: (s) => skill(s, 'people', 10) },
+  ] },
+  { id: 'cooking_dinner', ages: [10, 15], text: 'Your parents are working late. You\'re in charge of dinner.', options: [
+    { label: 'Follow a recipe', text: 'Spaghetti bolognese. They ask for it again.', effect: (s) => family(skill(s, 'cooking', 25), 2) },
+    { label: 'Improvise', text: 'Something brown. It\'s edible, technically.', effect: (s) => skill(s, 'cooking', 10),
+      risk: { chance: 0.25, text: 'The smoke alarm goes off. Takeaway it is.', effect: (s) => skill(s, 'cooking', 5) } },
+  ] },
+  { id: 'fight_friend', ages: [10, 15], text: 'You and your best friend have a huge falling out.', options: [
+    { label: 'Apologise first', text: 'Friends again by Monday.', effect: (s) => skill(s, 'people', 15) },
+    { label: 'Wait for them', text: 'Three weeks of silence. Then they crack.', effect: (s) => skill(s, 'discipline', 10) },
+    { label: 'Find new friends', text: 'You move on. Mostly.', effect: (s) => friend(s, 'secondary school', 45) },
+  ] },
+  { id: 'braces', ages: [11, 14], text: 'You need braces. Metal ones.', options: [
+    { label: 'Smile anyway', text: 'Confidence is everything.', effect: (s) => skill(s, 'people', 15) },
+    { label: 'Never smile again', text: 'For two years, at least.', effect: (s) => skill(s, 'writing', 10) },
+  ] },
+  { id: 'stage_dive', ages: [11, 15], text: 'Your parents won\'t let you go to your first concert.', options: [
+    { label: 'Climb out the window', text: 'The best gig ever. Home before anyone notices.', effect: (s) => skill(s, 'stealth', 20),
+      risk: { chance: 0.4, text: 'Dad is waiting in the kitchen when you climb back in.', effect: (s) => family(s, -5) } },
+    { label: 'Ask again next year', text: 'They say yes, and drive you there.', effect: (s) => family(s, 3) },
+  ] },
+  { id: 'sports_final', ages: [10, 15], text: 'The school team is in the final. The coach puts you in for the last minute.', options: [
+    { label: 'Go for goal', text: 'It goes in! Carried off the pitch on shoulders.', effect: (s) => skill(skill(s, 'fitness', 25), 'people', 15),
+      risk: { chance: 0.5, text: 'Over the bar. You lose 1–0. Nobody blames you. Much.', effect: (s) => skill(s, 'fitness', 15) } },
+    { label: 'Pass to the star player', text: 'They score. You get the assist.', effect: (s) => skill(s, 'people', 10) },
+  ] },
+  { id: 'first_kiss', ages: [13, 16], text: 'Spin the bottle at a birthday party. It points at you.', options: [
+    { label: 'Go for it', text: 'Awkward, sweet, over in a second.', effect: (s) => skill(s, 'people', 15) },
+    { label: 'Run to the toilet', text: 'You hide there for twenty minutes.', effect: (s) => skill(s, 'stealth', 5) },
+  ] },
+  { id: 'phone_confiscated', ages: [12, 16], text: 'Your phone goes off in class. The teacher holds out her hand.', options: [
+    { label: 'Hand it over', text: 'You get it back on Friday.', effect: (s) => skill(s, 'discipline', 10) },
+    { label: '"It was my mum!"', text: 'She lets it go. You\'re a good liar.', effect: (s) => skill(s, 'acting', 15),
+      risk: { chance: 0.4, text: 'She calls your mum. It was not your mum.', effect: (s) => family(s, -3) } },
+  ] },
+  { id: 'hair_dye', ages: [13, 17], text: 'You want to dye your hair bright blue.', options: [
+    { label: 'Do it', text: 'You look incredible. The school disagrees.', effect: (s) => skill(s, 'people', 15) },
+    { label: 'Ask first', text: 'They say "after your exams". Fair deal.', effect: (s) => family(s, 2) },
+  ] },
+  { id: 'babysit', ages: [13, 17], text: 'The neighbours need a babysitter on Friday nights.', options: [
+    { label: 'Take it', text: 'Easy money. The kids adore you.', effect: (s) => skill(money(s, 120), 'people', 10) },
+    { label: 'Friday is for friends', text: 'Priorities.', effect: (s) => skill(s, 'people', 5) },
+  ] },
+  { id: 'online_stranger', ages: [12, 16], text: 'Someone you met in a game asks for your address "to send you a present".', options: [
+    { label: 'Block them', text: 'Smart move. You tell your parents too.', effect: (s) => family(skill(s, 'tech', 10), 3) },
+    { label: 'Ignore it', text: 'They stop asking.', effect: same },
+  ] },
+  { id: 'big_sale', ages: [13, 17], text: 'You could sell your old stuff online.', options: [
+    { label: 'Sell everything', text: 'Old toys, games, clothes. $150!', effect: (s) => skill(money(s, 150), 'people', 10) },
+    { label: 'Keep it for memories', text: 'Your future kids might want it.', effect: (s) => family(s, 1) },
+  ] },
+  { id: 'teacher_mentor', ages: [13, 17], text: 'A teacher says you have real talent and offers extra lessons.', options: [
+    { label: 'Yes, please', text: 'She changes your life. You\'ll thank her one day.', effect: (s) => skill(skill(s, 'writing', 20), 'discipline', 15) },
+    { label: 'Too much effort', text: 'You wonder about it sometimes.', effect: same },
+  ] },
+  { id: 'festival', ages: [15, 17], text: 'Your friends are going to a music festival. Three days, tents, mud.', options: [
+    { label: 'Go', text: 'Three days without a shower. Best weekend ever.', effect: (s) => friend(skill(s, 'people', 20), 'a festival', 50) },
+    { label: 'Stay home', text: 'You follow it all through their stories.', effect: same },
+  ] },
+  { id: 'gap_plan', ages: [16, 17], text: 'Your friends are planning to go travelling after school.', options: [
+    { label: 'Start saving for it', text: 'Every spare cent goes into the travel fund.', effect: (s) => skill(money(s, 100), 'discipline', 10) },
+    { label: 'You\'d rather start working', text: 'Somebody has to be sensible.', effect: (s) => skill(s, 'discipline', 15) },
+  ] },
+  { id: 'first_car', ages: [17, 17], text: 'Your uncle sells you his old car for $1. It barely runs.', options: [
+    { label: 'Fix it up', text: 'You learn a lot about engines. It runs!', effect: (s) => skill(s, 'handiwork', 35) },
+    { label: 'Sell it for parts', text: '$200. Not bad for a dollar.', effect: (s) => money(s, 200) },
+  ] },
+  { id: 'last_day', ages: [17, 17], text: 'Your last day of school. Everyone signs each other\'s shirts.', options: [
+    { label: 'Make a speech', text: 'People laugh, then cry. You\'re a natural.', effect: (s) => skill(skill(s, 'people', 20), 'leadership', 15) },
+    { label: 'Slip away quietly', text: 'You take one last look at the playground.', effect: (s) => skill(s, 'writing', 10) },
+    { label: 'Prank the school', text: 'A thousand balloons in the hall. Legends.', effect: (s) => skill(s, 'stealth', 20),
+      risk: { chance: 0.3, text: 'The head teacher catches you. You still graduate. Barely.', effect: (s) => family(s, -2) } },
+  ] },
+  // 18+: some lives stay at home a few more years before they start.
+  { id: 'still_home', ages: [18, 25], text: 'You\'re still living with your parents. Mum hints that your room would make a great office.', options: [
+    { label: 'Pay rent at home', text: '$50 a month. Everyone feels better about it.', effect: (s) => family(money(s, -50), 4) },
+    { label: 'Pretend not to hear', text: 'The hints get less subtle.', effect: (s) => family(s, -2) },
+  ] },
+  { id: 'odd_jobs', ages: [18, 25], text: 'A friend\'s dad needs help moving furniture all weekend.', options: [
+    { label: 'Help out', text: 'Sore back, $120 cash.', effect: (s) => skill(money(s, 120), 'fitness', 10) },
+    { label: 'Pass', text: 'Your back thanks you.', effect: same },
+  ] },
+  { id: 'night_course', ages: [18, 25], text: 'There\'s a cheap evening course at the community centre.', options: [
+    { label: 'Computers', text: 'You finally learn to type properly.', effect: (s) => skill(s, 'tech', 25) },
+    { label: 'Cooking', text: 'You can make a real risotto now.', effect: (s) => skill(s, 'cooking', 25) },
+    { label: 'Public speaking', text: 'Terrifying, then thrilling.', effect: (s) => skill(s, 'people', 25) },
+  ] },
+  { id: 'reunion', ages: [19, 25], text: 'A school reunion. Everyone seems to be doing better than you.', options: [
+    { label: 'Exaggerate a little', text: '"I\'m in business." Technically true.', effect: (s) => skill(s, 'acting', 15) },
+    { label: 'Be honest', text: 'Turns out, nobody has it figured out.', effect: (s) => friend(s, 'a school reunion', 45) },
+  ] },
+  { id: 'gap_year_trip', ages: [18, 25], text: 'Cheap flights for a backpacking trip.', options: [
+    { label: 'Go', text: 'Hostels, trains, strangers who become friends. $300 lighter.', effect: (s) => skill(money(s, -300), 'people', 30) },
+    { label: 'Save the money', text: 'One day.', effect: (s) => skill(s, 'discipline', 10) },
+  ] },
 ];
 
 export const fromBirthAvailable = (s: GameState) => !s.childhood;
