@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.5',
+    title: 'Smoother skipping',
+    notes: [
+      'Fix: skipping a day or week with low health stopped after every hour. It now only stops when your health drops further (under 40, 20 or 10), and tells you what helps.',
+    ],
+  },
+  {
     version: '0.12.4',
     title: 'Life inside',
     notes: [

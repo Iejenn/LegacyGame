@@ -1,7 +1,7 @@
 // Petty crime: rep unlocks rungs, heat, fines, jail and records.
 
 import { describe, expect, it } from 'vitest';
-import { skip } from './autopilot';
+import { pauseReason, skip } from './autopilot';
 import { promotionBlockers } from './careers';
 import { processCrimeAtMidnight } from './crime';
 import { newGame } from './newGame';
@@ -128,5 +128,22 @@ describe('things to do inside', () => {
     expect(tried.hour).not.toBe(jailed.hour);
     // Normal actions stay blocked.
     expect(tick(jailed, 'day_labour')).toBe(jailed);
+  });
+});
+
+describe('skipping with low health', () => {
+  // Was a bug: starting a skip at health 30 paused after every hour.
+  it('keeps going when health is already low, but stops if it gets worse', () => {
+    expect(pauseReason([], { ...newGame(3), needs: { ...newGame(3).needs, health: 30 } }, 30)).toBeNull();
+    expect(pauseReason([], { ...newGame(3), needs: { ...newGame(3).needs, health: 19 } }, 30)).toMatch(/dangerously low/);
+    expect(pauseReason([], { ...newGame(3), needs: { ...newGame(3).needs, health: 35 } }, 50)).toMatch(/dangerously low/);
+  });
+
+  it('a week skip at health 30 is not stopped by the health warning', () => {
+    let s = { ...newGame(3), money: 200, needs: { ...newGame(3).needs, health: 30, food: 80 } };
+    // Random events can still pause it; clear them and keep skipping.
+    for (let i = 0; i < 10 && s.day < 4; i++) s = { ...skip(s, 'week'), pendingChoice: null };
+    expect(s.log.filter((e) => e.text.includes('dangerously low'))).toEqual([]);
+    expect(s.day).toBeGreaterThan(3);
   });
 });
