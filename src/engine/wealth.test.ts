@@ -66,3 +66,11 @@ describe('estate and loans', () => {
     expect(s.money - paid.money).toBeLessThan(mortgage.amount * mortgage.remainingPayments!);
   });
 });
+
+describe('a business counts as income', () => {
+  it('landlords accept a business owner without a job', async () => {
+    const { getAction } = await import('./actions');
+    const s: GameState = { ...newGame(23), hour: 10, money: 10_000, tags: [...newGame(23).tags, 'has_address'], job: null, businesses: [{ id: 'cleaning', reputation: 60, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 }] };
+    expect(getAction('rent_apartment')!.unavailableReason(s)).toBeNull();
+  });
+});

@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.13.2',
+    title: 'Your business is your job',
+    notes: [
+      'Owning a business or rental property now counts as income: landlords rent you an apartment, the bank gives you a mortgage, and dates take you seriously, even without a job.',
+    ],
+  },
+  {
     version: '0.13.1',
     title: 'Debts and death duties',
     notes: [

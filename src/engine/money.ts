@@ -121,6 +121,10 @@ const sellHouse: ActionDef = {
   },
 };
 
+/** Proof of income for landlords, banks and dates: a job, or a business /
+ *  rental property of your own. */
+export const hasIncome = (s: GameState) => !!s.job || s.businesses.length > 0;
+
 // ---------- Paying loans off early ----------
 // You pay the principal that's left; the interest you'd still owe is waived.
 
