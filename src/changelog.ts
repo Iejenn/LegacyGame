@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.13.3',
+    title: 'Fair shares',
+    notes: [
+      'Your money, investments and trust fund are now split equally between all your children. Each share is taxed on its own, so every child gets the $100,000 tax-free allowance. The heir you continue with also gets the family home, the car and your belongings.',
+    ],
+  },
+  {
     version: '0.13.2',
     title: 'Your business is your job',
     notes: [

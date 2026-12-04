@@ -247,7 +247,7 @@ const kidActions: ActionDef[] = [
       category: 'people',
       icon: '💼',
       label: `Put $${amount.toLocaleString()} in a trust fund`,
-      hint: 'Your heir gets all of it, with no inheritance tax (20–40% above $100k)',
+      hint: 'Split between your kids with no inheritance tax (20–40% above $100k each)',
       hidden: (s) => !hasKids(s),
       unavailableReason: (s) => (s.money < amount ? `You need $${amount.toLocaleString()}.` : null),
       resolve: (s) => ({

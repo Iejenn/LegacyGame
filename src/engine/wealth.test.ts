@@ -86,3 +86,15 @@ describe('school while skipping', () => {
     expect(s.tags).toContain('has_diploma');
   });
 });
+
+describe('splitting the estate', () => {
+  it('each child gets an equal share, taxed separately', async () => {
+    const { inheritanceSummary } = await import('./legacy');
+    const kid = (id: number): Person => ({ id, name: `K${id}`, bornDay: -20 * 365, role: 'child', closeness: 80, lastSeenDay: 1, livesWithYou: false, weeklyIncome: 0, metAt: 'birth' });
+    const one = inheritanceSummary({ ...newGame(1), money: 400_000, people: [kid(1)] });
+    const two = inheritanceSummary({ ...newGame(1), money: 400_000, people: [kid(1), kid(2)] });
+    expect(one.money).toBe(400_000 - 60_000);
+    expect(two.money).toBe(200_000 - 20_000);
+    expect(two.kids).toBe(2);
+  });
+});
