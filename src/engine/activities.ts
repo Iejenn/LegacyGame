@@ -2,6 +2,7 @@
 // Casino, lottery, trips, the doctor, therapy, cosmetic surgery.
 
 import { ageOn } from './age';
+import { weekday } from './calendar';
 import { habit, maxHealthFor } from './health';
 import type { ActionDef } from './actions';
 import type { GameState } from './types';
@@ -12,12 +13,12 @@ const evening = (s: GameState) => s.hour >= 19 || s.hour <= 2;
 function casino(id: string, label: string, bet: number, winChance: number, payout: number, hint: string): ActionDef {
   return {
     id,
-    category: 'money',
+    category: 'activities',
     icon: '🎰',
     label: `${label} ($${bet})`,
     hint,
-    hidden: (s) => !adult(s),
     unavailableReason: (s) => {
+      if (!adult(s)) return 'You need to be 21 to get in.';
       if (!evening(s)) return 'The casino opens at 19:00.';
       if (s.money < bet) return `You need $${bet}.`;
       if (s.needs.hygiene < 40) return 'The doorman looks at your clothes and shakes his head.';
@@ -40,7 +41,7 @@ function trip(id: string, icon: string, label: string, cost: number, mood: numbe
   return {
     // Booked leave, like a week off: no missed shifts while you're away.
     id,
-    category: 'home',
+    category: 'activities',
     icon,
     label: `${label} ($${cost.toLocaleString()})`,
     hint: 'A week away · no missed shifts · cures burnout · one trip every 3 months',
@@ -58,12 +59,79 @@ function trip(id: string, icon: string, label: string, cost: number, mood: numbe
   };
 }
 
+/** Small free or cheap things that make a day better. */
+function simple(
+  id: string,
+  icon: string,
+  label: string,
+  hint: string,
+  cost: number,
+  hours: number,
+  open: [number, number],
+  effects: { needs?: Record<string, number>; addSkillXp?: Record<string, number> },
+  text: string,
+  oncePerDay = true,
+): ActionDef {
+  return {
+    id,
+    category: 'activities',
+    icon,
+    label: cost ? `${label} ($${cost})` : label,
+    hint,
+    unavailableReason: (s) => {
+      if (s.hour < open[0] || s.hour > open[1]) return `Open ${open[0]}:00–${open[1] + 1}:00.`;
+      if (s.money < cost) return `You need $${cost}.`;
+      if (oncePerDay && s.counters[`did_${id}`] === s.day) return 'Once a day is enough.';
+      return null;
+    },
+    resolve: () => ({
+      hours,
+      mode: 'awake',
+      effects: { money: -cost, needs: effects.needs, addSkillXp: effects.addSkillXp, markDay: [`did_${id}`] },
+      text,
+    }),
+  };
+}
+
 export const ACTIVITY_ACTIONS: ActionDef[] = [
+  simple('walk_park', '🌳', 'Walk in the park', '1 hour · free · clears your head', 0, 1, [6, 21], { needs: { mood: 6, energy: -5 }, addSkillXp: { fitness: 5 } }, 'Ducks, dogs, old men playing chess. You feel a bit lighter.'),
+  simple('meditate', '🧘', 'Meditate', '30 minutes · free · calm', 0, 1, [0, 23], { needs: { mood: 5 }, addSkillXp: { discipline: 8 } }, 'Ten minutes of breathing. Your mind wanders twenty times. You bring it back twenty-one.'),
+  simple('library', '📖', 'Read at the library', '2 hours · free · writing, and a quiet warm place', 0, 2, [9, 19], { needs: { mood: 4 }, addSkillXp: { writing: 15, discipline: 5 } }, 'You lose yourself in a novel until the librarian dims the lights.'),
+  simple('concert', '🎟️', 'Concert', 'Evening · live music · mood way up', 60, 3, [19, 22], { needs: { mood: 20, energy: -10 } }, 'The bass hits you in the chest. For two hours nothing else exists.'),
+  simple('nightclub', '🪩', 'Go clubbing', 'Late · dancing until your feet hurt', 25, 4, [22, 23], { needs: { mood: 15, energy: -25, hygiene: -15 } }, 'Lights, sweat and a song you\'ll hum for a week.'),
+  simple('spa_day', '💆', 'Spa day', 'Half a day · massage, sauna · stress melts', 120, 4, [9, 17], { needs: { mood: 25, hygiene: 40, energy: 15 } }, 'A massage, a sauna, a nap in a robe. You leave a softer person.'),
+  {
+    id: 'horse_races',
+    category: 'activities',
+    icon: '🏇',
+    label: 'Bet on the horses ($50)',
+    hint: 'Weekend afternoons · 21+ · pick a long shot or a favourite',
+    unavailableReason: (s) => {
+      if (!adult(s)) return 'You need to be 21 to place a bet.';
+      if (weekday(s.day) < 5 || s.hour < 12 || s.hour > 17) return 'Race days are weekend afternoons.';
+      return s.money < 50 ? 'You need $50.' : null;
+    },
+    resolve: (_s, rng) => {
+      // A favourite pays a little often; a long shot pays a lot, rarely.
+      const longShot = rng.chance(0.5);
+      const win = rng.chance(longShot ? 0.08 : 0.4);
+      const prize = longShot ? 50 * 10 : 50 * 2;
+      return {
+        hours: 3,
+        mode: 'awake',
+        effects: { money: win ? prize - 50 : -50, needs: { mood: win ? 15 : 2 }, counters: { gambling: 2 } },
+        text: win
+          ? `${longShot ? 'Your long shot' : 'Your favourite'} crosses the line first! You collect $${prize}.`
+          : `${longShot ? 'Your long shot' : 'Your favourite'} finishes somewhere in the middle. Nice day out, though.`,
+      };
+    },
+  },
+
   casino('casino_roulette', 'Roulette on red', 20, 0.486, 2, 'Evenings · 21+ · almost a coin flip, the house edge is small'),
   casino('casino_blackjack', 'Blackjack', 100, 0.47, 2, 'Evenings · 21+ · bigger bets, bigger swings'),
   {
     id: 'lottery_ticket',
-    category: 'money',
+    category: 'activities',
     icon: '🎟️',
     label: 'Lottery ticket ($2)',
     hint: 'Once a day · 1 in 50 wins $20 · 1 in 200,000 wins $250,000',
@@ -92,7 +160,7 @@ export const ACTIVITY_ACTIONS: ActionDef[] = [
   trip('trip_world', '🌍', 'Trip around the world', 8000, 70, 'Six countries in a blur of airports and wonder. You come home with stories for the rest of your life.'),
   {
     id: 'see_doctor',
-    category: 'care',
+    category: 'activities',
     icon: '🩺',
     label: 'See a doctor ($80)',
     hint: 'Weekdays · health back up · insurance pays 90%',
@@ -116,7 +184,7 @@ export const ACTIVITY_ACTIONS: ActionDef[] = [
   },
   {
     id: 'therapy',
-    category: 'care',
+    category: 'activities',
     icon: '🛋️',
     label: 'Therapy session ($70)',
     hint: 'Once a week · mood up · a dozen sessions can change how you see things',
@@ -148,12 +216,14 @@ export const ACTIVITY_ACTIONS: ActionDef[] = [
   },
   {
     id: 'cosmetic_surgery',
-    category: 'care',
+    category: 'activities',
     icon: '💉',
     label: 'Cosmetic surgery ($6,000)',
     hint: 'Looks +15 · two weeks to recover · small chance it goes wrong',
-    hidden: (s) => ageOn(s, s.day) < 21,
-    unavailableReason: (s) => (s.money < 6000 ? 'You need $6,000.' : null),
+    unavailableReason: (s) => {
+      if (ageOn(s, s.day) < 21) return 'Clinics want you to be 21 or older.';
+      return s.money < 6000 ? 'You need $6,000.' : null;
+    },
     resolve: (s, rng) => {
       const botched = rng.chance(0.08);
       const looks = s.counters.looks ?? 50;

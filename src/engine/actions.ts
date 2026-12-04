@@ -45,7 +45,9 @@ export type ActionCategory =
   | 'crime'
   | 'people'
   | 'care'
-  | 'shop';
+  | 'shop'
+  // BitLife-style fun and self-care: casino, lottery, trips, doctor, spa...
+  | 'activities';
 
 export interface ActionDef {
   id: string;

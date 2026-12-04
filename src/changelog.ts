@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.1',
+    title: 'The Activities tab',
+    notes: [
+      'A new 🎲 Activities tab with everything to do for fun or self-care in one place: casino, lottery, horse races, trips, a week off, the doctor, therapy, the gym and running, cosmetic surgery.',
+      'New: walk in the park, meditate, read at the library, concerts, clubbing and a spa day.',
+      'Under-21s now see the casino locked ("21+") instead of not at all.',
+    ],
+  },
+  {
     version: '0.12',
     title: 'Grow up, show off, start your way',
     notes: [

@@ -37,6 +37,7 @@ const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
   { id: 'study', icon: '🎓', label: 'Study' },
   { id: 'talent', icon: '🎨', label: 'Talent' },
   { id: 'people', icon: '❤️', label: 'People' },
+  { id: 'activities', icon: '🎲', label: 'Activities' },
   { id: 'shop', icon: '🛍️', label: 'Shop' },
   // The other way.
   { id: 'crime', icon: '🕶️', label: 'Crime' },

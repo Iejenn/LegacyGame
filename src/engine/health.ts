@@ -26,7 +26,7 @@ export const CONDITIONS: Record<string, { name: string; maxHealth: number; tip: 
   cond_liver: { name: 'Damaged liver', maxHealth: -15, tip: 'Years of heavy drinking.' },
   cond_overweight: { name: 'Overweight', maxHealth: -10, tip: 'Lots of fast food. Half a year of regular exercise fixes it.' },
   cond_fit: { name: 'In great shape', maxHealth: 10, tip: 'Months of regular exercise. Keep it up or it fades.' },
-  burnout: { name: 'Burned out', maxHealth: 0, tip: 'Too many long weeks. Take a vacation (Home tab) or work fewer shifts.' },
+  burnout: { name: 'Burned out', maxHealth: 0, tip: 'Too many long weeks. Take a week off or a trip (Activities tab), or work fewer shifts.' },
 };
 
 export const habit = (s: GameState, h: Habit) => s.counters[`habit_${h}`] ?? 0;
@@ -131,7 +131,7 @@ export function processHealthAtMidnight(state: GameState): GameState {
 export const HEALTH_ACTIONS: ActionDef[] = [
   {
     id: 'go_running',
-    category: 'care',
+    category: 'activities',
     icon: '🏃',
     label: 'Go for a run',
     hint: '1 hour · free · fitness, and a healthier you over time',
@@ -149,7 +149,7 @@ export const HEALTH_ACTIONS: ActionDef[] = [
   },
   {
     id: 'gym_session',
-    category: 'care',
+    category: 'activities',
     icon: '🏋️',
     label: 'Gym session ($10)',
     hint: '2 hours · fitness faster than running · showers included',
@@ -217,7 +217,7 @@ export const HEALTH_ACTIONS: ActionDef[] = [
   {
     // Rest that work respects: booked leave, so no missed shifts.
     id: 'take_vacation',
-    category: 'home',
+    category: 'activities',
     icon: '🏖️',
     label: 'Take a week off ($300)',
     hint: 'A week away · booked leave, no missed shifts · cures burnout · mood way up',
