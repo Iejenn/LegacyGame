@@ -269,7 +269,8 @@ const sleepCar: ActionDef = {
   icon: '🚙',
   label: 'Sleep in your car',
   hint: '8 hours · free · locked doors, cramped legs',
-  hidden: (s) => !s.tags.includes('has_car'),
+  // With a bed at home, nobody sleeps in the car.
+  hidden: (s) => !s.tags.includes('has_car') || s.tags.includes('has_bed'),
   unavailableReason: tooAwakeToSleep,
   resolve: () => ({
     hours: 8,

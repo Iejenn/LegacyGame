@@ -6,6 +6,8 @@ import { promotionBlockers } from './careers';
 import { processCrimeAtMidnight } from './crime';
 import { newGame } from './newGame';
 import { tick } from './tick';
+import { getAction } from './actions';
+const getActionReason = (s: Parameters<typeof tick>[0], id: string) => getAction(id)!.unavailableReason(s);
 import type { GameState } from './types';
 
 const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], ...over });
@@ -184,5 +186,16 @@ describe('sleeping at home', () => {
     const evening = { ...home, hour: 20, needs: { ...home.needs, energy: 40 } };
     expect(tick(evening, 'sleep_room').hour).toBe(7);
     expect(tick(setAlarm(evening, 6), 'sleep_room').hour).toBe(6);
+  });
+});
+
+describe('starting jobs without a home', () => {
+  it('warehouse, building site and garage hire you homeless; promotion needs an address', () => {
+    for (const id of ['warehouse', 'trades', 'mechanic']) {
+      const s = { ...newGame(4), hour: 10, needs: { ...newGame(4).needs, hygiene: 60 }, leads: [{ careerId: id, expiresDay: 50, source: 'board' }] };
+      expect(getActionReason(s, `apply_${id}`)).toBeNull();
+      const worker = { ...s, day: 5000, skills: { leadership: 9999, discipline: 9999 }, job: { careerId: id, level: 0, performance: 99, startedLevelDay: 1, lastShiftDay: 1, missedShifts: 0, unpaidWages: 0 } } as never;
+      expect(promotionBlockers(worker)).toContain('a home address');
+    }
   });
 });

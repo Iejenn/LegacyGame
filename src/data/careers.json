@@ -4,9 +4,6 @@
     "employer": "Dock Street Logistics",
     "icon": "📦",
     "hire": {
-      "tags": [
-        "has_address"
-      ],
       "minHygiene": 40
     },
     "shift": {
@@ -37,6 +34,7 @@
         "minDaysAtPrevious": 21,
         "minPerformance": 60,
         "requiresTags": [
+          "has_address",
           "has_forklift_cert"
         ],
         "openingChance": 0.35
@@ -705,9 +703,6 @@
     "employer": "BuildRight Construction",
     "icon": "🔨",
     "hire": {
-      "tags": [
-        "has_address"
-      ],
       "minHygiene": 25
     },
     "shift": {
@@ -739,6 +734,7 @@
         "minDaysAtPrevious": 30,
         "minPerformance": 60,
         "requiresTags": [
+          "has_address",
           "has_trade_cert"
         ],
         "openingChance": 0.3
@@ -1107,9 +1103,6 @@
     "employer": "Kwik Garage",
     "icon": "🔧",
     "hire": {
-      "tags": [
-        "has_address"
-      ],
       "minHygiene": 20
     },
     "shift": {
@@ -1142,7 +1135,10 @@
         "requiresSkills": {
           "handiwork": 2
         },
-        "openingChance": 0.28
+        "openingChance": 0.28,
+        "requiresTags": [
+          "has_address"
+        ]
       },
       {
         "title": "Mechanic",

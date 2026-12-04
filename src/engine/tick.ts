@@ -5,7 +5,7 @@
 
 import { getAction } from './actions';
 import { isJailed, JAIL_ACTION_IDS } from './crime';
-import { sleepHours } from './housing';
+import { SLEEP_IN, sleepHours } from './housing';
 import { checkMilestones } from './goals';
 import { applyHabits } from './health';
 import { afterBusinessAction } from './business';
@@ -236,8 +236,8 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
   const before = state.needs;
   const resolved = action.resolve(state, rng);
   // The alarm clock cuts any sleep short.
-  // Your own bed: sleep through until the alarm (housing.ts).
-  const hours = resolved.mode === 'sleeping' ? sleepHours(state, resolved.hours, actionId === 'sleep_room') : resolved.hours;
+  // A real bed (home, shelter, motel, a friend's couch): sleep until the alarm or morning (housing.ts).
+  const hours = resolved.mode === 'sleeping' ? sleepHours(state, resolved.hours, SLEEP_IN.includes(actionId)) : resolved.hours;
   const outcome =
     hours === resolved.hours ? resolved : { ...resolved, hours, text: `${resolved.text} Your alarm wakes you at ${(state.hour + hours) % 24}:00.` };
 

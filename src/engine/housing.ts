@@ -60,7 +60,10 @@ export function setAlarm(s: GameState, hour: number | null): GameState {
   return { ...s, counters };
 }
 
-/** Without an alarm, a night at home ends around this hour. */
+/** Sleep spots with a real bed, where you sleep until your alarm or morning. */
+export const SLEEP_IN = ['sleep_room', 'sleep_shelter', 'sleep_motel', 'sleep_couch'];
+
+/** Without an alarm, a night in a bed ends around this hour. */
 export const HOME_WAKE_HOUR = 7;
 
 /** Hours to sleep: 8, or until the alarm when that's sooner (min 3).
@@ -177,7 +180,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
     hidden: (s) => hasRoom(s), // you've moved past this stage
     icon: '🛏️',
     label: `Motel room ($${MOTEL_PRICE})`,
-    hint: '8 hours · safe, shower, proper rest',
+    hint: 'Until your alarm (or 7:00) · safe, shower, proper rest',
     unavailableReason: (s) => {
       if (s.money < MOTEL_PRICE) return `You need $${MOTEL_PRICE}.`;
       return tooAwakeToSleep(s);
