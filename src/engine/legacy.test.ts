@@ -56,7 +56,7 @@ describe('legacy', () => {
     expect(s.name.startsWith('Lily')).toBe(true);
     expect(s.money).toBe(5000); // $10k split between Lily and Finn, under the tax-free $100k
     expect(s.tags).toContain('owns_house');
-    expect(s.skills.cooking).toBe(200);
+    expect(s.skills.cooking).toBe(100); // only the strongest skill runs in the family, at 10%
     expect(s.generation).toBe(2);
     expect(s.people.find((p) => p.name === 'Finn')?.role).toBe('sibling');
     expect(ageOn(s, s.day)).toBe(25);

@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.14.2',
+    title: 'Learn your own skills',
+    notes: [
+      'Fix: an heir no longer inherits a piece of every skill. Only your strongest one "runs in the family" as a small head start; everything else your heir learns themselves (plus what you did together when they were young).',
+    ],
+  },
+  {
     version: '0.14.1',
     title: 'Mum still looks after you',
     notes: [
