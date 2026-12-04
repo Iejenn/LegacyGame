@@ -147,3 +147,20 @@ describe('skipping with low health', () => {
     expect(s.day).toBeGreaterThan(3);
   });
 });
+
+describe('being sick with a job', () => {
+  it('too sick to work counts as calling in sick, not a no-show', async () => {
+    const { processJobAtMidnight } = await import('./careers');
+    const base = newGame(3);
+    // Find a weekday after a missed workday by trying a few days.
+    for (let day = 3; day < 12; day++) {
+      const s = { ...base, day, needs: { ...base.needs, health: 15 }, job: { careerId: 'dishwasher', performance: 50, missedShifts: 0, lastShiftDay: 0, hiredDay: 0, unpaidWages: 0, rank: 0 } as never };
+      const out = processJobAtMidnight(s);
+      if (out.log.some((e) => e.text.includes('called in sick'))) {
+        expect(out.job?.missedShifts).toBe(0);
+        return;
+      }
+    }
+    throw new Error('no workday found');
+  });
+});

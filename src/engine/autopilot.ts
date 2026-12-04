@@ -76,9 +76,14 @@ export function routineAction(s: GameState): string {
   if (n.food >= 15 && can(s, 'work_shift')) return 'work_shift';
   // Probation check-ins are part of the routine (after work): missing one means jail.
   if (can(s, 'probation_checkin')) return 'probation_checkin';
+  // Low health: a doctor if you can spare the money, and keep fed so the body
+  // heals (health only recovers with food above 50 and energy above 30).
+  const sick = n.health < 40;
+  const doctorCost = s.tags.includes('has_health_insurance') ? 8 : 80;
+  if (sick && s.money >= doctorCost + billsReserve(s) && can(s, 'see_doctor')) return 'see_doctor';
   // Shift coming up? Eat beforehand so you don't work hungry.
   const preShift = s.job && s.hour >= 4 && s.hour < 9;
-  if (n.food < 45 || (preShift && n.food < 70)) {
+  if (n.food < 45 || (preShift && n.food < 70) || (sick && n.food < 60)) {
     if (can(s, 'cook_home')) return 'cook_home';
     // Groceries are ~$3.60 a meal vs $6 for fast food: shop, then cook.
     if (can(s, 'buy_groceries')) return 'buy_groceries';
@@ -114,7 +119,7 @@ export function routineAction(s: GameState): string {
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
   if (!s.job && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
   // A healthy routine: a run on free afternoons keeps you fit (health.ts).
-  if (s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
+  if (!sick && s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
   return 'wait';
 }
 

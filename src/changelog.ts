@@ -9,9 +9,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
-    version: '0.12.5',
+    version: '0.12.6',
     title: 'Smoother skipping',
     notes: [
+      'Too sick to work? You now call in sick: no pay and a small hit with your boss, but it doesn\'t count toward getting fired.',
+      'Skipping with low health: the routine now sees a doctor if you can afford it, eats enough to heal, and skips the running.',
       'Fix: skipping a day or week with low health stopped after every hour. It now only stops when your health drops further (under 40, 20 or 10), and tells you what helps.',
     ],
   },
