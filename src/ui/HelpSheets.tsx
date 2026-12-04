@@ -7,7 +7,7 @@ import { GROCERY_MEALS, GROCERY_PRICE } from '../engine/food';
 import { ROOM_DEPOSIT, ROOM_RENT } from '../engine/housing';
 import { START_MONEY } from '../engine/newGame';
 
-function Sheet({ label, onClose, children, footer }: { label: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({ label, onClose, children, footer }: { label: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   // Lock the page behind the popup so only the popup scrolls.
   useEffect(() => {
     const { overflow } = document.body.style;

@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.8',
+    title: 'The menu',
+    notes: [
+      'New ☰ menu in the top right while you play: back to your lives, How to play, What\'s new, Achievements, Hall of Fame and Backups, without leaving your game.',
+      'Settings: turn the "skip a year" warning on or off, larger text, and show How to play again.',
+    ],
+  },
+  {
     version: '0.12.7',
     title: 'A better night, a better start',
     notes: [
