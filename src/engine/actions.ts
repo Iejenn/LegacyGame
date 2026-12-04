@@ -187,6 +187,7 @@ const BASE_ACTIONS: ActionDef[] = [
   {
     id: 'sleep_rough',
     category: 'home',
+    hidden: (s) => s.tags.includes('has_address'), // housed: no more street nights
     icon: '📦',
     label: 'Sleep on the street',
     hint: '8 hours · restores energy · hard on health',

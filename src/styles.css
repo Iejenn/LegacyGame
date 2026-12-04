@@ -527,3 +527,11 @@ button { font: inherit; color: inherit; }
 .goal-go { color: var(--gold); font-weight: 800; }
 .death-milestones { justify-content: center; }
 .segmented.seg4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Slim setting bars (lifestyle, alarm): label and switch on one thin row. */
+.lifestyle { grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 8px; }
+.lifestyle-head { font-size: 11.5px; }
+.lifestyle .segmented { padding: 2px; gap: 2px; }
+.lifestyle .segmented button { min-height: 24px; font-size: 11.5px; }
+.lifestyle .seg-icon { display: none; }
+.owned .chip { padding: 2px 8px; font-size: 11.5px; }

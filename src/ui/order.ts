@@ -18,15 +18,17 @@ export const TAB_ORDER: Record<string, string[]> = {
     'health_insurance',
     'cancel_insurance',
   ],
+  // Order of progression: street → shelter → room → apartment → house.
+  // Stages you've moved past are hidden, so mostly you see "now" and "next".
   home: [
-    'pay_rent',
-    'sleep_room',
-    'sleep_car',
-    'sleep_couch',
-    'sleep_shelter',
-    'sleep_motel',
     'sleep_rough',
+    'sleep_shelter',
+    'sleep_couch',
+    'sleep_car',
+    'sleep_motel',
     'rent_room',
+    'sleep_room',
+    'pay_rent',
     'rent_apartment',
     'buy_house_mortgage',
     'buy_house_cash',

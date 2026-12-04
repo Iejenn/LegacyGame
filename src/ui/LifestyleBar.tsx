@@ -11,10 +11,9 @@ interface Props {
 export function LifestyleBar({ state, onChange }: Props) {
   const current = lifestyleOf(state);
   return (
-    <div className="lifestyle">
+    <div className="lifestyle" title={current.hint}>
       <div className="lifestyle-head">
         <span>Lifestyle</span>
-        <small>{current.hint}</small>
       </div>
       <div className="segmented" role="radiogroup" aria-label="Lifestyle">
         {LIFESTYLES.map((l) => (
@@ -28,7 +27,7 @@ export function LifestyleBar({ state, onChange }: Props) {
             <span className="seg-icon" aria-hidden>
               {l.icon}
             </span>{' '}
-            {l.name}
+            {l.name === 'Comfortable' ? 'Comfy' : l.name}
           </button>
         ))}
       </div>

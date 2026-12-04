@@ -27,6 +27,8 @@ export const CHANGELOG: Release[] = [
       'Health warnings name every empty bar (food and energy).',
       'Day labour says when you started and finished.',
       'Wider start screen on desktop.',
+      'Home tab in order of progress (street → shelter → room → apartment → house); stages you have moved past are hidden.',
+      'Slimmer lifestyle and alarm bars, only shown once they matter.',
     ],
   },
   {

@@ -127,6 +127,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'sleep_shelter',
     category: 'home',
+    hidden: (s) => hasRoom(s), // you've moved past this stage
     icon: '🏚️',
     label: 'Night shelter (free)',
     hint: 'Check-in 18:00–23:00 · before 20:00 you almost always get a bed, after 22:00 it\'s a gamble',
@@ -158,6 +159,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'sleep_motel',
     category: 'home',
+    hidden: (s) => hasRoom(s), // you've moved past this stage
     icon: '🛏️',
     label: `Motel room ($${MOTEL_PRICE})`,
     hint: '8 hours · safe, shower, proper rest',
@@ -175,7 +177,7 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'rent_room',
     category: 'home',
-    hidden: (s) => s.tags.includes('has_apartment') || s.tags.includes('owns_house'),
+    hidden: (s) => hasRoom(s),
     icon: '🔑',
     label: `Rent a room ($${ROOM_RENT + ROOM_DEPOSIT})`,
     hint: `$${ROOM_RENT}/week + $${ROOM_DEPOSIT} deposit · gives you an address · landlords want hygiene 40+`,

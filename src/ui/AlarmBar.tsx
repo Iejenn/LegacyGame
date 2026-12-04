@@ -8,10 +8,9 @@ export function AlarmBar({ state, onChange }: { state: GameState; onChange: (hou
   const current = alarmOf(state);
   const options: (number | null)[] = [null, ...ALARM_HOURS];
   return (
-    <div className="lifestyle">
+    <div className="lifestyle" title={current === null ? 'Off: you sleep 8 hours' : `Wake at ${current}:00: shorter sleep, less energy`}>
       <div className="lifestyle-head">
         <span>⏰ Alarm</span>
-        <small>{current === null ? 'Off · you sleep 8 hours' : `Wake at ${current}:00 · shorter sleep, less energy`}</small>
       </div>
       <div className="segmented seg4" role="radiogroup" aria-label="Alarm">
         {options.map((h) => (

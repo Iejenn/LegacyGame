@@ -87,6 +87,7 @@ interface PanelProps {
 }
 
 export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onMenu, onHelp, onGo }: PanelProps) {
+  const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
   // Applications live in the offers list (with their checklist), not as loose tiles.
   const actions = sortForTab(
     category,
@@ -126,25 +127,21 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'money' && <MoneyPanel state={state} onMove={onMove} />}
       {category === 'home' && (
         <>
-          <LifestyleBar state={state} onChange={onLifestyle} />
-          <AlarmBar state={state} onChange={onAlarm} />
+          {/* Settings only once they matter: lifestyle needs a pay, the alarm a routine. */}
+          {state.job && <LifestyleBar state={state} onChange={onLifestyle} />}
+          {(state.job || state.tags.includes('has_address')) && <AlarmBar state={state} onChange={onAlarm} />}
+          {/* Money facts in one row: weekly costs, bills and payday. */}
           <div className="owned">
-            <span className="chip bill">
-              Weekly costs: ${weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0)}
-            </span>
+            {weekly > 0 && <span className="chip bill">Weekly costs ${weekly}</span>}
+            {state.bills.map((bill) => (
+              <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
+                {bill.label} ${bill.amount} · due {shortDate(bill.nextDueDay)}
+              </span>
+            ))}
+            {/* Payday next to the bills, so you can see if the money lands in time. */}
+            {state.job && <span className="chip bill">Payday {shortDate(paydayOnOrAfter(state.day + 1) - 1)} night</span>}
           </div>
         </>
-      )}
-      {category === 'home' && state.bills.length > 0 && (
-        <div className="owned">
-          {state.bills.map((bill) => (
-            <span key={bill.id} className={`chip bill ${bill.missed > 0 ? 'overdue' : ''}`}>
-              {bill.label} ${bill.amount} · due {shortDate(bill.nextDueDay)}
-            </span>
-          ))}
-          {/* Payday next to the bills, so you can see if the money lands in time. */}
-          {state.job && <span className="chip">Payday {shortDate(paydayOnOrAfter(state.day + 1) - 1)} night</span>}
-        </div>
       )}
       {category === 'shop' && state.inventory.length > 0 && (
         <div className="owned">
