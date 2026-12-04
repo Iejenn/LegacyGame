@@ -14,6 +14,7 @@ import { isWorkday } from './calendar';
 import { getCareer, getItem, getStorylet, TALENTS } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
+import { WORLD_EVENTS } from './world';
 import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
 
 // Homeless: keep this much aside for a room before spending on motels.
@@ -243,6 +244,10 @@ export function safeChoiceIndex(s: GameState): number {
 }
 
 /** A year skip only stops for life-changing things, judged by what changed. */
+/** News (boom, recession) and medical bills: logged, but no reason to stop a month skip. */
+const WORLD_NEWS = new Set(WORLD_EVENTS.flatMap((w) => [w.start, w.end]));
+const IGNORED_IN_MONTH = (e: LogEntry) => WORLD_NEWS.has(e.text) || e.text.startsWith('🏥');
+
 function bigChange(before: GameState, after: GameState): string | null {
   if (!after.alive) return 'You died.';
   if (before.job && !after.job) return 'You lost your job.';
@@ -252,7 +257,8 @@ function bigChange(before: GameState, after: GameState): string | null {
   if (kids(after) > kids(before)) return 'A child joined your family!';
   const family = (g: GameState) => g.people.filter((p) => p.role === 'parent' || p.role === 'grandparent' || p.role === 'spouse').length;
   if (family(after) < family(before)) return 'Someone close to you is gone.';
-  if (after.needs.health < 30) return 'Your health is getting dangerously low.';
+  // Only when it drops under 30, not every hour it stays there.
+  if (after.needs.health < 30 && before.needs.health >= 30) return 'Your health is getting dangerously low.';
   // Things wearing out (phone, laptop...) change what you can do: tell the player.
   const lost = before.inventory.find((id) => !after.inventory.includes(id));
   if (lost) return `Your ${getItem(lost)?.name.toLowerCase() ?? lost.replaceAll('_', ' ')} is gone.`;
@@ -263,6 +269,9 @@ function bigChange(before: GameState, after: GameState): string | null {
 export function skip(state: GameState, length: SkipLength): GameState {
   if (!state.alive || state.pendingChoice) return state;
   const year = length === 'year';
+  // A month or a year: small decisions are made for you (the safe choice),
+  // so the skip only stops for things that really matter. A week still asks.
+  const decides = year || length === 'month';
 
   const targetDay = state.day + SKIP_DAYS[length];
   const startMoney = state.money;
@@ -292,7 +301,7 @@ export function skip(state: GameState, length: SkipLength): GameState {
     // New entries = everything after the last entry we had (log may be capped).
     const newEntries = next.log.slice(next.log.lastIndexOf(lastBefore) + 1);
     happened.push(...newEntries);
-    if (year) {
+    if (decides) {
       // Decide for the player, then only stop for life-changing things.
       let decided = next;
       if (decided.pendingChoice) {
@@ -302,7 +311,9 @@ export function skip(state: GameState, length: SkipLength): GameState {
         if (label) decided = { ...decided, log: [...decided.log, { day: decided.day, hour: decided.hour, kind: 'event', text: `🤖 Decided for you: "${label}"` }] };
         happened.push(...decided.log.slice(decided.log.lastIndexOf(next.log[next.log.length - 1]) + 1));
       }
-      reason = bigChange(s, decided);
+      // A month also stops for warnings you can act on (rent overdue, a no-show,
+      // starving with no money, a promotion), just not for news and small bills.
+      reason = bigChange(s, decided) ?? (year ? null : pauseReason(newEntries.filter((e) => !IGNORED_IN_MONTH(e)), decided, state.needs.health));
       s = decided;
       if (reason) break;
       continue;

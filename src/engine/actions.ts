@@ -61,6 +61,8 @@ export interface ActionDef {
   /** null = available. Otherwise a human-readable reason. */
   unavailableReason: (state: GameState) => string | null;
   resolve: (state: GameState, rng: Rng) => ActionOutcome;
+  /** Big, hard-to-undo actions: what you'll lose. The UI asks "Are you sure?" first. */
+  confirm?: (state: GameState) => string[] | null;
 }
 
 const isDaytime = (hour: number) => hour >= 7 && hour < 21;

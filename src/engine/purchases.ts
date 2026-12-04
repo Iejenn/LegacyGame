@@ -10,6 +10,7 @@
 
 import { ROOM_TAGS, tooAwakeToSleep } from './housing';
 import type { ActionDef } from './actions';
+import { getCareer } from './content';
 import type { Bill, GameState } from './types';
 
 export const APT_RENT = 1100;
@@ -56,6 +57,13 @@ const moveCity: ActionDef = {
     if (s.needs.food < 30 || s.needs.energy < 35) return 'Eat and rest first: moving takes all day.';
     if (s.money < MOVE_COST) return `You need $${MOVE_COST} for the move.`;
     return null;
+  },
+  confirm: (s) => {
+    const lose: string[] = [];
+    if (s.job) lose.push(`You quit your job at ${getCareer(s.job.careerId)?.employer ?? 'work'}.`);
+    if (s.tags.includes('has_address')) lose.push('You give up your home (the deposit comes back).');
+    lose.push('Friends and family drift a little further away.', `The move costs $${MOVE_COST}.`);
+    return lose;
   },
   resolve: (s) => {
     const toCity = !s.tags.includes('big_city');

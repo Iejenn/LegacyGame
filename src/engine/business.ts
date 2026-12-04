@@ -131,6 +131,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
       icon: '🪧',
       label: `Sell the ${def.name.toLowerCase()}`,
       hint: 'Price depends on its reputation',
+      confirm: (s) => [`You get $${businessValue(def, owned(s, def.id)!).toLocaleString()} for it, and it's gone for good.`],
       hidden: (s) => !owned(s, def.id),
       unavailableReason: () => null,
       resolve: (s) => {

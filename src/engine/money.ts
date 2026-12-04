@@ -98,6 +98,7 @@ const sellHouse: ActionDef = {
   label: 'Sell your house',
   hint: 'Get its current value, minus the mortgage and 5% fees',
   hidden: (s) => !s.tags.includes('owns_house'),
+  confirm: () => ['You move out today and need a new place to live.', 'The estate agent takes 5%.'],
   unavailableReason: (s) => (s.hour < 9 || s.hour >= 19 ? 'Estate agents work 9:00–19:00.' : null),
   resolve: (s) => {
     const value = houseValue(s);

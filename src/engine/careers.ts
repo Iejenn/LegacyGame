@@ -548,6 +548,10 @@ const quitJob: ActionDef = {
   label: 'Quit your job',
   hint: 'You get paid for the shifts you worked',
   hidden: (s) => !s.job,
+  confirm: (s) => [
+    `You leave ${getCareer(s.job!.careerId)?.employer ?? 'your job'} and your title (${getCareer(s.job!.careerId)?.levels[s.job!.level]?.title ?? 'your position'}).`,
+    'If you come back later, you start again at the bottom.',
+  ],
   unavailableReason: (s) => (s.job ? null : "You don't have a job."),
   resolve: (state) => {
     const career = getCareer(state.job!.careerId)!;

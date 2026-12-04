@@ -124,7 +124,7 @@ function medicalEvent(s: GameState): GameState {
 
   if (st.money >= due) {
     st = { ...st, money: st.money - due };
-    return log(st, `🏥 You need ${what}. The bill: $${due}${insured ? ' (insurance covered the rest)' : ''}.`, 'warning');
+    return log(st, `🏥 Health scare: ${what}. The bill: $${due}${insured ? ' (insurance covered the rest)' : ''}.`, 'warning');
   }
   // Can't pay: it becomes medical debt you pay off weekly.
   const owed = due - st.money;
