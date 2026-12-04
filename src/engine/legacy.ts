@@ -136,11 +136,14 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     counters: {
       next_person: parent.counters.next_person ?? 0,
       clothes_day: day,
+      // Takes after the parent, give or take.
+      looks: Math.max(15, Math.min(95, (parent.counters.looks ?? 50) + rng.int(-15, 15))),
       ...inheritedAccounts,
       ...(inherit.house ? { house_value: parent.counters.house_value ?? 0 } : {}),
       ...Object.fromEntries(Object.entries(parent.counters).filter(([k]) => k.startsWith('bought_'))),
     },
     backgroundId: 'heir',
+    gender: (['woman', 'man', 'nonbinary'] as const)[rng.int(0, 99) < 48 ? 0 : rng.int(0, 99) < 96 ? 1 : 2],
     traitIds: traits.map((t) => t.id),
     startAge: age,
     startDay: day,

@@ -9,6 +9,26 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12',
+    title: 'Grow up, show off, start your way',
+    notes: [
+      'A new start: you leave home at 18 with $250 instead of $25. Rags to riches is the challenge for those who want the street.',
+      'A new new-life screen: who you are, where your story begins (at 18 or from birth), and an optional challenge.',
+      'Played your childhood? You leave home with what you saved (pocket money and that weekend job). Skip it and you get the usual $250.',
+      'Play a childhood: heirs under 18 (or a new life "from birth") grow up one tap per year. Pick a focus (study, sports, music, friends, trouble) and answer a moment from each age.',
+      'Study hard as a kid and you leave school with a diploma; trouble can get you a record before you\'re 18.',
+      'Choose your name and gender for a new life, or leave it random. Everyone has Looks now.',
+      'New careers: professional football (fitness 5+, under 28) and politics, all the way to mayor.',
+      'New talents: social media and acting, each with a big break.',
+      'Casino, a daily lottery ticket, trips abroad, the doctor, therapy and cosmetic surgery.',
+      'Luxury: a designer watch, a diamond ring (helps proposals), art and a yacht.',
+      'Every life ends with a title it\'s remembered by, and a Share button.',
+      'Jail: work out, join a crew, or try to escape at night.',
+      'Backups: download a life as a file and bring it back on any device (start screen).',
+      '29 new events, many of them sillier than before (273 in total).',
+    ],
+  },
+  {
     version: '0.11',
     title: 'Dynasties: raise your heir, build a family line',
     notes: [

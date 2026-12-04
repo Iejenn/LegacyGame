@@ -5,7 +5,9 @@ import { newGame } from './newGame';
 describe('skip with savings', () => {
   it('takes money out of savings instead of starving', () => {
     const s = { ...newGame(1), money: 0, tags: ['has_address', 'has_kitchen'], counters: { acct_savings: 5000 } };
-    const after = skip(s, 'week');
+    // Random events can pause the skip; keep going until a week has passed.
+    let after = skip(s, 'week');
+    for (let i = 0; i < 20 && after.day < 8; i++) after = skip({ ...after, pendingChoice: null }, 'week');
     expect(after.counters.acct_savings).toBeLessThan(5000);
     expect(after.needs.food).toBeGreaterThan(20);
   });

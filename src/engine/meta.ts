@@ -68,7 +68,7 @@ export interface Challenge {
 }
 
 export const CHALLENGES: Challenge[] = [
-  { id: 'broke', icon: '🪙', name: 'Rags to riches', rules: 'Start with $0 instead of $25.' },
+  { id: 'broke', icon: '🪙', name: 'Rags to riches', rules: 'Kicked out with nothing: $0 instead of $250.' },
   { id: 'clean', icon: '😇', name: 'Clean hands', rules: 'Crime is off the table: the Crime tab stays empty.' },
   { id: 'alone', icon: '🚶', name: 'All alone', rules: 'No family to call. Everyone you meet, you meet yourself.' },
 ];

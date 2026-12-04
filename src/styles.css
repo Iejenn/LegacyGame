@@ -572,3 +572,29 @@ button { font: inherit; color: inherit; }
 .ach.got { border-color: var(--gold-deep); color: var(--ink); }
 .ach strong { display: block; font-size: 13.5px; }
 .hall-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+
+/* v0.12: childhood */
+.childhood { display: grid; gap: 12px; padding: 18px 16px 30px; max-width: 640px; margin: 0 auto; }
+.childhood h2 { font-family: var(--serif); font-size: 30px; margin: 0; }
+.child-age-bar { height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+.child-age-bar span { display: block; height: 100%; background: var(--gold); }
+.focus-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.child-story { font-size: 13px; }
+.heir-young { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.name-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 15px; }
+.remembered { font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 18px; margin: 0; }
+.share-btn { justify-self: center; }
+
+/* v0.12: new-life sheet */
+.newlife-h { margin: 8px 0 0; font-family: var(--serif); font-size: 17px; color: var(--ink); }
+.newlife-h small { color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 400; }
+.newlife-starts { display: grid; gap: 8px; }
+.goal.picked { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold-deep); }
+.newlife-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.chip-btn.on { border-color: var(--gold); color: var(--gold); }
+.newlife-go { margin-top: 6px; }
+.start-links { max-width: 560px; margin: 0 auto; }
+.start-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 16px; }
+.start-links .mini-btn { width: 100%; }
+.start-links .mini-btn:last-child { grid-column: 1 / -1; }

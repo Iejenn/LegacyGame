@@ -34,7 +34,7 @@ describe('v0.10', () => {
   });
 
   it('21 careers, and branches point at real careers', () => {
-    expect(CAREERS.length).toBe(21);
+    expect(CAREERS.length).toBe(23);
     for (const c of CAREERS) for (const b of c.branches ?? []) expect(CAREERS.some((x) => x.id === b.to), `${c.id}→${b.to}`).toBe(true);
   });
 

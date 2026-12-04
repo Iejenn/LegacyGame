@@ -1789,5 +1789,164 @@
         "openingChance": 0.02
       }
     ]
+  },
+  {
+    "id": "sports",
+    "employer": "Riverside United FC",
+    "icon": "⚽",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 40,
+      "minSkills": {
+        "fitness": 5
+      },
+      "maxAge": 27
+    },
+    "shift": {
+      "earliestStart": 9,
+      "onTimeBy": 10,
+      "latestStart": 10,
+      "hours": 6
+    },
+    "skillsPerShift": {
+      "fitness": 10,
+      "discipline": 4
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 4
+      }
+    },
+    "jobTag": "job_sports",
+    "physical": true,
+    "levels": [
+      {
+        "title": "Reserve player",
+        "payPerShift": 90
+      },
+      {
+        "title": "First-team player",
+        "payPerShift": 320,
+        "minDaysAtPrevious": 180,
+        "minPerformance": 72,
+        "requiresSkills": {
+          "fitness": 7
+        },
+        "openingChance": 0.18
+      },
+      {
+        "title": "Star player",
+        "payPerShift": 950,
+        "minDaysAtPrevious": 540,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "fitness": 9
+        },
+        "openingChance": 0.06
+      },
+      {
+        "title": "Club captain",
+        "payPerShift": 1500,
+        "minDaysAtPrevious": 900,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "leadership": 4
+        },
+        "openingChance": 0.03
+      }
+    ],
+    "branches": [
+      {
+        "atLevel": 1,
+        "to": "gym",
+        "toLevel": 2,
+        "label": "Hang up your boots: become a head trainer"
+      }
+    ]
+  },
+  {
+    "id": "politics",
+    "employer": "City Hall",
+    "icon": "🏛️",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma"
+      ],
+      "minHygiene": 70,
+      "forbidTags": [
+        "has_record"
+      ],
+      "minSkills": {
+        "people": 3
+      }
+    },
+    "shift": {
+      "earliestStart": 8,
+      "onTimeBy": 9,
+      "latestStart": 10,
+      "hours": 9
+    },
+    "skillsPerShift": {
+      "people": 6,
+      "writing": 3
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_politics",
+    "levels": [
+      {
+        "title": "Campaign volunteer",
+        "payPerShift": 55
+      },
+      {
+        "title": "Council aide",
+        "payPerShift": 105,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 66,
+        "requiresSkills": {
+          "people": 4
+        },
+        "openingChance": 0.2
+      },
+      {
+        "title": "City councillor",
+        "payPerShift": 170,
+        "minDaysAtPrevious": 1460,
+        "minPerformance": 75,
+        "requiresSkills": {
+          "people": 6
+        },
+        "openingChance": 0.12
+      },
+      {
+        "title": "Deputy mayor",
+        "payPerShift": 250,
+        "minDaysAtPrevious": 2190,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "leadership": 5
+        },
+        "openingChance": 0.05
+      },
+      {
+        "title": "Mayor",
+        "payPerShift": 380,
+        "minDaysAtPrevious": 4380,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "leadership": 8,
+          "people": 8
+        },
+        "openingChance": 0.02
+      }
+    ]
   }
 ]

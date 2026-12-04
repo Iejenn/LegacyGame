@@ -109,10 +109,10 @@ describe('skipping in jail', () => {
     const out = base({ day: 100 });
     expect(pauseReason([{ day: 100, hour: 0, kind: 'event' as const, text: 'Released. You walk out.' }], out)).toBe("You're out of jail.");
   });
-  it('only serve time is available in jail', async () => {
+  it('in jail you can only serve time, work out, join a crew or try to escape', async () => {
     const { ACTIONS } = await import('./actions');
     const jailed = base({ counters: { jail_until: 100 }, day: 10, money: 500 });
     const visible = ACTIONS.filter((a) => !a.hidden?.(jailed)).map((a) => a.id);
-    expect(visible).toEqual(['serve_time']);
+    expect(visible.sort()).toEqual(['jail_escape', 'jail_gang', 'jail_workout', 'serve_time']);
   });
 });

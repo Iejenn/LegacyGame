@@ -20,6 +20,7 @@ interface Props {
   onNews: () => void;
   onAchievements: () => void;
   onHall: () => void;
+  onBackups: () => void;
 }
 
 function homeLabel(s: GameState): string {
@@ -100,7 +101,7 @@ function LifeCard({ s, onContinue, onDelete }: { s: GameState; onContinue: () =>
   );
 }
 
-export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews, onAchievements, onHall }: Props) {
+export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews, onAchievements, onHall, onBackups }: Props) {
   const lives = slots.filter(Boolean).length;
   // Only the first empty slot gets the big invitation; the rest stay quiet.
   const firstEmpty = slots.findIndex((s) => s === null);
@@ -110,7 +111,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
         <Skyline />
         <div className="start-title">
           <h1>Legacy</h1>
-          <p>Start with $25. Leave something behind.</p>
+          <p>Live a whole life. Leave something behind.</p>
         </div>
       </header>
 
@@ -135,7 +136,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
               </span>
               <span>
                 <strong>Start a new life</strong>
-                <small>Kicked out, $25 in your pocket, nowhere to go.</small>
+                <small>From birth, or kicked out at 18 with $250 and nowhere to go.</small>
               </span>
             </button>
           ),
@@ -144,7 +145,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
 
       <div className="start-links">
         <button className="mini-btn" onClick={onHelp}>
-          How to play
+          ❓ How to play
         </button>
         <button className="mini-btn" onClick={onAchievements}>
           🏅 Achievements
@@ -152,11 +153,14 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
         <button className="mini-btn" onClick={onHall}>
           🏛️ Hall of Fame
         </button>
+        <button className="mini-btn" onClick={onBackups}>
+          💾 Backups
+        </button>
         <button className="mini-btn" onClick={onNews}>
           v{VERSION} · What's new
         </button>
       </div>
-      <p className="start-foot">Lives are saved in this browser.</p>
+      <p className="start-foot">Lives are saved in this browser. Use Backups to keep them safe.</p>
     </main>
   );
 }

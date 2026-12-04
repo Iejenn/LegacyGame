@@ -136,6 +136,72 @@ const serveTime: ActionDef = {
   }),
 };
 
+// ---------- Inside ----------
+
+/** Things you can do in jail besides waiting (actions.ts lets these through). */
+export const JAIL_ACTION_IDS = ['serve_time', 'jail_workout', 'jail_gang', 'jail_escape'];
+
+const jailWorkout: ActionDef = {
+  id: 'jail_workout',
+  category: 'crime',
+  icon: '🏋️',
+  label: 'Work out in the yard',
+  hint: '2 hours · fitness · nobody messes with the strong ones',
+  hidden: (s) => !isJailed(s),
+  unavailableReason: (s) => (s.needs.energy < 30 ? 'Too tired (energy 30+).' : null),
+  resolve: () => ({
+    hours: 2,
+    mode: 'awake',
+    effects: { addSkillXp: { fitness: 30 }, needs: { energy: -20, mood: 4 } },
+    text: 'Push-ups, pull-ups on the fence, a hundred laps of the yard.',
+  }),
+};
+
+const jailGang: ActionDef = {
+  // Protection inside, at a price outside.
+  id: 'jail_gang',
+  category: 'crime',
+  icon: '🐍',
+  label: 'Join a prison crew',
+  hint: 'Protection inside · street rep · they\'ll want favours when you\'re out',
+  hidden: (s) => !isJailed(s) || s.tags.includes('prison_crew'),
+  unavailableReason: () => null,
+  resolve: () => ({
+    hours: 1,
+    mode: 'awake',
+    effects: { addTags: ['prison_crew', 'knows_dealer', 'criminal'], counters: { rep_petty: 15 }, needs: { mood: 6 } },
+    text: 'A nod in the canteen, a handshake in the showers. You\'re one of them now. Nobody shoves you in the yard anymore.',
+  }),
+};
+
+const jailEscape: ActionDef = {
+  // The big gamble: walk free tonight, or add months to your sentence.
+  id: 'jail_escape',
+  category: 'crime',
+  icon: '🪝',
+  label: 'Try to escape',
+  hint: 'At night · 25% chance (more with Stealth) · caught: +6 months · out: heat through the roof',
+  hidden: (s) => !isJailed(s),
+  unavailableReason: (s) => (s.hour < 22 && s.hour > 3 ? 'Only in the dead of night (22:00–3:00).' : null),
+  resolve: (s, rng): ActionOutcome => {
+    const chance = 0.25 + Math.min(0.2, (s.skills.stealth ?? 0) / 2000);
+    if (rng.chance(chance)) {
+      return {
+        hours: 4,
+        mode: 'awake',
+        effects: { counters: { jail_until: -(s.counters.jail_until ?? 0), heat: 60 }, addTags: ['fugitive'], needs: { mood: 25, energy: -40 } },
+        text: 'A bent fence, a laundry van, a long run through wet fields. You\'re out. Every police officer in the city has your photo.',
+      };
+    }
+    return {
+      hours: 2,
+      mode: 'awake',
+      effects: { counters: { jail_until: 180 }, needs: { health: -15, mood: -20 } },
+      text: 'A searchlight, dogs, a guard\'s knee in your back. Six more months for trying.',
+    };
+  },
+};
+
 // ---------- The rest of the criminal life ----------
 
 const SHARK_LOAN = 500;
@@ -238,6 +304,9 @@ const reentry: ActionDef = {
 
 export const CRIME_ACTIONS: ActionDef[] = [
   serveTime,
+  jailWorkout,
+  jailGang,
+  jailEscape,
   probationCheckin,
   reentry,
   loanShark,

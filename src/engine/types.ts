@@ -64,6 +64,10 @@ export interface GameState {
   history?: { day: number; money: number; mood: number }[];
   /** Optional challenge rules for this life (see meta.ts). */
   challenge?: string;
+  /** Who you are: chosen at the start, or random. */
+  gender?: Gender;
+  /** While set, you're playing the years before 18 (childhood.ts). */
+  childhood?: import('./childhood').ChildhoodState;
   /** A choice event waiting for your answer. Nothing else can happen until then. */
   pendingChoice: string | null; // storylet id
   log: LogEntry[];
@@ -155,6 +159,8 @@ export interface Person {
   personality?: Personality;
 }
 
+export type Gender = 'woman' | 'man' | 'nonbinary';
+
 export type Personality = 'loyal' | 'generous' | 'jealous' | 'unreliable' | 'ambitious' | 'funny';
 
 /** One finished life in the family line. */
@@ -169,6 +175,8 @@ export interface LifeRecord {
   children: string[];
   infamous: boolean;
   respected: boolean;
+  /** "Remembered as …" */
+  title?: string;
 }
 
 /** A recurring payment. Generic on purpose: rent now, later phone plans,
@@ -378,7 +386,15 @@ export interface CareerDef {
   employer: string;
   icon: string;
   /** Requirements to get hired at all. forbidTags: e.g. a criminal record. */
-  hire: { tags?: string[]; forbidTags?: string[]; minHygiene?: number };
+  hire: {
+    tags?: string[];
+    forbidTags?: string[];
+    minHygiene?: number;
+    /** Skill levels needed to get in (sport: fitness 5). */
+    minSkills?: Record<string, number>;
+    /** Too old for it (professional sport). */
+    maxAge?: number;
+  };
   shift: { earliestStart: number; onTimeBy: number; latestStart: number; hours: number };
   skillsPerShift: Record<string, number>;
   /** Extra skills gained from this level index upward, e.g. leadership. */

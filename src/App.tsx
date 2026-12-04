@@ -16,6 +16,9 @@ import { moveMoney, type AccountId } from './engine/money';
 import { ActionPanel, CategoryRail } from './ui/ActionList';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { DeathScreen } from './ui/DeathScreen';
+import { ChildhoodScreen } from './ui/ChildhoodScreen';
+import { BackupSheet } from './ui/BackupSheet';
+import { startChildhood } from './engine/childhood';
 import { OffersSheet } from './ui/JobOffers';
 import { SkipBar } from './ui/SkipBar';
 import { LifeLog } from './ui/LifeLog';
@@ -23,7 +26,7 @@ import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
 import { HowToPlay, WhatsNew, YearWarning } from './ui/HelpSheets';
-import { AchievementsSheet, ChallengeSheet, HallSheet } from './ui/MetaSheets';
+import { AchievementsSheet, ChallengeSheet, HallSheet, type NewLifeChoice } from './ui/MetaSheets';
 import { addToHall, loadAchievements, loadHall, saveAchievements } from './metaStore';
 import { newAchievements, type Achievement } from './engine/meta';
 import { dynastyScore, recordLife } from './engine/dynasty';
@@ -65,7 +68,7 @@ export default function App() {
   const [help, setHelp] = useState<'howto' | 'news' | null>(null);
   const [yearAsk, setYearAsk] = useState(false);
   // Start-screen sheets and the achievement toast.
-  const [sheet, setSheet] = useState<'challenge' | 'achievements' | 'hall' | null>(null);
+  const [sheet, setSheet] = useState<'challenge' | 'achievements' | 'hall' | 'backups' | null>(null);
   const [pendingSlot, setPendingSlot] = useState<number | null>(null);
   const [achieved, setAchieved] = useState(() => loadAchievements());
   const [toast, setToast] = useState<Achievement | null>(null);
@@ -130,11 +133,13 @@ export default function App() {
     setPendingSlot(i);
     setSheet('challenge');
   };
-  const startIn = (i: number, challenge?: string) => {
+  const startIn = (i: number, choice: NewLifeChoice) => {
     setSheet(null);
-    setSlots(saveSlot(i, newGame(Date.now(), challenge)));
+    const fresh = newGame(Date.now(), choice.challenge, { name: choice.name, gender: choice.gender });
+    setSlots(saveSlot(i, choice.fromBirth ? startChildhood(fresh, 0) : fresh));
     openSlot(i);
-    if (!seenHowTo()) setHelp('howto');
+    // The guide is about adult life: from birth, it opens when you turn 18.
+    if (!seenHowTo() && !choice.fromBirth) setHelp('howto');
   };
   const removeSlot = (i: number) => setSlots(deleteSlot(i));
 
@@ -150,7 +155,11 @@ export default function App() {
           onNews={() => setHelp('news')}
           onAchievements={() => setSheet('achievements')}
           onHall={() => setSheet('hall')}
+          onBackups={() => setSheet('backups')}
         />
+        {sheet === 'backups' && (
+          <BackupSheet slots={slots} onImport={(i, s) => setSlots(saveSlot(i, s))} onClose={() => setSheet(null)} />
+        )}
         {helpSheet}
         {sheet === 'challenge' && pendingSlot !== null && (
           <ChallengeSheet onPick={(c) => startIn(pendingSlot, c)} onClose={() => setSheet(null)} />
@@ -185,9 +194,32 @@ export default function App() {
     setState((prev) => skip(prev, 'year'));
   };
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
-  const handleHeir = (childId: number) => setState((prev) => continueAsHeir(prev, childId));
+  // An heir under 18 can play their childhood first, or skip to 18.
+  const handleHeir = (childId: number, playChildhood = false) =>
+    setState((prev) => {
+      const child = prev.people.find((p) => p.id === childId);
+      const heir = continueAsHeir(prev, childId);
+      const age = child ? Math.floor((prev.day - child.bornDay) / 365) : 18;
+      return playChildhood && heir !== prev && age < 18 ? startChildhood(heir, age) : heir;
+    });
   const startNewLife = () => setState(() => newGame());
   const backToMenu = () => setSlot(null);
+
+  // Playing the years before 18: a screen of its own.
+  if (state.childhood) {
+    return (
+      <main className="game">
+        <ChildhoodScreen
+          state={state}
+          onChange={(next) => {
+            setState(() => next);
+            if (!next.childhood && !seenHowTo()) setHelp('howto');
+          }}
+        />
+        {helpSheet}
+      </main>
+    );
+  }
 
   // Layout: header across the top; menu column on the left; story, then
   // the selected tab's content on the right.

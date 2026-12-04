@@ -66,7 +66,7 @@ export function FamilyLine({ state }: { state: GameState }) {
             <strong>
               Gen {l.generation} · {l.name}
             </strong>{' '}
-            ({l.age}) · {l.job ?? 'no steady job'} · left ${l.netWorth.toLocaleString()}
+            ({l.age}){l.title ? ` · “${l.title}”` : ''} · {l.job ?? 'no steady job'} · left ${l.netWorth.toLocaleString()}
             {l.infamous ? ' · infamous' : l.respected ? ' · respected' : ''}
             {l.milestones.length ? ` · ${l.milestones.length} milestones` : ''}
           </li>
