@@ -10,8 +10,9 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.12.12',
-    title: 'Are you sure?',
+    title: 'Are you sure? And smoother months',
     notes: [
+      'Skipping a month no longer stops every few days: small decisions are made for you (the safe choice, you can read it in the log), and news like a recession or a doctor\'s bill doesn\'t stop it. It still stops for rent trouble, missed shifts, promotions and anything big. A week still asks you everything.',
       'Moving city, quitting your job, selling your house and selling a business now ask first, and tell you exactly what you\'ll lose (like your job when you move).',
     ],
   },

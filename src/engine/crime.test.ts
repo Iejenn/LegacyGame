@@ -277,3 +277,19 @@ describe('are you sure?', () => {
     expect(getAction('quit_job')!.confirm).toBeDefined();
   });
 });
+
+describe('skipping a month', () => {
+  // Player feedback: a month skip stopped every 3–4 days.
+  it('runs the whole month for a settled life', () => {
+    let s: GameState = { ...newGame(1), hour: 10, money: 2000 };
+    s = { ...tick(s, 'rent_room'), pendingChoice: null };
+    s = { ...s, job: { careerId: 'warehouse', level: 0, performance: 60, startedLevelDay: 1, lastShiftDay: 0, missedShifts: 0, unpaidWages: 0, hiredDay: 1 } as never, tags: [...s.tags, 'job_warehouse'] };
+    let stops = 0;
+    for (let i = 0; i < 6; i++) {
+      const before = s.day;
+      s = { ...skip(s, 'month'), pendingChoice: null };
+      if (s.day - before < 28) stops++;
+    }
+    expect(stops).toBeLessThanOrEqual(1);
+  });
+});
