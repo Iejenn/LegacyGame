@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.14',
+    title: 'Fewer recessions',
+    notes: [
+      'Recessions are much rarer: about one every 10 years instead of every 2–3. Layoffs during one are less likely, and you can only be laid off once per recession.',
+    ],
+  },
+  {
     version: '0.12.13',
     title: 'Fairer layoffs, proper breakfasts, welcome back',
     notes: [
