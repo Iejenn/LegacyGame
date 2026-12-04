@@ -6401,5 +6401,391 @@
       }
     },
     "once": true
+  },
+  {
+    "id": "mech_classic",
+    "text": "A man brings in a 1968 Mustang and lets you take it round the block after the repair.",
+    "chance": 0.04,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_mechanic"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 12
+      },
+      "addSkillXp": {
+        "driving": 20
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "mech_side_repair",
+    "text": "A neighbour asks if you can fix their brakes on Sunday for cash.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_mechanic"
+      ]
+    },
+    "effects": {},
+    "cooldownDays": 30,
+    "choices": [
+      {
+        "label": "Do it ($120)",
+        "success": {
+          "text": "Squeaky clean brakes and a grateful neighbour.",
+          "effects": {
+            "money": 120,
+            "needs": {
+              "energy": -15
+            },
+            "addSkillXp": {
+              "handiwork": 20
+            }
+          }
+        }
+      },
+      {
+        "label": "Not on Sundays",
+        "success": {
+          "text": "Rest is part of the job too.",
+          "effects": {
+            "needs": {
+              "energy": 8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "salon_regular",
+    "text": "A regular asks for you by name and tips $20. \"Nobody does it like you.\"",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_salon"
+      ]
+    },
+    "effects": {
+      "money": 20,
+      "needs": {
+        "mood": 8
+      }
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "salon_disaster",
+    "text": "A bleach job goes orange. The client cries; so do you, later.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_salon"
+      ]
+    },
+    "effects": {
+      "performanceDelta": -4,
+      "needs": {
+        "mood": -10
+      }
+    },
+    "cooldownDays": 60
+  },
+  {
+    "id": "gym_client_win",
+    "text": "Your client deadlifts her bodyweight for the first time and screams with joy.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_gym"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 10
+      },
+      "performanceDelta": 2
+    },
+    "cooldownDays": 30
+  },
+  {
+    "id": "gym_free_workout",
+    "text": "After closing you have the whole gym to yourself.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_gym"
+      ]
+    },
+    "effects": {
+      "addSkillXp": {
+        "fitness": 20
+      },
+      "needs": {
+        "energy": -10,
+        "mood": 5
+      }
+    },
+    "cooldownDays": 14
+  },
+  {
+    "id": "bank_fraud",
+    "text": "You notice a customer's account being drained by small transfers and flag it.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_bank"
+      ]
+    },
+    "effects": {
+      "performanceDelta": 6,
+      "needs": {
+        "mood": 8
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "bank_temptation",
+    "text": "The vault count is $500 over. Nobody else has noticed.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_bank"
+      ]
+    },
+    "effects": {},
+    "cooldownDays": 365,
+    "choices": [
+      {
+        "label": "Report it",
+        "success": {
+          "text": "Your manager thanks you. Integrity noted.",
+          "effects": {
+            "performanceDelta": 5
+          }
+        }
+      },
+      {
+        "label": "Pocket it",
+        "success": {
+          "text": "$500, and a knot in your stomach.",
+          "effects": {
+            "money": 500,
+            "needs": {
+              "mood": -8
+            }
+          }
+        },
+        "fail": {
+          "text": "The audit catches it. You're fired and reported.",
+          "effects": {
+            "setJob": null,
+            "removeTags": [
+              "job_bank"
+            ],
+            "addTags": [
+              "has_record"
+            ],
+            "needs": {
+              "mood": -30
+            }
+          }
+        },
+        "chance": 0.7
+      }
+    ]
+  },
+  {
+    "id": "re_big_sale",
+    "text": "You close a sale on a family house. The commission is $900.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_realestate"
+      ]
+    },
+    "effects": {
+      "money": 900,
+      "needs": {
+        "mood": 15
+      }
+    },
+    "cooldownDays": 45
+  },
+  {
+    "id": "re_no_show",
+    "text": "You wait two hours at an empty house for buyers who never come.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_realestate"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -6
+      }
+    },
+    "cooldownDays": 20
+  },
+  {
+    "id": "news_scoop",
+    "text": "Your story about the mayor's expenses makes the front page.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_news"
+      ]
+    },
+    "effects": {
+      "performanceDelta": 8,
+      "needs": {
+        "mood": 15
+      },
+      "addSkillXp": {
+        "writing": 30
+      }
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "news_threat",
+    "text": "Someone you wrote about leaves an angry voicemail. Then three more.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_news"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -8
+      }
+    },
+    "cooldownDays": 90
+  },
+  {
+    "id": "fire_rescue",
+    "text": "You carry a child out of a smoke-filled stairwell. Her mother won't stop thanking you.",
+    "chance": 0.03,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_fire"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": 20,
+        "health": -5
+      },
+      "performanceDelta": 6
+    },
+    "cooldownDays": 120
+  },
+  {
+    "id": "fire_station_dinner",
+    "text": "Station dinner: chilli, bad jokes and a bell that rings halfway through.",
+    "chance": 0.06,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_fire"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "food": 35,
+        "mood": 6
+      }
+    },
+    "cooldownDays": 14
+  },
+  {
+    "id": "hotel_celebrity",
+    "text": "A famous actor checks in and tips you $100 to keep quiet about it.",
+    "chance": 0.02,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_hotel"
+      ]
+    },
+    "effects": {
+      "money": 100,
+      "needs": {
+        "mood": 10
+      }
+    },
+    "cooldownDays": 180
+  },
+  {
+    "id": "hotel_complaint",
+    "text": "A guest complains that the ocean view is \"too wet\". You smile through it.",
+    "chance": 0.05,
+    "when": {
+      "afterAction": [
+        "work_shift"
+      ],
+      "hasTags": [
+        "job_hotel"
+      ]
+    },
+    "effects": {
+      "needs": {
+        "mood": -4
+      },
+      "addSkillXp": {
+        "people": 15
+      }
+    },
+    "cooldownDays": 30
   }
 ]

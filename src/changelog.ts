@@ -10,13 +10,13 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: '0.10',
-    title: 'Every life different: family, network, 12 careers, 190 events',
+    title: 'Every life different: family, network, 20 careers, 200 events',
     notes: [
       'Random names (3,600 combinations) and a family: parents, siblings and grandparents, each with their own job.',
       'Family helps if you stay close: call them, ask for money or a bed, and one day they may leave you something.',
       'Your network matters: friends and family can get you a referral at their work (+20% interview odds).',
       'References: leave a job on good terms for +10% at interviews; getting fired costs you for six months.',
-      'Six new careers: care, trades, trucking, office, school and police, each with five levels.',
+      'Fourteen new careers: care, trades, trucking, office, school, police, garage, hair salon, gym, bank, estate agency, newspaper, fire service and hotel.',
       'Career branches: switch tracks mid-career, e.g. senior guard → police academy, forklift driver → trucking.',
       'Family life: roommates who pay half the rent, stepchildren, adoption, and custody with child support after a divorce.',
       'Heirs often inherit one of your traits.',
@@ -24,7 +24,8 @@ export const CHANGELOG: Release[] = [
       'Crime: a new car-theft path, boss rungs for every path, rival crews, informants, a loan shark, laundering through your business, probation and a reentry program.',
       'Big decision: move to the big city (pay +30%, costs +$60/week), and start over.',
       'Talent breaks: record deals, gallery shows, book and magazine deals once you are well known.',
-      '101 new events, including event chains (a friend\'s startup, your big break), life stages from 25 to 60+, and rare big moments.',
+      'At most one decision every 6 days, so skipping stays smooth (about 3 a month).',
+      '117 new events, including event chains (a friend\'s startup, your big break), life stages from 25 to 60+, and rare big moments.',
     ],
   },
   {

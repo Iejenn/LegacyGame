@@ -116,6 +116,8 @@ function applyJobEffects(state: GameState, effects: Effects): GameState['job'] {
   return job;
 }
 
+const CHOICE_GAP_DAYS = 6;
+
 /** Fires at most one storylet per action, so events stay readable.
  *  Storylets with choices pause the game until you answer. */
 function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
@@ -132,10 +134,20 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     if (!conditionsPass(state, storylet.when, actionId)) continue;
     if (!rng.chance(storylet.chance)) continue;
 
+    // At most one decision every few days, so skipping time stays smooth and
+    // each choice feels like a moment rather than paperwork.
+    if (storylet.choices && state.day - (state.counters.last_choice_day ?? -99) < CHOICE_GAP_DAYS) continue;
     // Never pause on a choice you can't answer: at least one option must be open.
     if (storylet.choices && storylet.choices.every((c) => choiceBlocker(state, c) !== null)) continue;
 
-    const seen = { ...state, counters: { ...state.counters, [`seen_day_${storylet.id}`]: state.day } };
+    const seen = {
+      ...state,
+      counters: {
+        ...state.counters,
+        [`seen_day_${storylet.id}`]: state.day,
+        ...(storylet.choices ? { last_choice_day: state.day } : {}),
+      },
+    };
     const marked = storylet.once ? { ...seen, tags: [...seen.tags, seenTag] } : seen;
     if (storylet.choices) {
       return { ...addLog(marked, fillNames(marked, storylet.text), 'choice'), pendingChoice: storylet.id };

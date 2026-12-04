@@ -55,6 +55,8 @@ export const TAG_NAMES: Record<string, string> = {
   has_first_aid: 'a first aid certificate',
   has_trade_cert: 'an electrical safety certificate',
   has_truck_license: 'a truck license',
+  has_hair_cert: 'a hairdressing certificate',
+  has_trainer_cert: 'a personal trainer certificate',
 };
 
 const FORBID_NAMES: Record<string, string> = { has_record: 'a clean criminal record' };

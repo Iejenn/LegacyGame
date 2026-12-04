@@ -198,5 +198,27 @@
     "requiresTags": [
       "has_driving_license"
     ]
+  },
+  {
+    "id": "hair_cert",
+    "name": "Hairdressing course",
+    "icon": "✂️",
+    "price": 350,
+    "category": "work",
+    "description": "Two weeks of evening classes. Salons won't hire you without it.",
+    "grants": [
+      "has_hair_cert"
+    ]
+  },
+  {
+    "id": "trainer_cert",
+    "name": "Personal trainer certificate",
+    "icon": "🏅",
+    "price": 400,
+    "category": "work",
+    "description": "An online course and a practical exam. Lets you train clients.",
+    "grants": [
+      "has_trainer_cert"
+    ]
   }
 ]

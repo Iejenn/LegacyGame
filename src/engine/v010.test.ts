@@ -33,8 +33,8 @@ describe('v0.10', () => {
     expect(interact({ ...after, day: 10 }, 1, 'job_tip')).toEqual({ ...after, day: 10 });
   });
 
-  it('twelve careers, and branches point at real careers', () => {
-    expect(CAREERS.length).toBe(12);
+  it('twenty careers, and branches point at real careers', () => {
+    expect(CAREERS.length).toBe(20);
     for (const c of CAREERS) for (const b of c.branches ?? []) expect(CAREERS.some((x) => x.id === b.to), `${c.id}→${b.to}`).toBe(true);
   });
 

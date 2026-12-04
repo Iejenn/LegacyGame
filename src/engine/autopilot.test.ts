@@ -32,7 +32,7 @@ describe('skip', () => {
 
   it('a week of routine: you work, get paid and keep your job', () => {
     let s = settled();
-    for (let i = 0; i < 10 && s.day < 8; i++) s = s.pendingChoice ? { ...s, pendingChoice: null } : skip(s, 'week');
+    for (let i = 0; i < 30 && s.day < 8; i++) s = s.pendingChoice ? { ...s, pendingChoice: null } : skip(s, 'week');
     expect(s.job).not.toBeNull();
     expect(s.log.some((e) => e.text.startsWith('Payday'))).toBe(true);
     expect(s.alive).toBe(true);

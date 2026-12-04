@@ -206,6 +206,12 @@
         "requiresTags": [
           "has_first_aid"
         ]
+      },
+      {
+        "atLevel": 1,
+        "to": "hotel",
+        "toLevel": 1,
+        "label": "Move to the hotel front desk"
       }
     ]
   },
@@ -292,7 +298,15 @@
         "openingChance": 0.025
       }
     ],
-    "physical": true
+    "physical": true,
+    "branches": [
+      {
+        "atLevel": 1,
+        "to": "mechanic",
+        "toLevel": 0,
+        "label": "Help out at the bike & car garage"
+      }
+    ]
   },
   {
     "id": "retail",
@@ -396,6 +410,15 @@
         "to": "office",
         "toLevel": 1,
         "label": "Move to head office",
+        "requiresTags": [
+          "has_diploma"
+        ]
+      },
+      {
+        "atLevel": 1,
+        "to": "bank",
+        "toLevel": 0,
+        "label": "Apply inside at the bank counter",
         "requiresTags": [
           "has_diploma"
         ]
@@ -1076,6 +1099,611 @@
           "has_degree"
         ],
         "openingChance": 0.02
+      }
+    ]
+  },
+  {
+    "id": "mechanic",
+    "employer": "Kwik Garage",
+    "icon": "🔧",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 20
+    },
+    "shift": {
+      "earliestStart": 7,
+      "onTimeBy": 8,
+      "latestStart": 9,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "handiwork": 9,
+      "driving": 2
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_mechanic",
+    "levels": [
+      {
+        "title": "Garage helper",
+        "payPerShift": 76
+      },
+      {
+        "title": "Junior mechanic",
+        "payPerShift": 96,
+        "minDaysAtPrevious": 45,
+        "minPerformance": 62,
+        "requiresSkills": {
+          "handiwork": 2
+        },
+        "openingChance": 0.28
+      },
+      {
+        "title": "Mechanic",
+        "payPerShift": 135,
+        "minDaysAtPrevious": 200,
+        "minPerformance": 70,
+        "requiresSkills": {
+          "handiwork": 4
+        },
+        "requiresTags": [
+          "has_driving_license"
+        ],
+        "openingChance": 0.14
+      },
+      {
+        "title": "Master mechanic",
+        "payPerShift": 180,
+        "minDaysAtPrevious": 540,
+        "minPerformance": 78,
+        "requiresSkills": {
+          "handiwork": 7
+        },
+        "openingChance": 0.06
+      },
+      {
+        "title": "Garage manager",
+        "payPerShift": 235,
+        "minDaysAtPrevious": 900,
+        "minPerformance": 84,
+        "requiresSkills": {
+          "leadership": 5
+        },
+        "openingChance": 0.03
+      }
+    ],
+    "physical": true,
+    "branches": [
+      {
+        "atLevel": 2,
+        "to": "trucking",
+        "toLevel": 1,
+        "label": "Drive and fix for the freight company",
+        "requiresTags": [
+          "has_truck_license"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "salon",
+    "employer": "Studio Shears",
+    "icon": "💇",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_hair_cert"
+      ],
+      "minHygiene": 70
+    },
+    "shift": {
+      "earliestStart": 9,
+      "onTimeBy": 10,
+      "latestStart": 11,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "people": 6,
+      "painting": 2
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_salon",
+    "levels": [
+      {
+        "title": "Salon junior",
+        "payPerShift": 70
+      },
+      {
+        "title": "Hairdresser",
+        "payPerShift": 95,
+        "minDaysAtPrevious": 60,
+        "minPerformance": 64,
+        "requiresSkills": {
+          "people": 2
+        },
+        "openingChance": 0.25
+      },
+      {
+        "title": "Senior stylist",
+        "payPerShift": 140,
+        "minDaysAtPrevious": 300,
+        "minPerformance": 74,
+        "requiresSkills": {
+          "people": 5
+        },
+        "openingChance": 0.1
+      },
+      {
+        "title": "Salon manager",
+        "payPerShift": 190,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "people": 7,
+          "leadership": 3
+        },
+        "openingChance": 0.04
+      }
+    ]
+  },
+  {
+    "id": "gym",
+    "employer": "IronHouse Gym",
+    "icon": "🏋️",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 55
+    },
+    "shift": {
+      "earliestStart": 6,
+      "onTimeBy": 7,
+      "latestStart": 8,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "fitness": 8,
+      "people": 4
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_gym",
+    "levels": [
+      {
+        "title": "Front desk & cleaning",
+        "payPerShift": 68
+      },
+      {
+        "title": "Personal trainer",
+        "payPerShift": 110,
+        "minDaysAtPrevious": 45,
+        "minPerformance": 62,
+        "requiresSkills": {
+          "fitness": 4
+        },
+        "requiresTags": [
+          "has_trainer_cert"
+        ],
+        "openingChance": 0.25
+      },
+      {
+        "title": "Head trainer",
+        "payPerShift": 160,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 75,
+        "requiresSkills": {
+          "fitness": 7,
+          "people": 3
+        },
+        "openingChance": 0.08
+      },
+      {
+        "title": "Gym manager",
+        "payPerShift": 210,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "leadership": 4
+        },
+        "openingChance": 0.04
+      }
+    ],
+    "physical": true
+  },
+  {
+    "id": "bank",
+    "employer": "Harbor Bank",
+    "icon": "🏦",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma"
+      ],
+      "minHygiene": 65,
+      "forbidTags": [
+        "has_record"
+      ]
+    },
+    "shift": {
+      "earliestStart": 8,
+      "onTimeBy": 9,
+      "latestStart": 9,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "admin": 7,
+      "people": 4
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_bank",
+    "levels": [
+      {
+        "title": "Bank teller",
+        "payPerShift": 90
+      },
+      {
+        "title": "Customer advisor",
+        "payPerShift": 120,
+        "minDaysAtPrevious": 90,
+        "minPerformance": 66,
+        "requiresSkills": {
+          "admin": 3
+        },
+        "openingChance": 0.22
+      },
+      {
+        "title": "Loan officer",
+        "payPerShift": 170,
+        "minDaysAtPrevious": 300,
+        "minPerformance": 74,
+        "requiresSkills": {
+          "admin": 5
+        },
+        "requiresTags": [
+          "has_degree"
+        ],
+        "openingChance": 0.1
+      },
+      {
+        "title": "Branch manager",
+        "payPerShift": 250,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "leadership": 5
+        },
+        "openingChance": 0.04
+      },
+      {
+        "title": "Regional director",
+        "payPerShift": 380,
+        "minDaysAtPrevious": 1460,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "leadership": 8
+        },
+        "openingChance": 0.015
+      }
+    ],
+    "branches": [
+      {
+        "atLevel": 1,
+        "to": "realestate",
+        "toLevel": 0,
+        "label": "Sell houses instead",
+        "requiresTags": [
+          "has_driving_license"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "realestate",
+    "employer": "Keystone Realty",
+    "icon": "🏘️",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_driving_license"
+      ],
+      "minHygiene": 70
+    },
+    "shift": {
+      "earliestStart": 9,
+      "onTimeBy": 10,
+      "latestStart": 11,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "people": 7,
+      "admin": 3
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_realestate",
+    "levels": [
+      {
+        "title": "Junior agent",
+        "payPerShift": 85
+      },
+      {
+        "title": "Estate agent",
+        "payPerShift": 125,
+        "minDaysAtPrevious": 90,
+        "minPerformance": 66,
+        "requiresSkills": {
+          "people": 4
+        },
+        "openingChance": 0.2
+      },
+      {
+        "title": "Senior agent",
+        "payPerShift": 200,
+        "minDaysAtPrevious": 365,
+        "minPerformance": 76,
+        "requiresSkills": {
+          "people": 6
+        },
+        "openingChance": 0.08
+      },
+      {
+        "title": "Agency partner",
+        "payPerShift": 320,
+        "minDaysAtPrevious": 1095,
+        "minPerformance": 85,
+        "requiresSkills": {
+          "leadership": 6
+        },
+        "openingChance": 0.02
+      }
+    ]
+  },
+  {
+    "id": "news",
+    "employer": "The Daily Ledger",
+    "icon": "📰",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma",
+        "has_laptop"
+      ],
+      "minHygiene": 50
+    },
+    "shift": {
+      "earliestStart": 9,
+      "onTimeBy": 10,
+      "latestStart": 11,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "writing": 9,
+      "people": 2
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_news",
+    "levels": [
+      {
+        "title": "Editorial intern",
+        "payPerShift": 66
+      },
+      {
+        "title": "Reporter",
+        "payPerShift": 105,
+        "minDaysAtPrevious": 60,
+        "minPerformance": 64,
+        "requiresSkills": {
+          "writing": 3
+        },
+        "openingChance": 0.25
+      },
+      {
+        "title": "Senior reporter",
+        "payPerShift": 150,
+        "minDaysAtPrevious": 300,
+        "minPerformance": 74,
+        "requiresSkills": {
+          "writing": 6
+        },
+        "openingChance": 0.1
+      },
+      {
+        "title": "Editor",
+        "payPerShift": 210,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "writing": 8,
+          "leadership": 3
+        },
+        "openingChance": 0.04
+      },
+      {
+        "title": "Editor-in-chief",
+        "payPerShift": 300,
+        "minDaysAtPrevious": 1460,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "leadership": 7
+        },
+        "openingChance": 0.015
+      }
+    ]
+  },
+  {
+    "id": "fire",
+    "employer": "City Fire Department",
+    "icon": "🚒",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_diploma",
+        "has_first_aid"
+      ],
+      "minHygiene": 50,
+      "forbidTags": [
+        "has_record"
+      ]
+    },
+    "shift": {
+      "earliestStart": 7,
+      "onTimeBy": 8,
+      "latestStart": 8,
+      "hours": 10
+    },
+    "skillsPerShift": {
+      "fitness": 8,
+      "care": 3,
+      "vigilance": 3
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_fire",
+    "levels": [
+      {
+        "title": "Firefighter trainee",
+        "payPerShift": 98
+      },
+      {
+        "title": "Firefighter",
+        "payPerShift": 130,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 66,
+        "requiresSkills": {
+          "fitness": 4
+        },
+        "openingChance": 0.28
+      },
+      {
+        "title": "Lead firefighter",
+        "payPerShift": 170,
+        "minDaysAtPrevious": 450,
+        "minPerformance": 76,
+        "requiresSkills": {
+          "fitness": 6,
+          "care": 3
+        },
+        "openingChance": 0.09
+      },
+      {
+        "title": "Fire captain",
+        "payPerShift": 230,
+        "minDaysAtPrevious": 900,
+        "minPerformance": 84,
+        "requiresSkills": {
+          "leadership": 5
+        },
+        "openingChance": 0.04
+      }
+    ],
+    "physical": true
+  },
+  {
+    "id": "hotel",
+    "employer": "Grand Meridian Hotel",
+    "icon": "🛎️",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 60
+    },
+    "shift": {
+      "earliestStart": 14,
+      "onTimeBy": 15,
+      "latestStart": 16,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "people": 6,
+      "admin": 2
+    },
+    "skillsFromLevel": {
+      "level": 2,
+      "skills": {
+        "leadership": 5
+      }
+    },
+    "jobTag": "job_hotel",
+    "levels": [
+      {
+        "title": "Housekeeping",
+        "payPerShift": 68
+      },
+      {
+        "title": "Receptionist",
+        "payPerShift": 88,
+        "minDaysAtPrevious": 45,
+        "minPerformance": 62,
+        "requiresSkills": {
+          "people": 2
+        },
+        "openingChance": 0.3
+      },
+      {
+        "title": "Shift manager",
+        "payPerShift": 125,
+        "minDaysAtPrevious": 240,
+        "minPerformance": 72,
+        "requiresSkills": {
+          "people": 4,
+          "leadership": 1
+        },
+        "openingChance": 0.12
+      },
+      {
+        "title": "Hotel manager",
+        "payPerShift": 200,
+        "minDaysAtPrevious": 730,
+        "minPerformance": 82,
+        "requiresSkills": {
+          "leadership": 5
+        },
+        "openingChance": 0.04
+      },
+      {
+        "title": "General manager",
+        "payPerShift": 300,
+        "minDaysAtPrevious": 1460,
+        "minPerformance": 88,
+        "requiresSkills": {
+          "leadership": 8
+        },
+        "openingChance": 0.015
       }
     ]
   }
