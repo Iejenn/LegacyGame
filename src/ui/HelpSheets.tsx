@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { CHANGELOG } from '../changelog';
 import { GROCERY_MEALS, GROCERY_PRICE } from '../engine/food';
 import { ROOM_DEPOSIT, ROOM_RENT } from '../engine/housing';
+import { START_MONEY } from '../engine/newGame';
 
 function Sheet({ label, onClose, children, footer }: { label: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   // Lock the page behind the popup so only the popup scrolls.
@@ -34,8 +35,9 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
     <Sheet label="How to play" onClose={onClose}>
       <div className="sheet-kicker">How to play</div>
       <p className="sheet-text">
-        You've been kicked out with a few dollars. Survive, build a life, and when you die, carry on as your child.
-        There's no winning: your legacy is what you leave behind.
+        At 18 you're out of the house with ${START_MONEY} and a bag (or whatever you saved, if you played your childhood).
+        Find a room, a job and your people, build a life, and when you die, carry on as your child. There's no
+        winning: your legacy is what you leave behind.
       </p>
 
       <h3>The five bars</h3>
@@ -67,6 +69,12 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
         leave you something one day. Friends and family with jobs can put in a word for you at their work.
       </p>
 
+      <h3>Moving through time</h3>
+      <p className="sheet-text">
+        Play hour by hour when it matters, then skip a <strong>Day, Week, Month or Year</strong>. The You tab shows
+        your next goals, your health and your family line.
+      </p>
+
       <h3>A long life</h3>
       <p className="sheet-text">
         Habits add up over years: smoking, drinking and fast food lower your maximum health, running and the gym raise it.
@@ -76,12 +84,12 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
 
       <h3>A good first week</h3>
       <ol className="help-list">
-        <li>Street: day labour (6:00–9:00, $70 cash) or begging. Sleep at the shelter before 20:00.</li>
-        <li>Work: the notice board is free. The diner hires without an address.</li>
         <li>
-          Home: save ${ROOM_RENT + ROOM_DEPOSIT} for a room (${ROOM_RENT}/week). An address opens most jobs. Keep
-          some money for food until payday (Friday night).
+          Home: a room costs ${ROOM_RENT + ROOM_DEPOSIT} to move into (${ROOM_RENT}/week). An address opens most jobs.
+          Short? Day labour on the Street pays $70 cash (6:00–9:00).
         </li>
+        <li>Work: the notice board is free. Your family may know someone (People tab).</li>
+        <li>Keep some money for food until your first payday (Friday night).</li>
         <li>
           Care: groceries are the cheapest food — {GROCERY_MEALS} meals for ${GROCERY_PRICE} once you have a kitchen. Fast food
           is $6 a meal. The soup kitchen is free.

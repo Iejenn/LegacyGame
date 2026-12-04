@@ -12,6 +12,9 @@ export const CHANGELOG: Release[] = [
     version: '0.12',
     title: 'Grow up, show off, start your way',
     notes: [
+      'A new start: you leave home at 18 with $250 instead of $25. Rags to riches is the challenge for those who want the street.',
+      'A new new-life screen: who you are, where your story begins (at 18 or from birth), and an optional challenge.',
+      'Played your childhood? You leave home with what you saved (pocket money and that weekend job). Skip it and you get the usual $250.',
       'Play a childhood: heirs under 18 (or a new life "from birth") grow up one tap per year. Pick a focus (study, sports, music, friends, trouble) and answer a moment from each age.',
       'Study hard as a kid and you leave school with a diploma; trouble can get you a record before you\'re 18.',
       'Choose your name and gender for a new life, or leave it random. Everyone has Looks now.',

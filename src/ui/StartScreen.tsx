@@ -111,7 +111,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
         <Skyline />
         <div className="start-title">
           <h1>Legacy</h1>
-          <p>Start with $25. Leave something behind.</p>
+          <p>Live a whole life. Leave something behind.</p>
         </div>
       </header>
 
@@ -136,7 +136,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
               </span>
               <span>
                 <strong>Start a new life</strong>
-                <small>Kicked out, $25 in your pocket, nowhere to go.</small>
+                <small>From birth, or kicked out at 18 with $250 and nowhere to go.</small>
               </span>
             </button>
           ),
@@ -145,7 +145,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
 
       <div className="start-links">
         <button className="mini-btn" onClick={onHelp}>
-          How to play
+          ❓ How to play
         </button>
         <button className="mini-btn" onClick={onAchievements}>
           🏅 Achievements
@@ -160,7 +160,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
           v{VERSION} · What's new
         </button>
       </div>
-      <p className="start-foot">Lives are saved in this browser.</p>
+      <p className="start-foot">Lives are saved in this browser. Use Backups to keep them safe.</p>
     </main>
   );
 }

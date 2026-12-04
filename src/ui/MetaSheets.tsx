@@ -33,18 +33,22 @@ export interface NewLifeChoice {
   gender?: Gender;
 }
 
+/** The new-life sheet: who you are, where the story begins, and an optional challenge. */
 export function ChallengeSheet({ onPick, onClose }: { onPick: (c: NewLifeChoice) => void; onClose: () => void }) {
   const [birth, setBirth] = useState(false);
   const [name, setName] = useState('');
   const [gender, setGender] = useState<Gender | undefined>(undefined);
-  const pick = (challenge?: string) => onPick({ challenge, fromBirth: birth, name: name.trim() || undefined, gender });
+  const [challenge, setChallenge] = useState<string | undefined>(undefined);
+  const chosen = CHALLENGES.find((c) => c.id === challenge);
   return (
     <Sheet label="New life" onClose={onClose}>
       <div className="sheet-kicker">A new life</div>
+
+      <h3 className="newlife-h">Who are you?</h3>
       {/* Optional: leave empty for a random name and gender. */}
       <input
         className="name-input"
-        placeholder="Name (optional, e.g. Sam Rivera)"
+        placeholder="Name (leave empty for a random one)"
         value={name}
         maxLength={30}
         onChange={(e) => setName(e.target.value)}
@@ -56,26 +60,47 @@ export function ChallengeSheet({ onPick, onClose }: { onPick: (c: NewLifeChoice)
           </button>
         ))}
       </div>
-      <label className="year-dontask">
-        <input type="checkbox" checked={birth} onChange={(e) => setBirth(e.target.checked)} /> Play from birth (your
-        childhood, one tap per year, until you're kicked out at 18)
-      </label>
-      <div className="challenges">
-        <button className="primary" onClick={() => pick(undefined)}>
-          Normal start · $25 and a family
+
+      <h3 className="newlife-h">Where does your story begin?</h3>
+      <div className="newlife-starts" role="radiogroup" aria-label="Start">
+        <button role="radio" aria-checked={!birth} className={`goal ${!birth ? 'picked' : ''}`} onClick={() => setBirth(false)}>
+          <span className="goal-icon" aria-hidden>
+            🧳
+          </span>
+          <span className="goal-body">
+            <strong>At 18, on your own</strong>
+            <small>Kicked out with ${chosen?.id === 'broke' ? 0 : 250} and a bag. Straight into the hard part.</small>
+          </span>
+        </button>
+        <button role="radio" aria-checked={birth} className={`goal ${birth ? 'picked' : ''}`} onClick={() => setBirth(true)}>
+          <span className="goal-icon" aria-hidden>
+            👶
+          </span>
+          <span className="goal-body">
+            <strong>From birth</strong>
+            <small>Grow up first: school, friends, choices, one tap a year. You leave home with what you saved.</small>
+          </span>
+        </button>
+      </div>
+
+      <h3 className="newlife-h">
+        Challenge <small>(optional)</small>
+      </h3>
+      <div className="newlife-chips" role="radiogroup" aria-label="Challenge">
+        <button role="radio" aria-checked={!challenge} className={`chip-btn ${!challenge ? 'on' : ''}`} onClick={() => setChallenge(undefined)}>
+          None
         </button>
         {CHALLENGES.map((c) => (
-          <button key={c.id} className="goal" onClick={() => pick(c.id)}>
-            <span className="goal-icon" aria-hidden>
-              {c.icon}
-            </span>
-            <span className="goal-body">
-              <strong>Challenge: {c.name}</strong>
-              <small>{c.rules}</small>
-            </span>
+          <button key={c.id} role="radio" aria-checked={challenge === c.id} className={`chip-btn ${challenge === c.id ? 'on' : ''}`} onClick={() => setChallenge(c.id)}>
+            {c.icon} {c.name}
           </button>
         ))}
       </div>
+      {chosen && <p className="sheet-text">{chosen.rules}</p>}
+
+      <button className="primary newlife-go" onClick={() => onPick({ challenge, fromBirth: birth, name: name.trim() || undefined, gender })}>
+        Begin this life →
+      </button>
     </Sheet>
   );
 }

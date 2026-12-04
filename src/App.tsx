@@ -138,7 +138,8 @@ export default function App() {
     const fresh = newGame(Date.now(), choice.challenge, { name: choice.name, gender: choice.gender });
     setSlots(saveSlot(i, choice.fromBirth ? startChildhood(fresh, 0) : fresh));
     openSlot(i);
-    if (!seenHowTo()) setHelp('howto');
+    // The guide is about adult life: from birth, it opens when you turn 18.
+    if (!seenHowTo() && !choice.fromBirth) setHelp('howto');
   };
   const removeSlot = (i: number) => setSlots(deleteSlot(i));
 
@@ -208,7 +209,14 @@ export default function App() {
   if (state.childhood) {
     return (
       <main className="game">
-        <ChildhoodScreen state={state} onChange={(next) => setState(() => next)} />
+        <ChildhoodScreen
+          state={state}
+          onChange={(next) => {
+            setState(() => next);
+            if (!next.childhood && !seenHowTo()) setHelp('howto');
+          }}
+        />
+        {helpSheet}
       </main>
     );
   }

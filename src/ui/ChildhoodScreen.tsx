@@ -15,6 +15,12 @@ export function ChildhoodScreen({ state, onChange }: { state: GameState; onChang
       <h2>
         {first}, age {c.age}
       </h2>
+      {c.story.length === 0 && (
+        <p className="profile-text">
+          Every year: choose how you spend it, and answer one moment. Your childhood decides your skills, your family
+          ties and what you leave home with.
+        </p>
+      )}
       <div className="child-age-bar" aria-hidden>
         <span style={{ width: `${(c.age / state.startAge) * 100}%` }} />
       </div>
@@ -60,7 +66,7 @@ export function ChildhoodScreen({ state, onChange }: { state: GameState; onChang
         </ul>
       )}
 
-      <button className="link-btn" onClick={() => onChange(finishChildhood(state))}>
+      <button className="link-btn" onClick={() => onChange(finishChildhood(state, true))}>
         Skip to {state.startAge}
       </button>
     </section>

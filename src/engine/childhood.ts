@@ -10,6 +10,7 @@
 import { addPerson } from './people';
 import { freshFirstName } from './family';
 import { Rng } from './rng';
+import { START_MONEY } from './newGame';
 import type { GameState } from './types';
 
 export interface ChildhoodState {
@@ -20,6 +21,8 @@ export interface ChildhoodState {
   story: string[];
   /** The moment waiting for an answer this year, if any. */
   moment?: string;
+  /** A brand-new life (not an heir): pocket money becomes your start money. */
+  fresh?: boolean;
 }
 
 export interface Focus {
@@ -108,7 +111,10 @@ export const fromBirthAvailable = (s: GameState) => !s.childhood;
 
 /** Begin the childhood overlay at a given age. */
 export function startChildhood(s: GameState, age: number): GameState {
-  return { ...s, childhood: { age, focus: {}, story: [] } };
+  // A new life played from birth starts with nothing: what you leave home
+  // with is what you saved as a kid. Heirs keep their inheritance.
+  const fresh = s.generation === 1 && s.backgroundId !== 'heir';
+  return { ...s, money: fresh ? 0 : s.money, childhood: { age, focus: {}, story: [], fresh } };
 }
 
 const momentFor = (age: number, seed: number) => {
@@ -153,21 +159,29 @@ export function nextYear(s: GameState): GameState {
   const c = s.childhood;
   if (!c || c.moment) return s;
   // Childhood ends at the age this life starts (18 for an heir, 18–26 for a new life).
-  if (c.age + 1 < s.startAge) return { ...s, childhood: { ...c, age: c.age + 1 } };
+  // Pocket money from age 6: what you don't spend, you keep.
+  const pocket = c.age >= 6 ? 15 : 0;
+  if (c.age + 1 < s.startAge) return { ...s, money: s.money + pocket, childhood: { ...c, age: c.age + 1 } };
   return finishChildhood(s);
 }
 
-/** Skip straight to 18 (the old behaviour). */
-export function finishChildhood(s: GameState): GameState {
+/** End the childhood. Skipping it gives a new life the normal $250 start. */
+export function finishChildhood(s: GameState, skipped = false): GameState {
   const c = s.childhood;
   if (!c) return s;
   let out: GameState = { ...s, childhood: undefined };
+  if (c.fresh && skipped) out = { ...out, money: START_MONEY };
+  // Rags to riches: whatever you saved, you leave home with nothing.
+  if (s.challenge === 'broke') out = { ...out, money: 0 };
   const most = Object.entries(c.focus).sort((a, b) => b[1] - a[1])[0];
   // Years of studying hard get you through high school.
   if ((c.focus.study ?? 0) >= 6) out = tag(out, 'has_diploma');
   const lines = [
+    ...(c.fresh ? [`At ${s.startAge} you're out the door with $${out.money}: everything you saved growing up.`] : []),
     most ? `Looking back, your childhood was mostly ${FOCUSES.find((f) => f.id === most[0])?.label.toLowerCase()}.` : 'Your childhood went by in a blur.',
     ...((c.focus.study ?? 0) >= 6 ? ['All that studying paid off: you have your high school diploma. 🎓'] : []),
   ];
-  return { ...out, log: [...out.log, ...lines.map((text) => ({ day: out.day, hour: out.hour, text, kind: 'event' as const }))] };
+  // The intro said "You have $250"; make it match what you actually have.
+  const log = out.log.map((e) => (e.text.startsWith('You have $') ? { ...e, text: e.text.replace(/\$\d[\d,]*/, `$${out.money}`) } : e));
+  return { ...out, log: [...log, ...lines.map((text) => ({ day: out.day, hour: out.hour, text, kind: 'event' as const }))] };
 }

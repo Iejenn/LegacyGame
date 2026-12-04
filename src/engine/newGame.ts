@@ -46,6 +46,9 @@ export function rollTraits(rng: Rng): TraitDef[] {
   return picked;
 }
 
+/** Cash when you're kicked out at 18 (Rags to riches: $0). */
+export const START_MONEY = 250;
+
 /** What the player picked on the new-life screen (all optional). */
 export interface StartChoices {
   name?: string;
@@ -65,7 +68,8 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
     gender: choices.gender ?? (['woman', 'man', 'nonbinary'] as const)[rng.int(0, 99) < 48 ? 0 : rng.int(0, 99) < 96 ? 1 : 2],
     day: 1,
     hour: 14, // kicked out after lunch
-    money: 25,
+    // Enough to survive a few days, not quite enough for a room ($260).
+    money: START_MONEY,
     needs: { food: 60, energy: 70, hygiene: 70, health: 90, mood: 30 },
     tags: traits.map((t) => `trait_${t.id}`),
     inventory: [],
@@ -96,6 +100,8 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
   // Family: parents, maybe siblings and a grandparent (People tab).
   state = addStartingFamily(state, rng, startAge);
   state = { ...state, rngState: rng.state };
+  // Optional challenge rules (meta.ts), before the intro so it reads right.
+  state = applyChallenge(state, challenge);
   const closest = [...state.people].sort((a, b) => b.closeness - a.closeness)[0];
 
   const lines = [
@@ -110,5 +116,5 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
     'Tip: day labour on the Street pays $70 cash (6:00–9:00). The guide is under You → How to play.',
   ];
   // Optional challenge rules (meta.ts).
-  return applyChallenge({ ...state, log: lines.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })) }, challenge);
+  return { ...state, log: lines.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })) };
 }
