@@ -248,7 +248,7 @@ function itemActions(): ActionDef[] {
     icon: item.icon,
     // Already own it? Don't take up space in the shop (it's listed under "You own").
     hidden: (s: GameState) => s.inventory.includes(item.id),
-    label: item.category === 'work' ? `${item.name} ($${item.price})` : `Buy ${item.name.toLowerCase()} ($${item.price})`,
+    label: item.category === 'work' ? `${item.name} ($${item.price.toLocaleString()})` : `Buy ${item.name.toLowerCase()} ($${item.price.toLocaleString()})`,
     hint: `1 hour · ${item.description}`,
     unavailableReason: (s: GameState) => {
       if (s.inventory.includes(item.id)) return 'You already have one.';
