@@ -1,10 +1,11 @@
 // The Money tab: net worth, accounts you can move money into and out of,
 // your house's value, debts, and the businesses you own.
 
-import { expectedProfit } from '../engine/business';
+import { expectedProfit, isRental, SIZE_NAMES, STAFF_NEEDED } from '../engine/business';
 import { BUSINESSES } from '../engine/content';
 import { ACCOUNTS, accountBlocker, balance, debts, houseValue, netWorth, type AccountId } from '../engine/money';
 import type { GameState } from '../engine/types';
+import { financiallyFree, weeklyIncome } from '../engine/income';
 
 interface Props {
   state: GameState;
@@ -30,6 +31,8 @@ export function MoneyPanel({ state, onMove }: Props) {
           {owed > 0 && <span className="neg">Debts {fmt(-owed)}</span>}
         </div>
       </div>
+
+      <IncomeCard state={state} />
 
       {ACCOUNTS.map((a) => {
         const blocked = accountBlocker(state, a.id);
@@ -83,6 +86,17 @@ export function MoneyPanel({ state, onMove }: Props) {
                   {b.manager ? 'Run by a manager' : `You worked ${b.daysWorked}/2 days this week`} · about{' '}
                   {fmt(profit)}/week before tax
                 </div>
+                {/* Size, staff and choices at a glance (business.ts). */}
+                <div className="account-hint">
+                  {isRental(def)
+                    ? `${b.units ?? 1} ${(b.units ?? 1) === 1 ? 'property' : 'properties'}`
+                    : [
+                        SIZE_NAMES[b.size ?? 1],
+                        `${b.staff ?? 0} staff${(b.staff ?? 0) < STAFF_NEEDED[b.size ?? 1] ? ` (needs ${STAFF_NEEDED[b.size ?? 1]})` : ''}`,
+                        `${b.price ?? 'normal'} prices`,
+                        ['no ads', 'local ads', 'big campaign'][b.marketing ?? 0],
+                      ].join(' · ')}
+                </div>
               </div>
               <strong>{b.reputation}</strong>
             </div>
@@ -92,6 +106,47 @@ export function MoneyPanel({ state, onMove }: Props) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** What comes in and goes out each week, and whether you could live without a job. */
+function IncomeCard({ state }: { state: GameState }) {
+  const w = weeklyIncome(state);
+  const net = w.job + w.passive - w.costs;
+  const free = financiallyFree(state);
+  const rows: [string, number][] = [
+    ['Job (before tax)', w.job],
+    ['Businesses and rentals', w.businesses],
+    ['Partner / roommate', w.household],
+    ['Bills', -w.bills],
+    ['Living costs', -w.living],
+  ];
+  return (
+    <div className="account income-card">
+      <div className="account-head">
+        <div className="account-name">📊 Per week</div>
+        <strong className={net < 0 ? 'neg' : ''}>{fmt(net)}</strong>
+      </div>
+      <div className="income-rows">
+        {rows
+          .filter(([, v]) => v !== 0)
+          .map(([label, v]) => (
+            <div key={label} className="income-row">
+              <span>{label}</span>
+              <span className={v < 0 ? 'neg' : ''}>{fmt(v)}</span>
+            </div>
+          ))}
+      </div>
+      <div className="account-hint">
+        {free
+          ? state.tags.includes('retired')
+            ? '🌴 Retired: your businesses pay for everything.'
+            : `🌴 Your businesses cover your costs${state.job ? ': you could quit your job and retire (Work tab).' : '.'}`
+          : w.businesses > 0
+            ? `Without a job you'd be ${fmt(w.passive - w.costs - 60)} a week short. Grow your businesses to live off them.`
+            : 'Businesses and rentals (Money tab) can pay your bills one day, so you don\'t need a job.'}
+      </div>
     </div>
   );
 }

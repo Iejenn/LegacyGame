@@ -86,3 +86,106 @@ describe('school while skipping', () => {
     expect(s.tags).toContain('has_diploma');
   });
 });
+
+describe('splitting the estate', () => {
+  it('each child gets an equal share, taxed separately', async () => {
+    const { inheritanceSummary } = await import('./legacy');
+    const kid = (id: number): Person => ({ id, name: `K${id}`, bornDay: -20 * 365, role: 'child', closeness: 80, lastSeenDay: 1, livesWithYou: false, weeklyIncome: 0, metAt: 'birth' });
+    const one = inheritanceSummary({ ...newGame(1), money: 400_000, people: [kid(1)] });
+    const two = inheritanceSummary({ ...newGame(1), money: 400_000, people: [kid(1), kid(2)] });
+    expect(one.money).toBe(400_000 - 60_000);
+    expect(two.money).toBe(200_000 - 20_000);
+    expect(two.kids).toBe(2);
+  });
+});
+
+describe('a surviving spouse inherits first', () => {
+  it('the heir gets nothing now, and their share when the other parent dies', async () => {
+    const { processEstateAtMidnight } = await import('./estate');
+    const kid: Person = { id: 99, name: 'Robin', bornDay: -20 * 365, role: 'child', closeness: 80, lastSeenDay: 1, livesWithYou: false, weeklyIncome: 0, metAt: 'birth' };
+    const wife: Person = { id: 50, name: 'Sara Grant', bornDay: -50 * 365, role: 'spouse', closeness: 80, lastSeenDay: 1, livesWithYou: true, weeklyIncome: 0, metAt: 'a bar' };
+    const dead: GameState = { ...rich(), money: 500_000, people: [kid, wife], alive: false };
+    const heir = continueAsHeir(dead, 99);
+    expect(heir.money).toBe(0);
+    expect(heir.tags).not.toContain('owns_house');
+    expect(heir.counters.estate_held_by).toBe(50);
+    // Mum passes away.
+    const after = processEstateAtMidnight({ ...heir, people: heir.people.filter((p) => p.id !== 50) });
+    expect(after.money).toBe(500_000 - 80_000);
+    expect(after.tags).toContain('owns_house');
+    expect(after.counters.estate_held_by).toBe(0);
+  });
+});
+
+describe('living off your businesses', () => {
+  it('a retired life does hobbies, not begging, while skipping', async () => {
+    const { skip } = await import('./autopilot');
+    let s: GameState = { ...rich(), money: 300_000, skills: { ...rich().skills, guitar: 200 }, tags: [...rich().tags, 'has_guitar'] };
+    s = { ...tick(s, 'retire'), pendingChoice: null };
+    expect(s.tags).toContain('retired');
+    s = { ...skip(s, 'week'), pendingChoice: null };
+    const summary = s.log.filter((e) => e.text.startsWith('Your routine')).map((e) => e.text).join(' ');
+    expect(summary).not.toMatch(/begged|day labour/);
+  });
+
+  it('financially free when businesses pay the bills', async () => {
+    const { financiallyFree } = await import('./income');
+    const s: GameState = { ...rich(), businesses: [{ id: 'restaurant', reputation: 90, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 }] };
+    expect(financiallyFree(s)).toBe(true);
+    expect(financiallyFree({ ...s, businesses: [] })).toBe(false);
+  });
+});
+
+describe('growing a business', () => {
+  it('a chain with staff makes far more than one location', async () => {
+    const { businessWeek } = await import('./business');
+    const { BUSINESSES } = await import('./content');
+    const def = BUSINESSES.find((d) => d.id === 'food_truck')!;
+    const base = { id: 'food_truck', reputation: 80, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 };
+    const one = businessWeek(rich(), def, base).profit;
+    const chain = businessWeek(rich(), def, { ...base, size: 3, staff: 5, marketing: 1 }).profit;
+    const understaffed = businessWeek(rich(), def, { ...base, size: 3, staff: 0 }).profit;
+    expect(chain).toBeGreaterThan(one * 5);
+    expect(understaffed).toBeLessThan(chain);
+  });
+
+  it('grow, hire and set prices from the business picker', () => {
+    let s: GameState = { ...rich(), businesses: [{ id: 'cleaning', reputation: 70, boughtDay: 1, manager: true, daysWorked: 0, lastWorkedDay: 0 }] };
+    s = { ...tick(s, 'biz_grow_cleaning'), pendingChoice: null, hour: 10 };
+    s = { ...tick(s, 'biz_hire_cleaning'), pendingChoice: null, hour: 10 };
+    s = { ...tick(s, 'biz_price_premium_cleaning'), pendingChoice: null, hour: 10 };
+    expect(s.businesses[0]).toMatchObject({ size: 2, staff: 1, price: 'premium' });
+  });
+});
+
+describe('new content', () => {
+  it('new hobbies, careers and businesses are playable', async () => {
+    const { getAction } = await import('./actions');
+    const s: GameState = { ...rich(), hour: 14, tags: [...rich().tags, 'has_console', 'has_chess_set'] };
+    for (const id of ['practice_gaming', 'practice_chess', 'practice_dance', 'practice_cooking']) expect(getAction(id), id).toBeDefined();
+    expect(tick(s, 'practice_gaming').skills.gaming ?? 0).toBeGreaterThan(0);
+    for (const id of ['apply_kitchen', 'apply_hospital', 'apply_software', 'apply_band', 'biz_buy_coffee_bar', 'biz_buy_construction']) expect(getAction(id), id).toBeDefined();
+  });
+});
+
+describe('the very rich', () => {
+  it('giving makes the family respected and lifts the dynasty score', async () => {
+    const { recordLife, dynastyScore } = await import('./dynasty');
+    const s: GameState = { ...rich(), money: 3_000_000 };
+    const before = dynastyScore(s);
+    const gave = { ...tick(s, 'donate_1m'), pendingChoice: null };
+    expect(gave.counters.donated).toBe(1_000_000);
+    expect(recordLife(gave).respected).toBe(true);
+    expect(dynastyScore(gave)).toBeGreaterThan(before);
+  });
+
+  it('an island lifts your mood every night; a jet means a holiday every month', async () => {
+    const { processLuxuryAtMidnight } = await import('./wealth');
+    const { getAction } = await import('./actions');
+    const s: GameState = { ...rich(), money: 50_000_000, needs: { ...rich().needs, mood: 50 } };
+    const island = { ...tick(s, 'buy_private_island'), pendingChoice: null };
+    expect(processLuxuryAtMidnight(island).needs.mood).toBeGreaterThan(island.needs.mood);
+    const jet = { ...tick({ ...island, hour: 10 }, 'buy_private_jet'), pendingChoice: null, counters: { ...island.counters, vacation_day: s.day - 40 } };
+    expect(getAction('trip_beach')!.unavailableReason({ ...jet, money: 10_000 })).toBeNull();
+  });
+});

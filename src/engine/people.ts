@@ -185,6 +185,7 @@ export const MEET_ACTIONS: ActionDef[] = [
           money: -15,
           needs: { mood: 8, energy: -5 },
           addSkillXp: { people: 12 }, // talking to strangers trains Social
+          markDay: ['bar_day'],
           ...(met ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 20, metAt: 'a bar' } } : {}),
         },
         text: met

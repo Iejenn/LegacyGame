@@ -210,6 +210,13 @@
         "to": "hotel",
         "toLevel": 1,
         "label": "Move to the hotel front desk"
+      },
+      {
+        "atLevel": 2,
+        "to": "kitchen",
+        "toLevel": 1,
+        "label": "Cook at a real bistro",
+        "requiresTags": []
       }
     ]
   },
@@ -603,6 +610,15 @@
         ],
         "openingChance": 0.012
       }
+    ],
+    "branches": [
+      {
+        "atLevel": 2,
+        "to": "software",
+        "toLevel": 1,
+        "label": "Move to a product company as a developer",
+        "requiresTags": []
+      }
     ]
   },
   {
@@ -694,6 +710,15 @@
         "label": "Become a school support worker",
         "requiresTags": [
           "has_diploma"
+        ]
+      },
+      {
+        "atLevel": 1,
+        "to": "hospital",
+        "toLevel": 0,
+        "label": "Become a hospital nurse",
+        "requiresTags": [
+          "has_degree_nursing"
         ]
       }
     ]
@@ -1942,6 +1967,371 @@
           "people": 8
         },
         "openingChance": 0.02
+      }
+    ]
+  },
+  {
+    "id": "kitchen",
+    "employer": "Maison Verte Bistro",
+    "icon": "👨‍🍳",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_food_handler_cert"
+      ],
+      "minHygiene": 50
+    },
+    "shift": {
+      "earliestStart": 14,
+      "onTimeBy": 15,
+      "latestStart": 16,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "cooking": 10,
+      "discipline": 4
+    },
+    "skillsFromLevel": {
+      "level": 3,
+      "skills": {
+        "leadership": 6
+      }
+    },
+    "jobTag": "job_kitchen",
+    "physical": true,
+    "levels": [
+      {
+        "title": "Kitchen porter",
+        "payPerShift": 72
+      },
+      {
+        "title": "Line cook",
+        "payPerShift": 100,
+        "minDaysAtPrevious": 60,
+        "minPerformance": 62,
+        "openingChance": 0.3,
+        "requiresSkills": {
+          "cooking": 4
+        }
+      },
+      {
+        "title": "Sous chef",
+        "payPerShift": 150,
+        "minDaysAtPrevious": 640,
+        "minPerformance": 72,
+        "openingChance": 0.12,
+        "requiresSkills": {
+          "cooking": 8
+        },
+        "requiresTags": [
+          "has_culinary_diploma"
+        ]
+      },
+      {
+        "title": "Head chef",
+        "payPerShift": 230,
+        "minDaysAtPrevious": 1445,
+        "minPerformance": 80,
+        "openingChance": 0.06,
+        "requiresSkills": {
+          "cooking": 11,
+          "leadership": 3
+        }
+      },
+      {
+        "title": "Executive chef",
+        "payPerShift": 380,
+        "minDaysAtPrevious": 1950,
+        "minPerformance": 85,
+        "openingChance": 0.03,
+        "requiresSkills": {
+          "cooking": 13,
+          "leadership": 6
+        }
+      },
+      {
+        "title": "Celebrity chef",
+        "payPerShift": 700,
+        "minDaysAtPrevious": 3905,
+        "minPerformance": 90,
+        "openingChance": 0.012,
+        "requiresSkills": {
+          "cooking": 15,
+          "people": 6
+        }
+      }
+    ],
+    "branches": [
+      {
+        "atLevel": 3,
+        "to": "hotel",
+        "toLevel": 3,
+        "label": "Run the hotel's restaurant",
+        "requiresTags": []
+      }
+    ]
+  },
+  {
+    "id": "hospital",
+    "employer": "St. Mary's Hospital",
+    "icon": "🏥",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_degree_nursing"
+      ],
+      "minHygiene": 65
+    },
+    "shift": {
+      "earliestStart": 6,
+      "onTimeBy": 7,
+      "latestStart": 8,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "care": 10,
+      "discipline": 5
+    },
+    "skillsFromLevel": {
+      "level": 3,
+      "skills": {
+        "leadership": 6
+      }
+    },
+    "jobTag": "job_hospital",
+    "levels": [
+      {
+        "title": "Staff nurse",
+        "payPerShift": 150
+      },
+      {
+        "title": "Senior nurse",
+        "payPerShift": 190,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 68,
+        "openingChance": 0.2,
+        "requiresSkills": {
+          "care": 6
+        }
+      },
+      {
+        "title": "Ward sister",
+        "payPerShift": 240,
+        "minDaysAtPrevious": 640,
+        "minPerformance": 74,
+        "openingChance": 0.1,
+        "requiresSkills": {
+          "care": 9
+        }
+      },
+      {
+        "title": "Nurse practitioner",
+        "payPerShift": 310,
+        "minDaysAtPrevious": 1445,
+        "minPerformance": 80,
+        "openingChance": 0.05,
+        "requiresSkills": {
+          "care": 12
+        }
+      },
+      {
+        "title": "Head of nursing",
+        "payPerShift": 420,
+        "minDaysAtPrevious": 1950,
+        "minPerformance": 85,
+        "openingChance": 0.025,
+        "requiresSkills": {
+          "care": 13,
+          "leadership": 5
+        }
+      },
+      {
+        "title": "Hospital director",
+        "payPerShift": 750,
+        "minDaysAtPrevious": 3905,
+        "minPerformance": 90,
+        "openingChance": 0.01,
+        "requiresSkills": {
+          "leadership": 9
+        },
+        "requiresTags": [
+          "has_degree"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "software",
+    "employer": "Pixelforge Labs",
+    "icon": "💾",
+    "hire": {
+      "tags": [
+        "has_address",
+        "has_laptop"
+      ],
+      "minHygiene": 40,
+      "minSkills": {
+        "tech": 6
+      }
+    },
+    "shift": {
+      "earliestStart": 8,
+      "onTimeBy": 10,
+      "latestStart": 11,
+      "hours": 8
+    },
+    "skillsPerShift": {
+      "tech": 12
+    },
+    "skillsFromLevel": {
+      "level": 3,
+      "skills": {
+        "leadership": 6
+      }
+    },
+    "jobTag": "job_software",
+    "levels": [
+      {
+        "title": "Junior software developer",
+        "payPerShift": 140
+      },
+      {
+        "title": "Software developer",
+        "payPerShift": 200,
+        "minDaysAtPrevious": 120,
+        "minPerformance": 66,
+        "openingChance": 0.2,
+        "requiresSkills": {
+          "tech": 9
+        }
+      },
+      {
+        "title": "Senior software engineer",
+        "payPerShift": 290,
+        "minDaysAtPrevious": 640,
+        "minPerformance": 74,
+        "openingChance": 0.1,
+        "requiresSkills": {
+          "tech": 12
+        }
+      },
+      {
+        "title": "Staff engineer",
+        "payPerShift": 400,
+        "minDaysAtPrevious": 1445,
+        "minPerformance": 80,
+        "openingChance": 0.05,
+        "requiresSkills": {
+          "tech": 14
+        }
+      },
+      {
+        "title": "Engineering director",
+        "payPerShift": 560,
+        "minDaysAtPrevious": 1950,
+        "minPerformance": 85,
+        "openingChance": 0.025,
+        "requiresSkills": {
+          "tech": 15,
+          "leadership": 6
+        }
+      },
+      {
+        "title": "Startup founder & CEO",
+        "payPerShift": 1000,
+        "minDaysAtPrevious": 3905,
+        "minPerformance": 90,
+        "openingChance": 0.01,
+        "requiresSkills": {
+          "leadership": 9
+        },
+        "requiresTags": [
+          "has_degree_cs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "band",
+    "employer": "Night Owl Records",
+    "icon": "🎼",
+    "hire": {
+      "tags": [
+        "has_address"
+      ],
+      "minHygiene": 30,
+      "minSkills": {
+        "singing": 5
+      }
+    },
+    "shift": {
+      "earliestStart": 12,
+      "onTimeBy": 13,
+      "latestStart": 15,
+      "hours": 6
+    },
+    "skillsPerShift": {
+      "singing": 8,
+      "guitar": 4,
+      "people": 3
+    },
+    "jobTag": "job_band",
+    "levels": [
+      {
+        "title": "Session singer",
+        "payPerShift": 80
+      },
+      {
+        "title": "Backing vocalist on tour",
+        "payPerShift": 120,
+        "minDaysAtPrevious": 90,
+        "minPerformance": 62,
+        "openingChance": 0.2,
+        "requiresSkills": {
+          "singing": 8
+        }
+      },
+      {
+        "title": "Signed artist",
+        "payPerShift": 200,
+        "minDaysAtPrevious": 640,
+        "minPerformance": 72,
+        "openingChance": 0.08,
+        "requiresSkills": {
+          "singing": 11
+        }
+      },
+      {
+        "title": "Chart artist",
+        "payPerShift": 380,
+        "minDaysAtPrevious": 1445,
+        "minPerformance": 80,
+        "openingChance": 0.04,
+        "requiresSkills": {
+          "singing": 13,
+          "people": 6
+        }
+      },
+      {
+        "title": "Headliner",
+        "payPerShift": 700,
+        "minDaysAtPrevious": 1950,
+        "minPerformance": 86,
+        "openingChance": 0.02,
+        "requiresSkills": {
+          "singing": 14
+        }
+      },
+      {
+        "title": "Superstar",
+        "payPerShift": 1500,
+        "minDaysAtPrevious": 3905,
+        "minPerformance": 92,
+        "openingChance": 0.008,
+        "requiresSkills": {
+          "singing": 15,
+          "people": 9
+        }
       }
     ]
   }

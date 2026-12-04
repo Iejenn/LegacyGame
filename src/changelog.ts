@@ -9,6 +9,21 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.14',
+    title: 'Empires and inheritances',
+    notes: [
+      '👪 Inheritance is split equally between all your children, each share taxed on its own. A surviving husband or wife inherits first: your children get their share, and the family house, when they pass away too.',
+      '📊 Money tab: a weekly overview of what comes in and goes out. When your businesses pay all your bills you can 🌴 retire (Work tab): skipping then goes to hobbies, walks and friends instead of shifts. New achievement: Financially free.',
+      '📈 Deeper businesses: grow to a second location and then a chain, hire employees, choose cheap, normal or premium prices, run local ads or a big campaign, and deal with viral posts, bad reviews, inspections and competitors. Buy up to 10 rental properties.',
+      '🏪 12 new businesses: coffee bar, bakery, barber, bike repair shop, car garage, your own gym, IT consultancy, photo studio, music school, bar, online shop and a construction company. Plus a football club for the very rich.',
+      '💼 4 new careers: chef (Maison Verte Bistro), hospital nurse (needs the nursing degree), software developer, and musician.',
+      '🎨 5 new hobbies: cooking, gaming, chess, DJ-ing and dance, each with gigs and gear in the Shop.',
+      '💎 For the very rich: give back (a food bank, a hospital wing, a family foundation), a trip to space, a private jet (a holiday every month), a superyacht, a private island and an old master painting. Giving makes your family name respected and counts double in your dynasty score.',
+      'Someone with money and no job no longer begs or waits for day labour while skipping.',
+      'Tidier tabs: ✨ Try a new hobby (hobbies you haven\'t started), 🔀 Switch careers, 🩺 Health & self-care, 🎉 Nights out, and 🏪 Start a business are each one button. Retire only shows once it\'s realistic. Achievement pop-ups appear at the bottom instead of over your money. The You tab\'s menu buttons are gone (they\'re in ☰).',
+    ],
+  },
+  {
     version: '0.13.2',
     title: 'Your business is your job',
     notes: [

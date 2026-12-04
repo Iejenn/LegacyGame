@@ -609,5 +609,364 @@
         "cooldownDays": 60
       }
     ]
+  },
+  {
+    "id": "cooking",
+    "name": "Cooking",
+    "icon": "🍲",
+    "skill": "cooking",
+    "requiresTags": [
+      "has_kitchen"
+    ],
+    "requiresText": "You need a kitchen (a home of your own).",
+    "practice": {
+      "label": "Try a new recipe",
+      "hint": "2 hours · at home · cooking"
+    },
+    "gigs": [
+      {
+        "id": "dinner_party",
+        "icon": "🍷",
+        "label": "Host a dinner party",
+        "hint": "3 hours · evenings · friends talk about it",
+        "minSkill": 2,
+        "minFame": 0,
+        "hours": 3,
+        "fromHour": 18,
+        "toHour": 21,
+        "payout": [
+          0,
+          0
+        ],
+        "fame": 3,
+        "cooldownDays": 3,
+        "fameCap": 30
+      },
+      {
+        "id": "blog",
+        "icon": "📝",
+        "label": "Post on your food blog",
+        "hint": "1 hour · fame 10+ · ads pay a little",
+        "minSkill": 4,
+        "minFame": 10,
+        "hours": 1,
+        "fromHour": 8,
+        "toHour": 22,
+        "payout": [
+          10,
+          60
+        ],
+        "fame": 2,
+        "cooldownDays": 2,
+        "fameCap": 60
+      },
+      {
+        "id": "contest",
+        "icon": "🏆",
+        "label": "Enter a cooking contest",
+        "hint": "Weekend · fame 30+ · prize money",
+        "minSkill": 8,
+        "minFame": 30,
+        "hours": 6,
+        "fromHour": 10,
+        "toHour": 16,
+        "payout": [
+          0,
+          1200
+        ],
+        "fame": 6,
+        "cooldownDays": 14,
+        "weekendOnly": true
+      },
+      {
+        "id": "tv",
+        "icon": "📺",
+        "label": "Guest on a TV cooking show",
+        "hint": "Fame 70+ · a day in the studio",
+        "minSkill": 12,
+        "minFame": 70,
+        "hours": 8,
+        "fromHour": 9,
+        "toHour": 12,
+        "payout": [
+          800,
+          3000
+        ],
+        "fame": 8,
+        "cooldownDays": 30
+      }
+    ]
+  },
+  {
+    "id": "gaming",
+    "name": "Gaming",
+    "icon": "🎮",
+    "skill": "gaming",
+    "requiresTags": [
+      "has_console"
+    ],
+    "requiresText": "You need a games console.",
+    "practice": {
+      "label": "Play ranked games",
+      "hint": "2 hours · any time · gaming"
+    },
+    "gigs": [
+      {
+        "id": "stream",
+        "icon": "📡",
+        "label": "Stream your games",
+        "hint": "3 hours · evenings · tips from viewers",
+        "minSkill": 2,
+        "minFame": 0,
+        "hours": 3,
+        "fromHour": 17,
+        "toHour": 23,
+        "payout": [
+          0,
+          40
+        ],
+        "fame": 2,
+        "cooldownDays": 2,
+        "fameCap": 40
+      },
+      {
+        "id": "tournament",
+        "icon": "🕹️",
+        "label": "Online tournament",
+        "hint": "Weekend · fame 20+ · prize pool",
+        "minSkill": 6,
+        "minFame": 20,
+        "hours": 6,
+        "fromHour": 12,
+        "toHour": 18,
+        "payout": [
+          0,
+          800
+        ],
+        "fame": 5,
+        "cooldownDays": 7,
+        "weekendOnly": true
+      },
+      {
+        "id": "esports",
+        "icon": "🏟️",
+        "label": "Play for an esports team",
+        "hint": "Fame 60+ · a big match",
+        "minSkill": 11,
+        "minFame": 60,
+        "hours": 8,
+        "fromHour": 12,
+        "toHour": 16,
+        "payout": [
+          600,
+          2500
+        ],
+        "fame": 7,
+        "cooldownDays": 14
+      }
+    ]
+  },
+  {
+    "id": "chess",
+    "name": "Chess",
+    "icon": "♟️",
+    "skill": "chess",
+    "requiresTags": [
+      "has_chess_set"
+    ],
+    "requiresText": "You need a chess set.",
+    "practice": {
+      "label": "Study chess openings",
+      "hint": "2 hours · any time · chess, discipline"
+    },
+    "gigs": [
+      {
+        "id": "park",
+        "icon": "🌳",
+        "label": "Hustle chess in the park",
+        "hint": "2 hours · daytime · $5 a game",
+        "minSkill": 2,
+        "minFame": 0,
+        "hours": 2,
+        "fromHour": 10,
+        "toHour": 18,
+        "payout": [
+          0,
+          30
+        ],
+        "fame": 1,
+        "fameCap": 15,
+        "busking": true
+      },
+      {
+        "id": "club",
+        "icon": "🏛️",
+        "label": "Club tournament",
+        "hint": "Weekend · fame 15+",
+        "minSkill": 6,
+        "minFame": 15,
+        "hours": 6,
+        "fromHour": 10,
+        "toHour": 16,
+        "payout": [
+          0,
+          300
+        ],
+        "fame": 4,
+        "cooldownDays": 7,
+        "weekendOnly": true
+      },
+      {
+        "id": "championship",
+        "icon": "👑",
+        "label": "National championship",
+        "hint": "Fame 60+ · the best players in the country",
+        "minSkill": 12,
+        "minFame": 60,
+        "hours": 8,
+        "fromHour": 9,
+        "toHour": 12,
+        "payout": [
+          0,
+          5000
+        ],
+        "fame": 9,
+        "cooldownDays": 60
+      }
+    ]
+  },
+  {
+    "id": "dj",
+    "name": "DJ-ing",
+    "icon": "🎧",
+    "skill": "dj",
+    "requiresTags": [
+      "has_dj_deck"
+    ],
+    "requiresText": "You need DJ decks.",
+    "practice": {
+      "label": "Practise your mixes",
+      "hint": "2 hours · DJ-ing"
+    },
+    "gigs": [
+      {
+        "id": "house_party",
+        "icon": "🏠",
+        "label": "DJ a house party",
+        "hint": "4 hours · evenings · free drinks, a bit of cash",
+        "minSkill": 2,
+        "minFame": 0,
+        "hours": 4,
+        "fromHour": 20,
+        "toHour": 23,
+        "payout": [
+          20,
+          80
+        ],
+        "fame": 2,
+        "cooldownDays": 3,
+        "fameCap": 30
+      },
+      {
+        "id": "club",
+        "icon": "🪩",
+        "label": "Club night",
+        "hint": "5 hours · late · fame 25+",
+        "minSkill": 7,
+        "minFame": 25,
+        "hours": 5,
+        "fromHour": 22,
+        "toHour": 23,
+        "payout": [
+          150,
+          500
+        ],
+        "fame": 4,
+        "cooldownDays": 4
+      },
+      {
+        "id": "festival",
+        "icon": "🎪",
+        "label": "Festival set",
+        "hint": "Weekend · fame 75+ · the main tent",
+        "minSkill": 12,
+        "minFame": 75,
+        "hours": 6,
+        "fromHour": 14,
+        "toHour": 20,
+        "payout": [
+          1500,
+          6000
+        ],
+        "fame": 9,
+        "cooldownDays": 30,
+        "weekendOnly": true
+      }
+    ]
+  },
+  {
+    "id": "dance",
+    "name": "Dance",
+    "icon": "💃",
+    "skill": "dance",
+    "practice": {
+      "label": "Dance class",
+      "hint": "2 hours · free · fitness and dance"
+    },
+    "gigs": [
+      {
+        "id": "street",
+        "icon": "🕺",
+        "label": "Street performance",
+        "hint": "2 hours · daytime · a hat for coins",
+        "minSkill": 1,
+        "minFame": 0,
+        "hours": 2,
+        "fromHour": 11,
+        "toHour": 19,
+        "payout": [
+          0,
+          35
+        ],
+        "fame": 1,
+        "fameCap": 15,
+        "busking": true
+      },
+      {
+        "id": "competition",
+        "icon": "🏅",
+        "label": "Dance competition",
+        "hint": "Weekend · fame 20+ · prize money",
+        "minSkill": 6,
+        "minFame": 20,
+        "hours": 6,
+        "fromHour": 10,
+        "toHour": 16,
+        "payout": [
+          0,
+          700
+        ],
+        "fame": 5,
+        "cooldownDays": 14,
+        "weekendOnly": true
+      },
+      {
+        "id": "music_video",
+        "icon": "🎬",
+        "label": "Dance in a music video",
+        "hint": "Fame 55+ · a day on set",
+        "minSkill": 10,
+        "minFame": 55,
+        "hours": 8,
+        "fromHour": 8,
+        "toHour": 12,
+        "payout": [
+          500,
+          2000
+        ],
+        "fame": 7,
+        "cooldownDays": 21
+      }
+    ]
   }
 ]

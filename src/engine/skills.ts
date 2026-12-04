@@ -9,7 +9,7 @@ const xpForLevel = (level: number) => 50 * level * level;
 
 export const SKILL_INFO: Record<string, { name: string; icon: string; how: string }> = {
   tech: { name: 'Tech', icon: '💻', how: 'study at the library or do a coding bootcamp (Study tab); IT jobs and cybercrime too' },
-  cooking: { name: 'Cooking', icon: '🍳', how: 'cook at home, work at the diner, or culinary school (Study tab)' },
+  cooking: { name: 'Cooking', icon: '🍳', how: 'cook at home, try new recipes (Talent tab), kitchen jobs, or culinary school (Study tab)' },
   leadership: { name: 'Leadership', icon: '🧭', how: 'reach team lead or higher at work, run a business, or college (Study tab)' },
   discipline: { name: 'Discipline', icon: '⏱️', how: 'work shifts and go to night school' },
   fitness: { name: 'Fitness', icon: '💪', how: 'physical jobs (warehouse, courier, gym, fire service), walking a dog, drumming' },
@@ -23,6 +23,10 @@ export const SKILL_INFO: Record<string, { name: string; icon: string; how: strin
   teaching: { name: 'Teaching', icon: '📚', how: 'school jobs at Westside School' },
   content: { name: 'Content', icon: '📱', how: 'film and post videos (Talent tab, needs a phone)' },
   acting: { name: 'Acting', icon: '🎭', how: 'rehearse monologues and take small roles (Talent tab)' },
+  gaming: { name: 'Gaming', icon: '🎮', how: 'play ranked games (Talent tab), needs a games console' },
+  chess: { name: 'Chess', icon: '♟️', how: 'study openings (Talent tab), needs a chess set' },
+  dj: { name: 'DJ-ing', icon: '🎧', how: 'practise mixes (Talent tab), needs DJ decks' },
+  dance: { name: 'Dance', icon: '💃', how: 'dance classes and performing (Talent tab)' },
   stealth: { name: 'Stealth', icon: '🕶️', how: 'petty crime (Crime tab)' },
   singing: { name: 'Singing', icon: '🎤', how: 'practise and perform (Talent tab)' },
   guitar: { name: 'Guitar', icon: '🎸', how: 'practise and perform (Talent tab), needs a guitar' },

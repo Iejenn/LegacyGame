@@ -66,6 +66,12 @@ function hoursUntilShift(s: GameState): number | null {
   return null;
 }
 
+/** No job and not much money: the street jobs (day labour, begging) are worth it.
+ *  Someone with savings, a business or a pension-like pile of money doesn't beg. */
+function needsCash(s: GameState): boolean {
+  return !s.job && s.money < 2000 && s.businesses.length === 0 && !s.tags.includes('retired');
+}
+
 /** Enrolled, a weekday, and today's class (18:00) is still to come: keep the
  *  evening free and your energy up for it. */
 function classLater(s: GameState): boolean {
@@ -112,7 +118,7 @@ export function routineAction(s: GameState): string {
     return 'buy_groceries';
   }
   // No job: the 6–9 pickup is the best honest money, so it comes before chores.
-  if (!s.job && n.energy >= 40 && n.food >= 15 && can(s, 'day_labour')) return 'day_labour';
+  if (needsCash(s) && n.energy >= 40 && n.food >= 15 && can(s, 'day_labour')) return 'day_labour';
   if (can(s, 'work_shift')) return 'work_shift';
   // Enrolled? The routine goes to class — it's part of your schedule.
   // Every course (the degree variants too), even when you're a bit tired: going
@@ -134,7 +140,7 @@ export function routineAction(s: GameState): string {
   if (n.hygiene < 50 && can(s, 'shower_home')) return 'shower_home';
   if (n.hygiene < 50 && can(s, 'wash')) return 'wash';
   if (s.tags.includes('worn_clothes') && s.money >= 60 + billsReserve(s) && can(s, 'buy_clothes')) return 'buy_clothes';
-  if (!s.job && can(s, 'day_labour')) return 'day_labour';
+  if (needsCash(s) && can(s, 'day_labour')) return 'day_labour';
   // About to have a shift? Wait for it instead of wandering off.
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
   // An evening (before begging takes it): practise your favourite talent once a day, so hobbies keep growing while you skip.
@@ -144,7 +150,17 @@ export function routineAction(s: GameState): string {
       .find((t) => can(s, `practice_${t.id}`));
     if (favourite) return `practice_${favourite.id}`;
   }
-  if (!s.job && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
+  // Retired (or simply well off without a job): days for hobbies, walks and friends.
+  if (!s.job && !needsCash(s) && !sick && s.hour >= 9 && s.hour <= 21) {
+    const hobby = TALENTS.filter((t) => (s.skills[t.skill] ?? 0) > 0)
+      .sort((a, b) => (s.skills[b.skill] ?? 0) - (s.skills[a.skill] ?? 0))
+      .find((t) => n.energy >= 40 && (s.counters[`practice_day_${t.id}`] ?? 0) !== s.day && can(s, `practice_${t.id}`));
+    if (hobby) return `practice_${hobby.id}`;
+    if (s.hour >= 19 && n.energy >= 40 && (s.counters.bar_day ?? 0) !== s.day && can(s, 'go_out_bar')) return 'go_out_bar';
+    if (n.energy >= 30 && s.hour <= 18 && can(s, 'walk_park')) return 'walk_park';
+    if (n.energy >= 30 && can(s, 'library')) return 'library';
+  }
+  if (needsCash(s) && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
   // A healthy routine: a run on free afternoons keeps you fit (health.ts).
   if (!sick && !classLater(s) && s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
   return 'wait';
@@ -201,6 +217,9 @@ function topUpCash(s: GameState): GameState {
 const ROUTINE_LABELS: Record<string, string> = {
   beg: 'begged',
   nap_home: 'napped',
+  walk_park: 'walked in the park',
+  library: 'read at the library',
+  go_out_bar: 'went out for drinks',
   ...Object.fromEntries(COURSES.map((c) => [`class_${c.id}`, `went to class (${c.name.toLowerCase()})`])),
   ...Object.fromEntries(TALENTS.map((t) => [`practice_${t.id}`, `practised ${t.skill}`])),
   day_labour: 'day labour',

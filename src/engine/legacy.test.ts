@@ -54,7 +54,7 @@ describe('legacy', () => {
     const s = continueAsHeir(dead(), 1);
     expect(s.alive).toBe(true);
     expect(s.name.startsWith('Lily')).toBe(true);
-    expect(s.money).toBe(10000); // under $100k: no inheritance tax
+    expect(s.money).toBe(5000); // $10k split between Lily and Finn, under the tax-free $100k
     expect(s.tags).toContain('owns_house');
     expect(s.skills.cooking).toBe(200);
     expect(s.generation).toBe(2);

@@ -77,12 +77,27 @@ export function DeathScreen({ state, onHeir, onNewLife, onMenu }: Props) {
       {children.length > 0 ? (
         <>
           <p className="death-legacy">
-            Your legacy: ${inherit.money.toLocaleString()}
-            {inherit.tax ? ` (after $${inherit.tax.toLocaleString()} inheritance tax)` : ''}
-            {inherit.trust ? ` plus a $${inherit.trust.toLocaleString()} trust fund` : ''}
-            {inherit.house ? ', the house' : ''}
-            {inherit.car ? ', the car' : ''}
-            {inherit.items.length ? `, ${inherit.items.length} belongings` : ''} and a bit of everything you learned.
+            {inherit.heldBy ? (
+              <>
+                {inherit.heldBy.name.split(' ')[0]} inherits first: the money{inherit.heldHouse ? ' and the house' : ''}. Your
+                children get their share (about ${inherit.heldMoney.toLocaleString()} each before tax) when{' '}
+                {inherit.heldBy.name.split(' ')[0]} passes away too.
+                {inherit.trust ? ` Right away: $${inherit.trust.toLocaleString()} each from the trust fund.` : ''}
+                {inherit.car ? ' The car' : ''}
+                {inherit.items.length ? `${inherit.car ? ' and' : ''} ${inherit.items.length} belongings` : ''}
+                {inherit.car || inherit.items.length ? ' go to your heir now.' : ''}
+              </>
+            ) : (
+              <>
+                Your legacy{inherit.kids > 1 ? `, split between your ${inherit.kids} children` : ''}: ${inherit.money.toLocaleString()}
+                {inherit.kids > 1 ? ' each' : ''}
+                {inherit.tax ? ` (after $${inherit.tax.toLocaleString()} inheritance tax${inherit.kids > 1 ? ' each' : ''})` : ''}
+                {inherit.trust ? ` plus $${inherit.trust.toLocaleString()} from the trust fund` : ''}
+                {inherit.house ? ', the house' : ''}
+                {inherit.car ? ', the car' : ''}
+                {inherit.items.length ? `, ${inherit.items.length} belongings` : ''} and a bit of everything you learned.
+              </>
+            )}{' '}
             Who carries it on?
           </p>
           <div className="heirs">

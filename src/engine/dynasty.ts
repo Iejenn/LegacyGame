@@ -83,7 +83,8 @@ export function recordLife(s: GameState): LifeRecord {
     children: s.people.filter((p) => p.role === 'child').map((p) => p.name),
     title: rememberedAs(s),
     infamous: s.tags.includes('has_record') && crime >= 30,
-    respected: netWorth(s) >= 50_000 || reachedMilestones(s).length >= 8,
+    respected: netWorth(s) >= 50_000 || reachedMilestones(s).length >= 8 || s.tags.includes('philanthropist'),
+    donated: s.counters.donated ?? 0,
   };
 }
 
@@ -91,7 +92,8 @@ export function recordLife(s: GameState): LifeRecord {
 export function dynastyScore(s: GameState): number {
   const lives = [...(s.lineage ?? []), recordLife(s)];
   return Math.round(
-    lives.reduce((sum, l) => sum + Math.max(0, l.netWorth) / 1000 + l.milestones.length * 25 + 50, 0),
+    // Money given away counts double: a name people thank you for.
+    lives.reduce((sum, l) => sum + Math.max(0, l.netWorth) / 1000 + ((l.donated ?? 0) * 2) / 1000 + l.milestones.length * 25 + 50, 0),
   );
 }
 

@@ -26,10 +26,17 @@ export function estateTax(estate: number): number {
   return Math.round(band(100_000, 1_000_000, 0.2) + band(1_000_000, Infinity, 0.4));
 }
 
-/** Share of money and investments the heir keeps after tax. */
+/** Everything financial is split equally between all your children; each
+ *  child's share is taxed on its own (so each gets the $100k allowance). */
+export const childCount = (s: GameState) => Math.max(1, s.people.filter((p) => p.role === 'child').length);
+
+const estateOf = (s: GameState) =>
+  Math.max(0, s.money) + ['acct_savings', 'acct_index', 'acct_crypto'].reduce((sum, k) => sum + Math.max(0, s.counters[k] ?? 0), 0);
+
+/** Fraction of the parent's money and investments that reaches one heir: their share, after tax. */
 function keptShare(s: GameState): number {
-  const estate = Math.max(0, s.money) + ['acct_savings', 'acct_index', 'acct_crypto'].reduce((sum, k) => sum + Math.max(0, s.counters[k] ?? 0), 0);
-  return estate > 0 ? (estate - estateTax(estate)) / estate : 1;
+  const share = estateOf(s) / childCount(s);
+  return share > 0 ? (share - estateTax(share)) / share / childCount(s) : 1 / childCount(s);
 }
 const INHERIT_SKILLS = 0.2;
 
@@ -40,15 +47,39 @@ export function heirs(s: GameState): Person[] {
 
 export function inheritanceSummary(s: GameState) {
   const accounts = ['acct_savings', 'acct_index', 'acct_crypto'].reduce((sum, k) => sum + (s.counters[k] ?? 0), 0);
+  const kids = childCount(s);
+  // A surviving husband or wife inherits first; the kids get their share
+  // (and the house) only when they die too. Trust funds still pay out at 18.
+  const spouse = s.people.find((p) => p.role === 'spouse');
+  if (spouse) {
+    return {
+      money: 0,
+      investments: 0,
+      tax: 0,
+      kids,
+      house: false,
+      items: s.inventory.map((id) => getItem(id)?.name ?? id),
+      car: s.tags.includes('has_car'),
+      trust: Math.floor((s.counters.trust_fund ?? 0) / kids),
+      heldBy: spouse,
+      heldMoney: Math.floor(estateOf(s) / kids),
+      heldHouse: s.tags.includes('owns_house'),
+    };
+  }
   const kept = keptShare(s);
   return {
+    heldBy: undefined as Person | undefined,
+    heldMoney: 0,
+    heldHouse: false,
+    // Per heir: their equal share after their own inheritance tax.
     money: Math.floor(s.money * kept),
     investments: Math.floor(accounts * kept),
-    tax: estateTax(Math.max(0, s.money) + Math.max(0, accounts)),
+    tax: estateTax(estateOf(s) / kids),
+    kids,
     house: s.tags.includes('owns_house'),
     items: s.inventory.map((id) => getItem(id)?.name ?? id),
     car: s.tags.includes('has_car'),
-    trust: s.counters.trust_fund ?? 0,
+    trust: Math.floor((s.counters.trust_fund ?? 0) / kids),
   };
 }
 
@@ -95,6 +126,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   const inheritedAccounts = Object.fromEntries(
     ['acct_savings', 'acct_index', 'acct_crypto']
       .filter((k) => parent.counters[k])
+      .filter(() => !inherit.heldBy) // the surviving spouse keeps the accounts for now
       .map((k) => [k, Math.floor(parent.counters[k] * keptShare(parent))]),
   );
 
@@ -116,7 +148,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
   for (const [k, v] of Object.entries(gifts.skills)) skills[k] = (skills[k] ?? 0) + v;
 
   // Family: siblings and the other parent stay in your life, as family.
-  const otherParent = parent.people.find((p) => p.id === parent.counters.baby_parent) ??
+  const otherParent = inherit.heldBy ?? parent.people.find((p) => p.id === parent.counters.baby_parent) ??
     parent.people.find((p) => p.role === 'spouse' || p.role === 'partner');
   const people: Person[] = [
     ...parent.people
@@ -134,7 +166,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     day,
     hour: 9,
     // A trust fund passes on in full (wealth.ts), with no inheritance tax.
-    money: inherit.money + (parent.counters.trust_fund ?? 0),
+    money: inherit.money + inherit.trust,
     needs: { food: 70, energy: 80, hygiene: 80, health: 95, mood: 35 },
     tags: [
       ...keepTags,
@@ -158,6 +190,14 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
       ...inheritedAccounts,
       ...(inherit.house ? { house_value: parent.counters.house_value ?? 0, home_tier: parent.counters.home_tier ?? 0 } : {}),
       ...(inherit.car ? { car_tier: parent.counters.car_tier ?? 0 } : {}),
+      // Held by the surviving parent until they die (family.ts pays it out).
+      ...(inherit.heldBy
+        ? {
+            estate_held_by: inherit.heldBy.id,
+            estate_money: inherit.heldMoney,
+            ...(inherit.heldHouse ? { estate_house_value: parent.counters.house_value ?? 0, estate_home_tier: parent.counters.home_tier ?? 0 } : {}),
+          }
+        : {}),
       // The college fund is for this generation's studies (education.ts).
       ...(parent.counters.college_fund ? { college_fund: parent.counters.college_fund } : {}),
       ...Object.fromEntries(Object.entries(parent.counters).filter(([k]) => k.startsWith('bought_'))),
@@ -192,9 +232,13 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
     ...(reputation === 'respected' ? ['The family name carries weight around here. People return your calls.'] : []),
     `Your traits: ${traits.map((t) => t.name).join(' and ')}.${traits.some((t) => parent.traitIds.includes(t.id)) ? ` (${traits.find((t) => parent.traitIds.includes(t.id))!.name} runs in the family.)` : ''}`,
     `${parent.name} died at ${parentAge}.${yearsLater ? ' Relatives raised you until you turned 18.' : ''} You are ${state.name}, ${age}. Generation ${state.generation} begins.`,
-    ...(parent.counters.trust_fund ? [`💼 The trust fund pays out: $${parent.counters.trust_fund.toLocaleString()}, all of it yours.`] : []),
+    ...(inherit.trust ? [`💼 The trust fund pays out: $${inherit.trust.toLocaleString()}${inherit.kids > 1 ? ' (your share)' : ', all of it yours'}, tax-free.`] : []),
+    ...(inherit.heldBy
+      ? [`🏠 ${inherit.heldBy.name.split(' ')[0]} keeps the house and the money for now. When they pass away, your share comes to you${inherit.heldHouse ? ', with the family house' : ''}.`]
+      : []),
+    ...(inherit.kids > 1 && !inherit.heldBy ? [`👪 The estate is split equally between ${inherit.kids} children. Your brothers and sisters got the same.`] : []),
     ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (Study tab).`] : []),
-    ...(inherit.tax ? [`🏛️ Inheritance tax takes $${inherit.tax.toLocaleString()}.`] : []),
+    ...(inherit.tax ? [`🏛️ Inheritance tax on your share: $${inherit.tax.toLocaleString()}.`] : []),
     `You inherit $${inherit.money.toLocaleString()}${inherit.investments ? ` plus $${inherit.investments.toLocaleString()} in savings and investments` : ''}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];
   return { ...state, log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };

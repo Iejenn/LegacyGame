@@ -97,12 +97,10 @@ interface PanelProps {
   onLifestyle: (id: number) => void;
   onAlarm: (hour: number | null) => void;
   onMove: (account: AccountId, amount: number) => void;
-  onMenu: () => void;
-  onHelp: () => void;
   onGo: (tab: ActionCategory) => void;
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onMenu, onHelp, onGo }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onGo }: PanelProps) {
   const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
   // The group whose picker is open (Look for jobs, Eat, Courses...: groups.ts).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -111,7 +109,7 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
     category,
     ACTIONS.filter((a) => a.category === category && !a.hidden?.(state) && !a.id.startsWith('apply_')),
   );
-  const items = groupActions(category, actions);
+  const items = groupActions(category, actions, state);
   const picker = items.find((i) => i.kind === 'group' && i.id === openGroup);
   const actionCard = (action: (typeof actions)[number], onPick: () => void) => {
     const reason = action.unavailableReason(state);
@@ -137,16 +135,6 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
         </div>
       )}
       {category === 'me' && <ProfilePanel state={state} />}
-      {category === 'me' && (
-        <div className="menu-row">
-          <button className="mini-btn" onClick={onHelp}>
-            ❓ How to play
-          </button>
-          <button className="mini-btn" onClick={onMenu}>
-            ⏏ Save and go to the start screen
-          </button>
-        </div>
-      )}
       {category === 'work' && <JobGuide state={state} />}
       {category === 'work' && <JobPanel state={state} />}
       {category === 'work' && state.leads.length > 0 && (
@@ -197,7 +185,11 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
         const open = item.members.filter((m) => m.unavailableReason(state) === null);
         // Nothing available? Still openable (to browse prices and requirements).
         // Show why the first option is locked: usually the cheapest or the main one.
-        const lockedHint = `🔒 ${item.members[0].unavailableReason(state) ?? 'Nothing available right now'}`;
+        // Small groups: say why the first one is locked. Big ones: invite a look.
+        const lockedHint =
+          item.members.length <= 3
+            ? `🔒 ${item.members[0].unavailableReason(state) ?? 'Nothing available right now'}`
+            : '🔒 Nothing yet · tap to see what each one needs';
         return (
           <button key={item.id} className={`card group-card ${open.length ? '' : 'locked'}`} onClick={() => setOpenGroup(item.id)}>
             <span className="card-icon" aria-hidden>

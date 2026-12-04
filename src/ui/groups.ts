@@ -2,9 +2,12 @@
 // Keeps the tabs short (6 ways to eat, 10 courses, 2 ways to pay for school).
 // A group with only one visible option just shows that option as a normal card.
 
+import { BUSINESSES, TALENTS } from '../engine/content';
+import type { GameState } from '../engine/types';
+
 export interface GroupDef {
   /** Which group an action belongs to (null = a normal card). Groups can be split by key. */
-  key: (id: string) => string | null;
+  key: (id: string, state?: GameState) => string | null;
   icon: string;
   /** Card title; gets the visible members so it can name them. */
   label: (memberLabels: string[], key: string) => string;
@@ -14,16 +17,26 @@ export interface GroupDef {
   question: string;
 }
 
+/** Longest first, so rental_house isn't mistaken for something shorter. */
+const BUSINESS_IDS = BUSINESSES.map((b) => b.id).sort((a, b) => b.length - a.length);
+
 const inList = (ids: string[], name: string) => (id: string) => (ids.includes(id) ? name : null);
 const stripPrice = (label: string) => label.replace(/\s*\(\$[\d,]+\)$/, '');
 
 const SHOP_BASICS = ['buy_clothes', 'buy_sleeping_bag', 'buy_backpack_lock', 'buy_bike', 'buy_phone', 'buy_laptop', 'buy_notebook'];
-const SHOP_HOBBY = ['buy_drumsticks', 'buy_paints', 'buy_guitar', 'buy_camera', 'buy_drum_kit'];
+const SHOP_HOBBY = ['buy_drumsticks', 'buy_paints', 'buy_guitar', 'buy_camera', 'buy_drum_kit', 'buy_console', 'buy_chess_set', 'buy_dj_deck'];
 const SHOP_CARS = ['buy_car', 'upgrade_car_new', 'upgrade_car_sports', 'upgrade_car_luxury'];
-const SHOP_LUXURY = ['buy_designer_watch', 'buy_diamond_ring', 'buy_art_painting', 'buy_yacht'];
+const SHOP_LUXURY = ['buy_private_jet', 'buy_superyacht', 'buy_private_island', 'buy_masterpiece', 'buy_designer_watch', 'buy_diamond_ring', 'buy_art_painting', 'buy_yacht'];
 
 export const TAB_GROUPS: Record<string, GroupDef[]> = {
   work: [
+    {
+      key: (id) => (id.startsWith('branch_') ? 'branch' : null),
+      icon: '🔀',
+      label: () => 'Switch careers',
+      hint: 'Your experience opens doors at other employers',
+      question: 'Where to next?',
+    },
     {
       key: (id) => (id.startsWith('search_') ? 'search' : null),
       icon: '🔍',
@@ -61,6 +74,18 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
   ],
   talent: [
     {
+      // Hobbies you haven't started yet sit behind one button, so the tab shows yours.
+      key: (id, s) => {
+        if (!id.startsWith('practice_') || !s) return null;
+        const t = TALENTS.find((x) => `practice_${x.id}` === id);
+        return t && (s.skills[t.skill] ?? 0) === 0 ? 'new' : null;
+      },
+      icon: '✨',
+      label: () => 'Try a new hobby',
+      hint: 'Writing, drums, photography, gaming, chess, DJ-ing…',
+      question: 'What do you want to try?',
+    },
+    {
       // gig_singing_bar → one "Find a gig" card per talent.
       key: (id) => (id.startsWith('gig_') ? id.split('_')[1] : null),
       icon: '🎤',
@@ -71,11 +96,26 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
   ],
   money: [
     {
+      key: (id) => (id.startsWith('donate_') ? 'give' : null),
+      icon: '🎗️',
+      label: () => 'Give back',
+      hint: 'A food bank, a hospital wing, a family foundation',
+      question: 'Where does your money do the most good?',
+    },
+    {
+      key: (id) => (id.startsWith('biz_buy_') ? 'start' : null),
+      icon: '🏪',
+      label: () => 'Start a business',
+      hint: 'From dog walking to a construction company',
+      question: 'What do you start?',
+    },
+    {
       // Everything for one business you own behind one button (buying stays separate).
-      key: (id) => id.match(/^biz_(?:work|manager|fire_manager|sell)_(.+)$/)?.[1] ?? null,
+      // Matched against the known business ids (they contain underscores, like food_truck).
+      key: (id) => (id.startsWith('biz_') && !id.startsWith('biz_buy_') ? (BUSINESS_IDS.find((b) => id.endsWith(`_${b}`)) ?? null) : null),
       icon: '🏪',
       label: (labels) => `Run your ${labels.find((l) => l.startsWith('Sell the '))?.slice(9) ?? 'business'}`,
-      hint: 'Run it yourself, a manager, or sell',
+      hint: 'Staff, prices, ads, growing, a manager, or sell',
       question: 'What do you do?',
     },
   ],
@@ -96,6 +136,20 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
     },
   ],
   activities: [
+    {
+      key: inList(['see_doctor', 'therapy', 'spa_day', 'cosmetic_surgery'], 'care'),
+      icon: '🩺',
+      label: () => 'Health & self-care',
+      hint: 'A doctor, therapy, a spa day, surgery',
+      question: 'What do you need?',
+    },
+    {
+      key: inList(['concert', 'nightclub'], 'nights'),
+      icon: '🎉',
+      label: () => 'Nights out',
+      hint: 'A concert or a club',
+      question: 'Where to tonight?',
+    },
     {
       key: (id) => (id.startsWith('casino_') || id === 'lottery_ticket' || id === 'horse_races' ? 'casino' : null),
       icon: '🎰',
@@ -153,11 +207,11 @@ export type Grouped<T> = { kind: 'card'; action: T } | { kind: 'group'; id: stri
 
 /** Turn a tab's (sorted) actions into cards and group buttons. A group sits
  *  where its first member would have been. */
-export function groupActions<T extends { id: string }>(tab: string, actions: T[]): Grouped<T>[] {
+export function groupActions<T extends { id: string }>(tab: string, actions: T[], state?: GameState): Grouped<T>[] {
   const defs = TAB_GROUPS[tab] ?? [];
   const groupOf = (id: string) => {
     for (const def of defs) {
-      const key = def.key(id);
+      const key = def.key(id, state);
       if (key) return { def, key, id: `${defs.indexOf(def)}:${key}` };
     }
     return null;
