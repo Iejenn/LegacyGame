@@ -4,7 +4,7 @@
 // leaderboards.
 
 import { getAction } from './actions';
-import { isJailed } from './crime';
+import { isJailed, JAIL_ACTION_IDS } from './crime';
 import { sleepHours } from './housing';
 import { checkMilestones } from './goals';
 import { applyHabits } from './health';
@@ -229,8 +229,8 @@ export function tickDetailed(state: GameState, actionId: string): { state: GameS
   // Re-check here, not only in the UI: the engine is the source of truth.
   // Hidden actions (no lead, not enrolled, no pet...) can't be done either.
   if (action.hidden?.(state) || action.unavailableReason(state) !== null) return unchanged;
-  // In jail, the only thing you can do is serve your time.
-  if (isJailed(state) && actionId !== 'serve_time') return unchanged;
+  // In jail, only the jail actions work (serve time, work out, join a crew, escape).
+  if (isJailed(state) && !JAIL_ACTION_IDS.includes(actionId)) return unchanged;
 
   const rng = new Rng(state.rngState);
   const before = state.needs;

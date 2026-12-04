@@ -9,6 +9,11 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.12.4',
+    title: 'Life inside',
+    notes: ['Fix: in jail, working out in the yard, joining a prison crew and trying to escape did nothing. They work now.'],
+  },
+  {
     version: '0.12.3',
     title: 'Even more growing up',
     notes: [
