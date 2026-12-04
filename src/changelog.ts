@@ -11,7 +11,11 @@ export const CHANGELOG: Release[] = [
   {
     version: '0.12.4',
     title: 'Life inside',
-    notes: ['Fix: in jail, working out in the yard, joining a prison crew and trying to escape did nothing. They work now.'],
+    notes: [
+      'A new life that starts at 18 now really starts at 18 (it could be up to 26 before).',
+      'Fix: the Hall of Fame showed debts as "$-267" instead of "−$267".',
+      'Fix: in jail, working out in the yard, joining a prison crew and trying to escape did nothing. They work now.',
+    ],
   },
   {
     version: '0.12.3',

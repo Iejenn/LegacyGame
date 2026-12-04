@@ -1,5 +1,5 @@
 import { maxHealthFor } from './health';
-// Age and birthdays. You start between 18 and 26 with a random birthday;
+// Age and birthdays. A new life starts at 18 with a random birthday;
 // every birthday is a small moment in the log. Later, age will matter
 // (health in old age, and death — the game's one certainty).
 
