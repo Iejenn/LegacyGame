@@ -2,7 +2,7 @@
 // but every life rolls a background and two traits, so no two starts
 // play the same.
 
-import { moveInWithParents, PARENTS_BOARD } from './home';
+import { HOME_IF_CLOSENESS, moveInWithParents, PARENTS_BOARD } from './home';
 import { addMessage, withPhone } from './wazzapp';
 import { BACKGROUNDS, getItem, TRAITS } from './content';
 import { addNeeds } from './needs';
@@ -112,7 +112,7 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
   // only in Rags to riches, or when no parent will have you (foster care,
   // Alone, or parents you fell out with).
   const parent = [...state.people].filter((p) => p.role === 'parent').sort((a, b) => b.closeness - a.closeness)[0];
-  const home = challenge !== 'broke' && !!parent && parent.closeness >= 15;
+  const home = challenge !== 'broke' && !!parent && parent.closeness >= HOME_IF_CLOSENESS;
   if (home) state = moveInWithParents(state);
 
   const lines = home
@@ -137,9 +137,9 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
   // You always have your phone (all your apps live on it); someone checks in on Wazzapp.
   state = withPhone(state);
   const withText = home
-    ? addMessage(state, { personId: parent.id, from: 'them', text: `Dinner's at 6. And don't forget the $${PARENTS_BOARD} on Saturday 😉`, unread: true, open: true })
+    ? addMessage(state, { personId: parent.id, from: 'them', text: `Dinner's at 6. And don't forget the $${PARENTS_BOARD} on Saturday 😉`, replies: ['I won\'t forget 😅', 'What\'s for dinner?', 'Deal ❤️'], unread: true, open: true })
     : closest && closest.closeness >= 40
-      ? addMessage(state, { personId: closest.id, from: 'them', text: 'I heard. If you need anything, call me.', unread: true, open: true })
+      ? addMessage(state, { personId: closest.id, from: 'them', text: 'I heard. If you need anything, call me.', replies: ['Thank you. That means a lot ❤️', 'I\'ll be ok. Thanks', 'I might take you up on that'], unread: true, open: true })
       : state;
   return { ...withText, log: lines.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })) };
 }

@@ -6,7 +6,7 @@ import { chanceSparks, setSparkPref, sparkBlocker, sparkLeft, sparkPref, sparkPr
 import { GENDER_ICON, occupationLabel } from '../engine/family';
 import { PERSONALITIES } from '../engine/people';
 import type { GameState } from '../engine/types';
-import { ROLE_LABEL } from './people';
+import { roleLabel } from './people';
 import { Face } from './Face';
 import { lookFor, personLook } from '../engine/looks';
 
@@ -151,7 +151,7 @@ export function SparkPanel({ state, onChange, onSwipe, onOpenChat }: Props) {
               <span className="wz-row-main">
                 <span className="wz-row-top">
                   <strong>{p.name}</strong>
-                  <small>{ROLE_LABEL[p.role]}</small>
+                  <small>{roleLabel(p)}</small>
                 </span>
                 <span className="wz-preview">Closeness {p.closeness} · open chat 💬</span>
               </span>

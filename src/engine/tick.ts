@@ -154,7 +154,7 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     // Events about someone you know also land in your Wazzapp chat with them.
     const who = eventPerson(marked, storylet.text);
     const chatted = who
-      ? addMessage(marked, { personId: who.id, from: 'note', text: fillNames(marked, storylet.text), unread: !storylet.choices })
+      ? addMessage(marked, { personId: who.id, from: 'note', text: fillNames(marked, storylet.text) })
       : marked;
     if (storylet.choices) {
       return { ...addLog(chatted, fillNames(chatted, storylet.text), 'choice'), pendingChoice: storylet.id };

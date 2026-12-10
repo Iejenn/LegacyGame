@@ -12,6 +12,7 @@ import { addPerson, looksBonus, rollPersonality } from './people';
 import { ageOn } from './age';
 import { Rng } from './rng';
 import { addMessage } from './wazzapp';
+import { OPENERS } from './chatLines';
 import type { Gender, GameState, Personality } from './types';
 
 export const SPARK_PER_DAY = 6;
@@ -131,7 +132,6 @@ export function sparkProfile(s: GameState): SparkProfile | null {
   };
 }
 
-const OPENERS = ['hey 👋', 'hi! your profile made me laugh', 'so... what\'s your go-to karaoke song?', 'ok you seem fun. hi', 'finally, someone normal 😅'];
 
 /** Like or pass the profile on screen. Costs no time. */
 export function sparkSwipe(state: GameState, like: boolean): GameState {
@@ -159,7 +159,9 @@ export function sparkSwipe(state: GameState, like: boolean): GameState {
     skills: { ...s.skills, people: (s.skills.people ?? 0) + 5 },
     rngState: rng.state,
   };
-  s = addMessage(s, { personId: person.id, from: 'them', text: OPENERS[rng.int(0, OPENERS.length - 1)], unread: true, open: true });
+  // Their first text, with answers that fit it (chatLines.ts).
+  const opener = OPENERS[rng.int(0, OPENERS.length - 1)];
+  s = addMessage(s, { personId: person.id, from: 'them', text: opener.text, replies: opener.replies, unread: true, open: true });
   return log({ ...s, rngState: rng.state }, `🔥 It's a match: ${profile.name}! They texted you on Wazzapp.`);
 }
 

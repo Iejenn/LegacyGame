@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15.2',
+    title: 'Real conversations',
+    notes: [
+      '💬 Chats make sense now: every text comes with answers that fit it, and "Send a message" depends on where you stand. A new Spark match gets "So what do you do for fun?", a friend you haven\'t seen in weeks gets a catch-up, and they answer what you actually said.',
+      '🔕 No more exploding chats after a long skip: people wait two weeks for your answer before texting again, and stop after two unanswered texts until you reply. Old saves are tidied up (at most two unread per person).',
+      '🔥 Spark matches show as "Match" until you ask them out. No popup for a text in the chat you\'re already reading.',
+      '🏡 Every life with a living parent now starts at home (only Rags to riches, foster kids and Alone start on the street). Skipping time no longer has you begging on the street while you live at home.',
+    ],
+  },
+  {
     version: '0.15.1',
     title: 'Home first',
     notes: [

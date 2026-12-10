@@ -141,3 +141,87 @@ describe('starting at home', () => {
     expect(after.money).toBe(50);
   });
 });
+
+describe('conversations make sense', () => {
+  it('replying to a text uses an answer written for that text', async () => {
+    const { INCOMING } = await import('./chatLines');
+    const { s: base, id } = withFriend();
+    for (const line of INCOMING.friend!) {
+      const s = addMessage(base, { personId: id, from: 'them', text: line.text, replies: line.replies, open: true, unread: true });
+      const mine = (replyText(s, id, 'reply').messages ?? []).at(-1)!;
+      expect(mine.from).toBe('me');
+      expect(line.replies).toContain(mine.text);
+    }
+  });
+
+  it('a new Spark match gets a getting-to-know-you message, not "long time no see"', async () => {
+    const { sendMessage, chatContext } = await import('./wazzapp');
+    const { EXCHANGES } = await import('./chatLines');
+    const { addPerson } = await import('./people');
+    const s = addPerson(newGame(5), { name: 'Maria Lopez', role: 'friend', closeness: 35, metAt: 'Spark', age: 22 });
+    const maria = s.people[s.people.length - 1];
+    expect(chatContext(s, maria)).toBe('match');
+    const sent = (sendMessage(s, maria.id).messages ?? []).filter((m) => m.personId === maria.id);
+    const mine = sent.find((m) => m.from === 'me')!;
+    const theirs = sent.find((m) => m.from === 'them')!;
+    const exchange = EXCHANGES.match.find((e) => e.you === mine.text);
+    expect(exchange).toBeDefined();
+    expect(exchange!.they).toContain(theirs.text);
+  });
+
+  it('a friend you haven\'t seen in weeks gets a catch-up message', async () => {
+    const { chatContext } = await import('./wazzapp');
+    const { s, id } = withFriend();
+    const p = s.people.find((x) => x.id === id)!;
+    expect(chatContext(s, p)).toBe('friend');
+    expect(chatContext({ ...s, day: s.day + 30 }, p)).toBe('catchup');
+  });
+
+  it('every incoming line and opener has answers', async () => {
+    const { INCOMING, OPENERS, EXCHANGES } = await import('./chatLines');
+    for (const lines of Object.values(INCOMING)) for (const l of lines!) expect(l.replies.length, l.text).toBeGreaterThan(0);
+    for (const l of OPENERS) expect(l.replies.length).toBeGreaterThan(0);
+    for (const ex of Object.values(EXCHANGES)) for (const e of ex) expect(e.they.length, e.you).toBeGreaterThan(0);
+  });
+});
+
+describe('texts during a long skip', () => {
+  it('a year without answering: at most two unanswered texts per person', async () => {
+    let { s } = withFriend();
+    s = { ...s, messages: [] };
+    for (let d = 0; d < 365; d++) s = processTextsAtMidnight({ ...s, day: s.day + 1 });
+    for (const p of s.people) expect(unreadCount(s, p.id), p.name).toBeLessThanOrEqual(2);
+    expect(unreadCount(s)).toBeLessThanOrEqual(2 * s.people.length);
+  });
+
+  it('they wait two weeks for an answer before texting again', async () => {
+    const { waitingOn } = await import('./wazzapp');
+    const { s: base, id } = withFriend();
+    const s = addMessage(base, { personId: id, from: 'them', text: 'drinks?', open: true, unread: true });
+    expect(waitingOn(s, id)).not.toBeNull();
+    expect(waitingOn({ ...s, day: s.day + 15 }, id)).toBeNull();
+    expect(waitingOn(replyText(s, id, 'reply'), id)).toBeNull();
+  });
+});
+
+describe('tidying old saves', () => {
+  it('hundreds of unread texts become at most two per person', async () => {
+    const { tidyChats } = await import('./wazzapp');
+    const { s: base, id } = withFriend();
+    let s = base;
+    for (let i = 0; i < 100; i++) s = addMessage(s, { personId: id, from: 'them', text: `t${i}`, unread: true });
+    const tidy = tidyChats(s);
+    expect(unreadCount(tidy, id)).toBe(2);
+    expect((tidy.messages ?? []).filter((m) => m.unread && m.personId === id).map((m) => m.text)).toEqual(['t98', 't99']);
+  });
+});
+
+describe('a real year skip', () => {
+  it('no one ends up with more than two unread texts', async () => {
+    const { skip } = await import('./autopilot');
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const s = skip(newGame(seed), 'year');
+      for (const p of s.people) expect(unreadCount(s, p.id), `seed ${seed} ${p.name}`).toBeLessThanOrEqual(2);
+    }
+  });
+});

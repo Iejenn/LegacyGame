@@ -35,6 +35,8 @@ export interface ChatMessage {
   open?: boolean;
   /** They're asking you for this much money. */
   asks?: number;
+  /** Answers that fit this text (chatLines.ts); Reply picks one. */
+  replies?: string[];
 }
 
 /** What a week, month or year of skipping did (autopilot.ts), for the summary popup. */

@@ -160,7 +160,8 @@ export function routineAction(s: GameState): string {
     if (n.energy >= 30 && s.hour <= 18 && can(s, 'walk_park')) return 'walk_park';
     if (n.energy >= 30 && can(s, 'library')) return 'library';
   }
-  if (needsCash(s) && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
+  // Begging is for the street: someone with a home (even at their parents') doesn't sit with a cardboard sign.
+  if (needsCash(s) && !s.tags.includes('has_address') && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
   // A healthy routine: a run on free afternoons keeps you fit (health.ts).
   if (!sick && !classLater(s) && s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
   return 'wait';
