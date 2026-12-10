@@ -8,6 +8,7 @@
 // ahead without the business sliding. If a bad week leaves you unable to
 // cover the loss, the business goes bankrupt (and so does your credit).
 
+import { TAG_NAMES } from './careers';
 import { skillLevel } from './careers';
 import { needsSkillText } from './skills';
 import { BUSINESSES } from './content';
@@ -84,7 +85,11 @@ function buyBlocker(s: GameState, def: BusinessDef): string | null {
   const skillsOk = Object.entries(def.requiresSkills ?? {}).every(([k, v]) => skillLevel(s, k) >= v);
   const anyOk =
     !def.requiresAnySkill || Object.entries(def.requiresAnySkill).some(([k, v]) => skillLevel(s, k) >= v);
-  if (!tagsOk) return def.requiresText;
+  // Name only what's missing (not the things you already have).
+  if (!tagsOk) {
+    const missing = (def.requiresTags ?? []).filter((t) => !s.tags.includes(t)).map((t) => TAG_NAMES[t] ?? t.replace('has_', 'a '));
+    return `Needs ${missing.join(' and ')}.`;
+  }
   for (const [k, v] of Object.entries(def.requiresSkills ?? {})) {
     if (skillLevel(s, k) < v) return needsSkillText(s, k, v);
   }

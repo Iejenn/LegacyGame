@@ -227,15 +227,17 @@ describe('a real year skip', () => {
 });
 
 describe('skip fixes (v0.15.2)', () => {
-  it('a thief takes at most $400, not a third of your fortune', async () => {
-    const { STOLEN_MAX } = await import('./tick');
-    expect(STOLEN_MAX).toBe(400);
-    const { skip } = await import('./autopilot');
-    // A rich life in a rented room: a year of break-ins can't drain it.
-    let s = { ...newGame(1), money: 40000 };
-    s = skip(skip(s, 'year'), 'year');
-    const tin = (s.lastSkip?.moments ?? []).find((m) => m.text.includes('cash tin'));
-    if (tin) expect(Math.abs(tin.money)).toBeLessThanOrEqual(STOLEN_MAX * tin.count);
+  it('auto-save: every payday, cash above your limit goes to savings (safe from thieves)', async () => {
+    const { setAutoSave, processAutoSaveAtMidnight, balance } = await import('./money');
+    const saturday = (d: number) => d + ((5 - ((d - 1) % 7) + 7) % 7);
+    const s = setAutoSave({ ...newGame(1), money: 7000 }, 2500);
+    const friday = processAutoSaveAtMidnight({ ...s, day: saturday(s.day) - 1 });
+    expect(friday.money).toBe(7000);
+    const paid = processAutoSaveAtMidnight({ ...s, day: saturday(s.day) });
+    expect(paid.money).toBe(2500);
+    expect(balance(paid, 'savings')).toBe(4500);
+    // Off by default.
+    expect(processAutoSaveAtMidnight({ ...newGame(1), money: 7000, day: saturday(1) }).money).toBe(7000);
   });
 
   it('a week skip no longer stops for small things', async () => {
@@ -265,5 +267,14 @@ describe('weight', () => {
     expect(s.tags).not.toContain('cond_overweight');
     s = processHealthAtMidnight({ ...s, day: monday(s.day + 1) + 7 });
     expect(s.tags).not.toContain('cond_overweight');
+  });
+});
+
+describe('business requirements', () => {
+  it('only names what you are missing', async () => {
+    const { getAction } = await import('./actions');
+    const s = { ...newGame(1), money: 5000, hour: 10 };
+    expect(getAction('biz_buy_dog_walking')!.unavailableReason(s)).toBe('Needs a dog.');
+    expect(getAction('biz_buy_dog_walking')!.unavailableReason({ ...s, tags: [...s.tags, 'has_dog'] })).toBeNull();
   });
 });

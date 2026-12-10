@@ -15,7 +15,7 @@ const FLOW_LABELS: Record<string, { icon: string; label: string }> = {
   living: { icon: '🏠', label: 'Living costs' },
   odd: { icon: '🪙', label: 'Odd jobs, gigs and begging' },
   daily: { icon: '🍽️', label: 'Food and daily life' },
-  savings: { icon: '🏦', label: 'Taken from your savings' },
+  savings: { icon: '🏦', label: 'To or from your savings' },
   fun: { icon: '🎉', label: 'Going out and fun' },
   hobbies: { icon: '🎨', label: 'Hobbies and talents' },
   shopping: { icon: '🛍️', label: 'Shopping' },

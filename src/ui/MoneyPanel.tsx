@@ -3,18 +3,20 @@
 
 import { expectedProfit, isRental, SIZE_NAMES, STAFF_NEEDED } from '../engine/business';
 import { BUSINESSES } from '../engine/content';
-import { ACCOUNTS, accountBlocker, balance, debts, houseValue, netWorth, type AccountId } from '../engine/money';
+import { ACCOUNTS, accountBlocker, AUTO_SAVE_OPTIONS, autoSaveLimit, balance, debts, houseValue, netWorth, setAutoSave, type AccountId } from '../engine/money';
 import type { GameState } from '../engine/types';
 import { financiallyFree, weeklyIncome } from '../engine/income';
 
 interface Props {
   state: GameState;
   onMove: (account: AccountId, amount: number) => void;
+  /** Change a setting (auto-save) without passing time. */
+  onChange?: (next: (s: GameState) => GameState) => void;
 }
 
 const fmt = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString()}`;
 
-export function MoneyPanel({ state, onMove }: Props) {
+export function MoneyPanel({ state, onMove, onChange }: Props) {
   const house = houseValue(state);
   const owed = debts(state);
 
@@ -33,6 +35,33 @@ export function MoneyPanel({ state, onMove }: Props) {
       </div>
 
       <IncomeCard state={state} />
+
+      {/* Cash at home can be stolen; savings can't. */}
+      <div className="account">
+        <div className="account-head">
+          <div>
+            <div className="account-name">🏦 Auto-save</div>
+            <div className="account-hint">
+              {accountBlocker(state, 'savings') ??
+                (autoSaveLimit(state)
+                  ? `Every payday, cash above ${fmt(autoSaveLimit(state))} goes into savings. Keep at most:`
+                  : 'Off. Cash at home can be stolen: a break-in takes 30% of it. Keep at most:')}
+            </div>
+          </div>
+        </div>
+        <div className="account-btns">
+          {AUTO_SAVE_OPTIONS.map((limit) => (
+            <button
+              key={limit}
+              className={`chip-btn ${autoSaveLimit(state) === limit ? 'on' : ''}`}
+              disabled={!onChange || accountBlocker(state, 'savings') !== null}
+              onClick={() => onChange?.((s) => setAutoSave(s, limit))}
+            >
+              {limit === 0 ? 'Off' : `$${limit >= 1000 ? `${limit / 1000}k` : limit}`}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {ACCOUNTS.map((a) => {
         const blocked = accountBlocker(state, a.id);

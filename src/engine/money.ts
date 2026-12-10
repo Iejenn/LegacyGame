@@ -10,6 +10,7 @@
 
 import { HOUSE_TAGS } from './purchases';
 import { dayRoll } from './rng';
+import { weekday } from './calendar';
 import type { ActionDef } from './actions';
 import type { Bill, GameState, LogEntry } from './types';
 
@@ -62,6 +63,21 @@ export function moveMoney(s: GameState, id: AccountId, amount: number): GameStat
     { ...s, money: s.money - delta, counters: { ...s.counters, [key(id)]: current + delta } },
     delta > 0 ? `You put $${delta.toLocaleString()} into your ${name}.` : `You take $${(-delta).toLocaleString()} out of your ${name}.`,
   );
+}
+
+// ---------- Auto-save ----------
+// Cash at home can be stolen (a break-in takes 30% of it). Auto-save moves
+// everything above your limit into savings every payday (Saturday midnight).
+
+/** Limits you can pick in the Money app (0 = off). */
+export const AUTO_SAVE_OPTIONS = [0, 1000, 2500, 5000, 10000];
+export const autoSaveLimit = (s: GameState) => s.counters.autosave ?? 0;
+export const setAutoSave = (s: GameState, limit: number): GameState => ({ ...s, counters: { ...s.counters, autosave: limit } });
+
+export function processAutoSaveAtMidnight(s: GameState): GameState {
+  const limit = autoSaveLimit(s);
+  if (!limit || weekday(s.day) !== 5 || s.money <= limit || accountBlocker(s, 'savings') !== null) return s;
+  return moveMoney(s, 'savings', s.money - limit);
 }
 
 /** Every 30 days: interest, market moves, house prices. */

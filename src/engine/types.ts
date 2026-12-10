@@ -372,7 +372,7 @@ export interface StoryletDef {
   effects: Effects;
   /** Optional: effect where money is lost as a fraction of current cash. */
   loseMoneyFraction?: number;
-  /** Cap on loseMoneyFraction (default STOLEN_MAX in tick.ts). */
+  /** Optional cap on loseMoneyFraction (no cap by default: keep your money in the bank). */
   loseMoneyMax?: number;
   /** If set, the game pauses and you pick one. */
   choices?: ChoiceDef[];

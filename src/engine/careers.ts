@@ -66,6 +66,9 @@ export const TAG_NAMES: Record<string, string> = {
   has_degree_law: 'a law degree',
   has_degree_cs: 'a computer science degree',
   has_trainer_cert: 'a personal trainer certificate',
+  has_dog: 'a dog',
+  has_camera: 'a camera',
+  has_car: 'a car',
 };
 
 const FORBID_NAMES: Record<string, string> = { has_record: 'a clean criminal record' };
