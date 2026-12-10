@@ -35,12 +35,17 @@ describe('economy', () => {
     expect(s.bills[0].amount).toBe(113); // $110 + 3%
   });
 
-  it('things wear out', () => {
-    let s = tick(base({ hour: 10, money: 1000 }), 'buy_bike');
-    expect(s.tags).toContain('has_bike');
-    s = processEconomyAtMidnight({ ...s, day: s.day + 5 * 365 + 1 });
-    expect(s.tags).not.toContain('has_bike');
-    expect(s.inventory).not.toContain('bike');
+  it('things wear out: with the cash a new one is bought for you, without it it is gone', () => {
+    const bought = tick(base({ hour: 10, money: 1000 }), 'buy_bike');
+    expect(bought.tags).toContain('has_bike');
+    const replaced = processEconomyAtMidnight({ ...bought, day: bought.day + 5 * 365 + 1 });
+    expect(replaced.tags).toContain('has_bike');
+    expect(replaced.log.some((l) => l.text.includes('wore out, so you got a new one (−$60)'))).toBe(true);
+    expect(replaced.money).toBeLessThanOrEqual(bought.money - 60);
+    expect(replaced.counters.bought_bike).toBe(bought.day + 5 * 365 + 1);
+    const broke = processEconomyAtMidnight({ ...bought, money: 10, day: bought.day + 5 * 365 + 1 });
+    expect(broke.tags).not.toContain('has_bike');
+    expect(broke.inventory).not.toContain('bike');
   });
 
   it('your phone never wears out: every app lives on it', () => {

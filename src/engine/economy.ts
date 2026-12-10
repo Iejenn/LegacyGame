@@ -159,9 +159,19 @@ function wearAndTear(s: GameState): GameState {
     const bought = st.counters[`bought_${id}`];
     if (!item?.lifespanYears || bought === undefined) continue;
     const left = item.lifespanYears * 365 - (st.day - bought);
-    // A month's notice, so it doesn't feel like it vanished.
-    if (left === 30) st = log(st, `Your ${item.name.toLowerCase()} is on its last legs. It'll give up within a month.`, 'warning');
+    // A month's notice, only when you couldn't afford a new one (otherwise it's replaced, see below).
+    if (left === 30 && st.money < item.price * 2) st = log(st, `Your ${item.name.toLowerCase()} is on its last legs. It'll give up within a month.`, 'warning');
     if (left > 0) continue;
+    // Worn out: if you have the cash, a new one is bought for you. Nobody wants
+    // to rebuy drumsticks by hand every year.
+    if (st.money >= item.price) {
+      st = log(
+        { ...st, money: st.money - item.price, counters: { ...st.counters, [`bought_${id}`]: st.day } },
+        `${item.icon} Your ${item.name.toLowerCase()} wore out, so you got a new one (−$${item.price}).`,
+        'action',
+      );
+      continue;
+    }
     const granted = item.grants;
     // Keep tags another item still provides (e.g. a car is also a vehicle).
     const stillGranted = new Set(
@@ -173,7 +183,7 @@ function wearAndTear(s: GameState): GameState {
       inventory: st.inventory.filter((x) => x !== id),
       tags: st.tags.filter((t) => !granted.includes(t) || stillGranted.has(t)),
     };
-    st = log(st, `Your ${item.name.toLowerCase()} finally gives up after years of use. Time for a new one?`, 'warning');
+    st = log(st, `Your ${item.name.toLowerCase()} finally gives up, and you can't afford a new one ($${item.price}). Buy one in the Shop later.`, 'warning');
   }
   // Clothes wear out.
   const clothesDay = st.counters.clothes_day ?? 1;
