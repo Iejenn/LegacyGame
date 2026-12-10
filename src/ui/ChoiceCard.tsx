@@ -4,7 +4,6 @@
 import { getStorylet } from '../engine/content';
 import { choiceBlocker, fillNames } from '../engine/tick';
 import type { GameState } from '../engine/types';
-import { eventPerson } from '../engine/wazzapp';
 
 interface Props {
   state: GameState;
@@ -14,12 +13,9 @@ interface Props {
 export function ChoiceCard({ state, onChoose }: Props) {
   const storylet = state.pendingChoice ? getStorylet(state.pendingChoice) : undefined;
   if (!storylet?.choices) return null;
-  // About someone you know? Then it reads like their Wazzapp message.
-  const who = eventPerson(state, storylet.text);
-
   return (
-    <section className={`choice ${who ? 'choice-chat' : ''}`}>
-      <div className="choice-kicker">{who ? `💬 Wazzapp · ${who.name}` : 'What do you do?'}</div>
+    <section className="choice">
+      <div className="choice-kicker">What do you do?</div>
       <p className="choice-text">{fillNames(state, storylet.text)}</p>
       <div className="choice-options">
         {storylet.choices.map((choice, i) => {

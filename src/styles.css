@@ -782,7 +782,6 @@ html[data-text='large'] body { zoom: 1.12; }
 .wz-actions { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; bottom: 0; padding: 8px 0 2px; background: var(--bg, #0d0d0d); }
 .wz-reply:not(:disabled) { border-color: #1f9d55; color: #7fe0a8; }
 .news-pop.news-text { border-color: rgba(76,194,127,0.6); }
-.choice-chat .choice-kicker { color: #4cc27f; }
 
 /* Faces (ui/Face.tsx) inside round avatars. */
 .wz-avatar { overflow: hidden; background: #2a3140; }
@@ -860,3 +859,10 @@ html[data-text='large'] body { zoom: 1.12; }
 .skip-money { flex: none; font-size: 0.9rem; }
 .skip-money.neg { color: #ff8b8b; }
 .skip-money.pos { color: #7fe0a8; }
+
+/* Talent app: ☆ focus, name and level, progress bar, fame. */
+.talent-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 8px; align-items: center; padding: 4px 0; }
+.talent-focus { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: none; color: #f0c75e; font-size: 16px; cursor: pointer; }
+.talent-focus.on { border-color: #d9a531; background: rgba(217,165,49,0.15); }
+.talent-name { white-space: nowrap; }
+.talent-fame { opacity: 0.6; white-space: nowrap; }

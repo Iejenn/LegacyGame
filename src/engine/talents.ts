@@ -10,7 +10,7 @@
 import { isWorkday } from './calendar';
 import { skillLevel, TAG_NAMES } from './careers';
 import { TALENTS } from './content';
-import { needsSkillText } from './skills';
+import { needsSkillText, skillProgress } from './skills';
 import { worldMod } from './world';
 import type { ActionDef, ActionOutcome } from './actions';
 import type { GameState, GigDef, TalentDef } from './types';
@@ -29,9 +29,25 @@ function practiceXp(s: GameState, talent: TalentDef): number {
 
 const hasAll = (s: GameState, tags: string[] = []) => tags.every((t) => s.tags.includes(t));
 
+// ---------- Focus ----------
+// The talent you're working on: skipping time practises it twice a day
+// (instead of whatever you're already best at).
+export const focusTalent = (s: GameState): TalentDef | undefined => TALENTS[(s.counters.talent_focus ?? 0) - 1];
+export const setFocus = (s: GameState, talentId: string | null): GameState => ({
+  ...s,
+  counters: { ...s.counters, talent_focus: talentId ? TALENTS.findIndex((t) => t.id === talentId) + 1 : 0 },
+});
+
 /** Has the player started this talent (practised or owns the gear)? */
 export function talentStarted(s: GameState, talent: TalentDef): boolean {
   return (s.skills[talent.skill] ?? 0) > 0 || (talent.requiresTags?.length ? hasAll(s, talent.requiresTags) : false);
+}
+
+/** "(+10 · 45% to level 2)" after practising. */
+function progressNote(s: GameState, skill: string, xp: number): string {
+  const after = skillProgress({ ...s, skills: { ...s.skills, [skill]: (s.skills[skill] ?? 0) + xp } }, skill);
+  const before = skillProgress(s, skill);
+  return after.level > before.level ? `(+${xp} · level ${after.level}! 🎉)` : `(+${xp} · ${after.pct}% to level ${after.level + 1})`;
 }
 
 function practiceAction(talent: TalentDef): ActionDef {
@@ -63,9 +79,12 @@ function practiceAction(talent: TalentDef): ActionDef {
             [`practice_count_${talent.id}`]: sameDay ? 1 : -(s.counters[`practice_count_${talent.id}`] ?? 0) + 1,
           },
         },
-        text: kit
-          ? 'You practise on your own kit. It sounds enormous in the small room.'
-          : `You practise ${talent.name.toLowerCase()}. ${skillLevel(s, talent.skill) < 2 ? 'Rough, but getting better.' : 'It flows more easily now.'}`,
+        // Show the progress, so practising never feels like nothing happened.
+        text: `${
+          kit
+            ? 'You practise on your own kit. It sounds enormous in the small room.'
+            : `You practise ${talent.name.toLowerCase()}. ${skillLevel(s, talent.skill) < 2 ? 'Rough, but getting better.' : 'It flows more easily now.'}`
+        } ${progressNote(s, talent.skill, xp)}`,
       };
     },
   };

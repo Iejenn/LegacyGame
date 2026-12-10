@@ -9,6 +9,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15.3',
+    title: 'Just texts, and focus',
+    notes: [
+      '⭐ Talent focus: tap ☆ next to a talent in the Talent app. Skipping time then practises that one twice a day (before, it always picked the talent you were already best at).',
+      '📊 Talent bars now show progress to the next level (fame is the number next to them), and practising says what you gained: "+10 · 45% to level 2".',
+      '💬 Wazzapp chats hold only real texts now: their messages, your replies and what you send. Events with family and friends ("Drew calls. The boiler broke…") stay in your Diary instead of filling up the chat as story lines. Old saves are cleaned up.',
+    ],
+  },
+  {
     version: '0.15.2',
     title: 'Real conversations',
     notes: [

@@ -10,6 +10,7 @@
 // shops or takes risks. Skipping is fast, but you miss opportunities.
 
 import { getAction } from './actions';
+import { focusTalent } from './talents';
 import { isWorkday } from './calendar';
 import { COURSES, getCareer, getStorylet, TALENTS } from './content';
 import { isJailed } from './crime';
@@ -142,8 +143,15 @@ export function routineAction(s: GameState): string {
   if (needsCash(s) && can(s, 'day_labour')) return 'day_labour';
   // About to have a shift? Wait for it instead of wandering off.
   if (s.job && s.hour >= 4 && s.hour < 9 && !can(s, 'work_shift')) return 'wait';
+  // Your focus talent (Talent app ⭐): practised twice a day while you skip.
+  const focus = focusTalent(s);
+  if (focus && !sick && !classLater(s) && s.hour >= 9 && s.hour <= 21 && n.energy >= 25 && n.food >= 25) {
+    const sameDay = s.counters[`practice_day_${focus.id}`] === s.day;
+    const done = sameDay ? (s.counters[`practice_count_${focus.id}`] ?? 0) : 0;
+    if (done < 2 && can(s, `practice_${focus.id}`)) return `practice_${focus.id}`;
+  }
   // An evening (before begging takes it): practise your favourite talent once a day, so hobbies keep growing while you skip.
-  if (!sick && !classLater(s) && s.hour >= 15 && s.hour <= 20 && n.energy >= 55 && n.food >= 30) {
+  if (!focus && !sick && !classLater(s) && s.hour >= 15 && s.hour <= 20 && n.energy >= 55 && n.food >= 30) {
     const favourite = TALENTS.filter((t) => (s.skills[t.skill] ?? 0) > 0 && s.counters[`practice_day_${t.id}`] !== s.day)
       .sort((a, b) => (s.skills[b.skill] ?? 0) - (s.skills[a.skill] ?? 0))
       .find((t) => can(s, `practice_${t.id}`));

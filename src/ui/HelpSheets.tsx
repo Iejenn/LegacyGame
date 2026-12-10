@@ -84,8 +84,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       </p>
       <p className="sheet-text">
         <strong>💬 Wazzapp</strong>: the people you know text you now and then. Answering costs no time and keeps you
-        close; some ask for money. Events with someone you know show up in their chat, and from a chat you can send a
-        message, hang out or ask them for help. Your <strong>📖 Diary</strong> keeps the whole story.
+        close; some ask for money. From a chat you can send a message, hang out or ask them for help. Your <strong>📖 Diary</strong> keeps the whole story.
       </p>
 
       <h3>A long life</h3>

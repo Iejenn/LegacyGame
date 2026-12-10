@@ -14,7 +14,7 @@ import { freshFirstName, isFamily, rollOccupation } from './family';
 import { getCareer } from './content';
 import { carBonus } from './wealth';
 import { Rng } from './rng';
-import { addMessage, markRead } from './wazzapp';
+import { markRead } from './wazzapp';
 import type { ActionDef } from './actions';
 import type { Personality } from './types';
 import type { Bill, Effects, GameState, LogEntry, Person, PersonRole } from './types';
@@ -614,9 +614,9 @@ export function interact(state: GameState, personId: number, kind: InteractionKi
   const { s, text } = interaction.run(state, person, rng);
   // Time with people trains Social a little, whatever you do together.
   const social = { ...s.skills, people: (s.skills.people ?? 0) + 6 };
-  // What you did together also goes in your Wazzapp chat with them.
-  const noted = addMessage(markRead({ ...s, skills: social }, personId), { personId, from: 'note', text });
-  return { ...log(noted, text, 'action'), rngState: rng.state };
+  // Seeing them counts as reading their texts. (What you did stays in the Diary, not the chat.)
+  const seen = markRead({ ...s, skills: social }, personId);
+  return { ...log(seen, text, 'action'), rngState: rng.state };
 }
 
 // ---------- Weekly and daily life ----------
