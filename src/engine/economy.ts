@@ -150,6 +150,8 @@ function medicalEvent(s: GameState): GameState {
 // ---------- 6. Wear and tear ----------
 
 const CLOTHES_WEAR_DAYS = 240;
+/** What new clothes cost (buy_clothes and the automatic replacement). */
+const CLOTHES_PRICE = 60;
 
 function wearAndTear(s: GameState): GameState {
   let st = s;
@@ -159,9 +161,19 @@ function wearAndTear(s: GameState): GameState {
     const bought = st.counters[`bought_${id}`];
     if (!item?.lifespanYears || bought === undefined) continue;
     const left = item.lifespanYears * 365 - (st.day - bought);
-    // A month's notice, so it doesn't feel like it vanished.
-    if (left === 30) st = log(st, `Your ${item.name.toLowerCase()} is on its last legs. It'll give up within a month.`, 'warning');
+    // A month's notice, only when you couldn't afford a new one (otherwise it's replaced, see below).
+    if (left === 30 && st.money < item.price * 2) st = log(st, `Your ${item.name.toLowerCase()} is on its last legs. It'll give up within a month.`, 'warning');
     if (left > 0) continue;
+    // Worn out: if you have the cash, a new one is bought for you. Nobody wants
+    // to rebuy drumsticks by hand every year.
+    if (st.money >= item.price) {
+      st = log(
+        { ...st, money: st.money - item.price, counters: { ...st.counters, [`bought_${id}`]: st.day } },
+        `${item.icon} Your ${item.name.toLowerCase()} wore out, so you got a new one (−$${item.price}).`,
+        'action',
+      );
+      continue;
+    }
     const granted = item.grants;
     // Keep tags another item still provides (e.g. a car is also a vehicle).
     const stillGranted = new Set(
@@ -173,12 +185,20 @@ function wearAndTear(s: GameState): GameState {
       inventory: st.inventory.filter((x) => x !== id),
       tags: st.tags.filter((t) => !granted.includes(t) || stillGranted.has(t)),
     };
-    st = log(st, `Your ${item.name.toLowerCase()} finally gives up after years of use. Time for a new one?`, 'warning');
+    st = log(st, `Your ${item.name.toLowerCase()} finally gives up, and you can't afford a new one ($${item.price}). Buy one in the Shop later.`, 'warning');
   }
   // Clothes wear out.
   const clothesDay = st.counters.clothes_day ?? 1;
   if (st.day - clothesDay >= CLOTHES_WEAR_DAYS && !st.tags.includes('worn_clothes')) {
-    st = log({ ...st, tags: [...st.tags, 'worn_clothes'] }, 'Your clothes are worn thin and faded. People notice.', 'action');
+    // Same as gear: new clothes are bought for you when you have the cash.
+    st =
+      st.money >= CLOTHES_PRICE
+        ? log(
+            { ...st, money: st.money - CLOTHES_PRICE, counters: { ...st.counters, clothes_day: st.day } },
+            `👕 Your clothes were worn thin, so you bought new ones (−$${CLOTHES_PRICE}).`,
+            'action',
+          )
+        : log({ ...st, tags: [...st.tags, 'worn_clothes'] }, 'Your clothes are worn thin and faded. People notice.', 'action');
   }
   return st;
 }
@@ -216,14 +236,14 @@ export const ECONOMY_ACTIONS: ActionDef[] = [
     hint: 'Worn-out clothes hurt interviews and work',
     unavailableReason: (s) => {
       if (s.hour < 9 || s.hour >= 20) return 'Shops are open 9:00–20:00.';
-      if (s.money < 60) return 'You need $60.';
+      if (s.money < CLOTHES_PRICE) return `You need $${CLOTHES_PRICE}.`;
       return null;
     },
     resolve: (s) => ({
       hours: 1,
       mode: 'awake',
       effects: {
-        money: -60,
+        money: -CLOTHES_PRICE,
         removeTags: ['worn_clothes'],
         counters: { clothes_day: s.day - (s.counters.clothes_day ?? 1) },
         needs: { mood: 5 },

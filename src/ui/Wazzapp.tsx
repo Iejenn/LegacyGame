@@ -6,7 +6,10 @@ import { useEffect, useRef } from 'react';
 import { interactionsFor, type InteractionKind } from '../engine/people';
 import { chatOf, messageBlocker, openText, replyBlocker, unreadCount, type ReplyKind } from '../engine/wazzapp';
 import type { GameState, Person } from '../engine/types';
-import { shortDate } from '../engine/calendar';
+import { shortDate, yearOf } from '../engine/calendar';
+
+/** "Fri 19 Mar", with the year when it's not this year ("Fri 19 Mar 2026"). */
+const chatDate = (day: number, today: number) => (yearOf(day) === yearOf(today) ? shortDate(day) : `${shortDate(day)} ${yearOf(day)}`);
 import { closerLine, personLine, roleLabel } from './people';
 import { Face } from './Face';
 import { personLook } from '../engine/looks';
@@ -59,7 +62,7 @@ function ChatList({ state, onOpenChat }: Props) {
             <span className="wz-row-main">
               <span className="wz-row-top">
                 <strong>{p.name}</strong>
-                <small>{m ? (m.day === state.day ? hh(m.hour) : shortDate(m.day)) : roleLabel(p)}</small>
+                <small>{m ? (m.day === state.day ? hh(m.hour) : chatDate(m.day, state.day)) : roleLabel(p)}</small>
               </span>
               <span className="wz-row-bottom">
                 <span className={`wz-preview ${unread ? 'unread' : ''}`}>
@@ -81,9 +84,17 @@ function Chat({ state, person, onOpenChat, onReply, onMessage, onInteract }: Pro
   const end = useRef<HTMLDivElement>(null);
   // Braces matter: newer browsers make scrollIntoView return a Promise, and an
   // effect that returns something that isn't a function crashes React (black screen).
+  // Scroll down on every new line. (Keyed on the last message, not the count:
+  // a long chat shows the newest 80, so the count stops changing.)
+  const last = chat[chat.length - 1];
+  const lastKey = last ? `${last.day}-${last.hour}-${last.from}-${last.text}` : '';
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
-  }, [chat.length]);
+    // Scroll the whole sheet to its very bottom, so the newest bubble sits
+    // above the buttons instead of behind them.
+    const scroller = end.current?.closest('.app-sheet-body');
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    else end.current?.scrollIntoView({ block: 'end' });
+  }, [lastKey]);
   const replies: { kind: ReplyKind; label: string }[] = open?.asks
     ? [
         { kind: 'send', label: `💸 Send $${open.asks}` },
@@ -120,7 +131,7 @@ function Chat({ state, person, onOpenChat, onReply, onMessage, onInteract }: Pro
           const day = m.day !== lastDay ? (lastDay = m.day) : null;
           return (
             <div key={i} className="wz-line">
-              {day !== null && <div className="wz-day">{shortDate(day)}</div>}
+              {day !== null && <div className="wz-day">{chatDate(day, state.day)}</div>}
               <div className={`wz-bubble wz-${m.from}`}>
                 {m.text}
                 {m.from !== 'note' && <small>{hh(m.hour)}</small>}

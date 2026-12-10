@@ -35,12 +35,17 @@ describe('economy', () => {
     expect(s.bills[0].amount).toBe(113); // $110 + 3%
   });
 
-  it('things wear out', () => {
-    let s = tick(base({ hour: 10, money: 1000 }), 'buy_bike');
-    expect(s.tags).toContain('has_bike');
-    s = processEconomyAtMidnight({ ...s, day: s.day + 5 * 365 + 1 });
-    expect(s.tags).not.toContain('has_bike');
-    expect(s.inventory).not.toContain('bike');
+  it('things wear out: with the cash a new one is bought for you, without it it is gone', () => {
+    const bought = tick(base({ hour: 10, money: 1000 }), 'buy_bike');
+    expect(bought.tags).toContain('has_bike');
+    const replaced = processEconomyAtMidnight({ ...bought, day: bought.day + 5 * 365 + 1 });
+    expect(replaced.tags).toContain('has_bike');
+    expect(replaced.log.some((l) => l.text.includes('wore out, so you got a new one (−$60)'))).toBe(true);
+    expect(replaced.money).toBeLessThanOrEqual(bought.money - 60);
+    expect(replaced.counters.bought_bike).toBe(bought.day + 5 * 365 + 1);
+    const broke = processEconomyAtMidnight({ ...bought, money: 10, day: bought.day + 5 * 365 + 1 });
+    expect(broke.tags).not.toContain('has_bike');
+    expect(broke.inventory).not.toContain('bike');
   });
 
   it('your phone never wears out: every app lives on it', () => {
@@ -50,7 +55,8 @@ describe('economy', () => {
   });
 
   it('clothes wear out and new ones fix it', () => {
-    let s = processEconomyAtMidnight(base({ day: 300 }));
+    // Too broke for automatic new clothes ($60):
+    let s = processEconomyAtMidnight(base({ day: 300, money: 10 }));
     expect(s.tags).toContain('worn_clothes');
     s = tick({ ...s, hour: 10, money: 100 }, 'buy_clothes');
     expect(s.tags).not.toContain('worn_clothes');
@@ -61,13 +67,26 @@ describe('economy', () => {
     let insured = 0;
     let events = 0;
     for (let day = 2; day < 4000; day++) {
-      const a = processEconomyAtMidnight(base({ day, money: 10000, startAge: 50 }));
-      const b = processEconomyAtMidnight(base({ day, money: 10000, startAge: 50, tags: ['has_health_insurance'] }));
+      // Fresh clothes, so only illness costs money here.
+      const fresh = { day, money: 10000, startAge: 50 };
+      const a = processEconomyAtMidnight({ ...base(fresh), counters: { ...base(fresh).counters, clothes_day: day } });
+      const b = processEconomyAtMidnight({ ...base({ ...fresh, tags: ['has_health_insurance'] }), counters: { ...base(fresh).counters, clothes_day: day } });
       if (a.money < 10000) events++;
       uninsured += 10000 - a.money;
       insured += 10000 - b.money;
     }
     expect(events).toBeGreaterThan(5);
     expect(insured).toBeLessThan(uninsured / 5);
+  });
+});
+
+describe('clothes', () => {
+  it('worn clothes are replaced when you have $60, otherwise you look shabby', () => {
+    const s = { ...newGame(1), counters: { ...newGame(1).counters, clothes_day: 1 } };
+    const rich = processEconomyAtMidnight({ ...s, money: 500, day: 1 + 240 });
+    expect(rich.tags).not.toContain('worn_clothes');
+    expect(rich.counters.clothes_day).toBe(241);
+    const poor = processEconomyAtMidnight({ ...s, money: 10, day: 1 + 240 });
+    expect(poor.tags).toContain('worn_clothes');
   });
 });

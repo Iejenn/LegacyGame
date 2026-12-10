@@ -866,3 +866,6 @@ html[data-text='large'] body { zoom: 1.12; }
 .talent-focus.on { border-color: #d9a531; background: rgba(217,165,49,0.15); }
 .talent-name { white-space: nowrap; }
 .talent-fame { opacity: 0.6; white-space: nowrap; }
+
+/* Room under the last bubble, so the sticky buttons never cover it. */
+.wz-bubbles { padding-bottom: 72px; }
