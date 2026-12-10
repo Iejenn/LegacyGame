@@ -7,7 +7,7 @@
 // written straight onto that future adult. At 18 the overlay goes away and
 // the normal game starts.
 
-import { moveInWithParents, PARENTS_BOARD, ROOM_TAGS } from './home';
+import { HOME_IF_CLOSENESS, moveInWithParents, PARENTS_BOARD, ROOM_TAGS } from './home';
 import { withPhone } from './wazzapp';
 import { addPerson } from './people';
 import { freshFirstName } from './family';
@@ -662,7 +662,7 @@ export function finishChildhood(s: GameState, skipped = false): GameState {
   // A new life starts adult life at home ($50 a week), unless it's Rags to
   // riches or you grew up so far apart from your parents that they won't have you.
   const parent = out.people.filter((p) => p.role === 'parent').sort((a, b) => b.closeness - a.closeness)[0];
-  const home = c.fresh && s.challenge !== 'broke' && !!parent && parent.closeness >= 15;
+  const home = c.fresh && s.challenge !== 'broke' && !!parent && parent.closeness >= HOME_IF_CLOSENESS;
   if (c.fresh) {
     out = home
       ? moveInWithParents(out)

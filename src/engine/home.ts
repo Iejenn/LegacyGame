@@ -11,6 +11,10 @@ export const ROOM_TAGS = ['has_address', 'has_bed', 'has_power_outlet', 'has_sho
 // Most lives start at 18 still living at home (not Rags to riches, not
 // without parents). It's cheap, but it isn't yours: moving out is a goal.
 
+/** Any living parent takes you in at 18 (Ian: only Rags to riches starts on the street).
+ *  Raise this to let bad relationships mean a street start again. */
+export const HOME_IF_CLOSENESS = 0;
+
 /** What your parents ask each week for food and a bed. */
 export const PARENTS_BOARD = 50;
 export const atParents = (s: GameState) => s.tags.includes('lives_with_parent');

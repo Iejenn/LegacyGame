@@ -20,6 +20,9 @@ export const ROLE_LABEL: Record<PersonRole, string> = {
   rival: 'Rival at work',
 };
 
+/** "Match" for a Spark match you haven't asked out yet; otherwise their role. */
+export const roleLabel = (p: Person) => (p.metAt === 'Spark' && p.role === 'friend' ? 'Match' : ROLE_LABEL[p.role]);
+
 /** "Not close enough (closeness 45+)" → 45. */
 const closenessGate = (blocker: string | null) => {
   const m = blocker?.match(/closeness (\d+)\+/);
@@ -29,7 +32,7 @@ const closenessGate = (blocker: string | null) => {
 /** One line about someone: who they are to you, age, where you met, job, character. */
 export function personLine(state: GameState, p: Person): string {
   return [
-    `${GENDER_ICON[genderOf(p)]} ${ROLE_LABEL[p.role]}`,
+    `${GENDER_ICON[genderOf(p)]} ${roleLabel(p)}`,
     String(personAge(state, p)),
     p.metAt !== 'home' && p.metAt !== 'birth' ? `met at ${p.metAt}` : '',
     personAge(state, p) >= 18 ? (occupationLabel(p.occupation) ?? '') : '',

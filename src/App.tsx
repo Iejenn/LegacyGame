@@ -174,6 +174,11 @@ export default function App() {
   // New events, warnings and texts pop up briefly; actions show in the app
   // itself, and skips are covered by the skip summary (texts wait in Wazzapp).
   const lastMsg = useRef<ChatMessage | undefined>(undefined);
+  // The chat on screen right now: no popup for texts you're already reading.
+  const openChatRef = useRef<number | null>(null);
+  useEffect(() => {
+    openChatRef.current = wazzOpen ? chatId : null;
+  }, [wazzOpen, chatId]);
   useEffect(() => {
     const log = state?.log ?? [];
     const msgs = state?.messages ?? [];
@@ -193,7 +198,7 @@ export default function App() {
       .map((e) => ({ text: e.text, kind: e.kind }));
     const mFrom = lastM ? msgs.lastIndexOf(lastM) : -1;
     for (const m of msgs.slice(mFrom + 1)) {
-      if (m.from !== 'them' || !m.unread) continue;
+      if (m.from !== 'them' || !m.unread || m.personId === openChatRef.current) continue;
       const who = state?.people.find((p) => p.id === m.personId);
       if (who) fresh.push({ text: `💬 ${who.name.split(' ')[0]}: ${m.text}`, kind: 'text', chat: who.id });
     }

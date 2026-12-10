@@ -852,3 +852,11 @@ html[data-text='large'] body { zoom: 1.12; }
 .phone-recent .app-label { font-size: 11px; }
 .phone-recent .app-dot { width: 8px; height: 8px; top: -2px; right: -2px; border-width: 1.5px; }
 @media (max-width: 420px) { .phone-recent .app-tile { width: 30px; height: 30px; font-size: 15px; } }
+
+/* Skip summary: each moment with what it cost or earned on the right. */
+.skip-list li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.skip-list li.warn > span:first-child { color: #f0b35a; }
+.skip-count { opacity: 0.55; font-size: 0.85em; }
+.skip-money { flex: none; font-size: 0.9rem; }
+.skip-money.neg { color: #ff8b8b; }
+.skip-money.pos { color: #7fe0a8; }

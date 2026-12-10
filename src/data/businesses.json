@@ -5,10 +5,9 @@
     "icon": "🐕",
     "price": 500,
     "requiresTags": [
-      "has_dog",
-      "has_phone"
+      "has_dog"
     ],
-    "requiresText": "Needs a dog (to show you know dogs) and a phone for bookings.",
+    "requiresText": "Needs a dog (to show you know dogs).",
     "revenue": 500,
     "costs": 380,
     "managerCost": 30,

@@ -15,18 +15,37 @@ const FLOW_LABELS: Record<string, { icon: string; label: string }> = {
   living: { icon: '🏠', label: 'Living costs' },
   odd: { icon: '🪙', label: 'Odd jobs, gigs and begging' },
   daily: { icon: '🍽️', label: 'Food and daily life' },
-  other: { icon: '✨', label: 'Everything else' },
+  savings: { icon: '🏦', label: 'To or from your savings' },
+  fun: { icon: '🎉', label: 'Going out and fun' },
+  hobbies: { icon: '🎨', label: 'Hobbies and talents' },
+  shopping: { icon: '🛍️', label: 'Shopping' },
+  school: { icon: '🎓', label: 'School and courses' },
+  staff: { icon: '🛎️', label: 'Household staff' },
+  luxury: { icon: '🏡', label: 'Homes, cars and luxury' },
+  kids: { icon: '👪', label: 'Kids and family' },
+  pets: { icon: '🐾', label: 'Pets' },
+  health: { icon: '🩺', label: 'Health and doctors' },
+  people: { icon: '❤️', label: 'People in your life' },
+  gifts: { icon: '🎂', label: 'Birthdays and gifts' },
+  crime: { icon: '🕶️', label: 'Crime' },
+  estate: { icon: '⚖️', label: 'Inheritance' },
+  // Things that happened (listed below the money) and small bits.
+  other: { icon: '✨', label: 'Other' },
 };
 
 const money = (n: number) => `${n < 0 ? '−' : '+'}$${Math.abs(n).toLocaleString()}`;
-const SHOWN = 4;
+/** The biggest moments shown before "Everything that happened". */
+const SHOWN = 5;
 
 export function SkipSummary({ state, report, onClose }: { state: GameState; report: SkipReport; onClose: () => void }) {
   const [all, setAll] = useState(false);
   const net = report.moneyTo - report.moneyFrom;
-  const flows = [...report.flows].sort((a, b) => b.amount - a.amount);
+  // Biggest amounts first, in or out: that's what explains the total.
+  const flows = [...report.flows].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
   const biggest = Math.max(1, ...flows.map((f) => Math.abs(f.amount)));
-  const highlights = all ? report.highlights : report.highlights.slice(-SHOWN);
+  // Older saves have only the plain list; newer ones are merged and ranked by impact.
+  const moments = report.moments ?? report.highlights.map((text) => ({ text, money: 0, count: 1, warning: false }));
+  const shown = all ? moments : moments.slice(0, SHOWN);
   const days = report.toDay - report.fromDay;
   const title = report.length === 'year' ? 'A year later' : report.length === 'month' ? 'A month later' : 'A week later';
 
@@ -71,16 +90,25 @@ export function SkipSummary({ state, report, onClose }: { state: GameState; repo
         </div>
       </div>
 
-      {(report.highlights.length > 0 || report.reason) && (
+      {(moments.length > 0 || report.reason) && (
         <div className="skip-card">
+          <div className="skip-card-head">
+            <span>{all ? 'EVERYTHING THAT HAPPENED' : 'WHAT MATTERED MOST'}</span>
+          </div>
           <ul className="skip-list">
-            {highlights.map((h, i) => (
-              <li key={i}>{h}</li>
+            {shown.map((m) => (
+              <li key={m.text} className={m.warning ? 'warn' : ''}>
+                <span>
+                  {m.text}
+                  {m.count > 1 && <span className="skip-count"> ×{m.count}</span>}
+                </span>
+                {m.money !== 0 && <strong className={`skip-money ${m.money < 0 ? 'neg' : 'pos'}`}>{money(m.money)}</strong>}
+              </li>
             ))}
           </ul>
-          {report.highlights.length > SHOWN && (
+          {moments.length > SHOWN && (
             <button className="link-btn" onClick={() => setAll(!all)}>
-              {all ? '▴ Show less' : `▾ Everything that happened (${report.highlights.length})`}
+              {all ? '▴ Show less' : `▾ Everything that happened (${moments.length})`}
             </button>
           )}
           {report.reason && <div className="skip-paused">⏸ Stopped early: {report.reason}</div>}

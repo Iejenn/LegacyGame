@@ -9,6 +9,21 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15.2',
+    title: 'Real conversations',
+    notes: [
+      '💬 Chats make sense now: every text comes with answers that fit it, and "Send a message" depends on where you stand. A new Spark match gets "So what do you do for fun?", a friend you haven\'t seen in weeks gets a catch-up, and they answer what you actually said.',
+      '🔕 No more exploding chats after a long skip: people wait two weeks for your answer before texting again, and stop after two unanswered texts until you reply. Old saves are tidied up (at most two unread per person).',
+      '🔥 Spark matches show as "Match" until you ask them out. No popup for a text in the chat you\'re already reading.',
+      '⏩ The skip summary explains your money: named lines (savings, staff, homes and cars, kids, health, fun, hobbies…), biggest first, and "Other" for things that happened. Below it, "What mattered most" lists events by money impact, with repeats merged (×3).',
+      '🏦 Auto-save (Money app): every payday, cash above your limit goes into savings. A break-in takes 30% of the cash you keep at home, so with $38,000 under the mattress that\'s $11,000 gone. Savings are safe.',
+      '⏸ Week, month and year skips only stop for big things: losing your job or home, jail, a birth, a death, your health dropping low. Small choices are made for you (the safe option), and "overweight" no longer stops a skip.',
+      '🐕 Businesses only name what you\'re missing ("Needs a dog."), and dog walking no longer asks for a phone (you always have one).',
+      '⚖️ Losing weight resets the junk-food count, so you don\'t flip back to "overweight" the next week.',
+      '🏡 Every life with a living parent now starts at home (only Rags to riches, foster kids and Alone start on the street). Skipping time no longer has you begging on the street while you live at home.',
+    ],
+  },
+  {
     version: '0.15.1',
     title: 'Home first',
     notes: [

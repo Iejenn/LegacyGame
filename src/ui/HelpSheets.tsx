@@ -65,9 +65,9 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       <h3>Time</h3>
       <p className="sheet-text">
         Every action takes hours. Shops, kitchens and employers keep opening times. A 🔒 on a tile always says what's
-        missing. <strong>Day / Week</strong> runs your routine (eat, sleep, work, class) and stops as soon as
-        something needs you. <strong>Month / Year</strong> make small decisions for you (the safe choice) and only stop
-        for things that matter.
+        missing. <strong>Day</strong> runs your routine (eat, sleep, work, class) and stops as soon as something needs
+        you. <strong>Week / Month / Year</strong> make small decisions for you (the safe choice) and only stop for big
+        things: losing your job or home, jail, a birth, a death, or your health getting low.
       </p>
 
       <h3>People</h3>

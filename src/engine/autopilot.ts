@@ -11,10 +11,9 @@
 
 import { getAction } from './actions';
 import { isWorkday } from './calendar';
-import { COURSES, getCareer, getItem, getStorylet, TALENTS } from './content';
+import { COURSES, getCareer, getStorylet, TALENTS } from './content';
 import { isJailed } from './crime';
 import { weeklyLivingCosts } from './economy';
-import { WORLD_EVENTS } from './world';
 import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
 
 // Homeless: keep this much aside for a room before spending on motels.
@@ -160,7 +159,8 @@ export function routineAction(s: GameState): string {
     if (n.energy >= 30 && s.hour <= 18 && can(s, 'walk_park')) return 'walk_park';
     if (n.energy >= 30 && can(s, 'library')) return 'library';
   }
-  if (needsCash(s) && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
+  // Begging is for the street: someone with a home (even at their parents') doesn't sit with a cardboard sign.
+  if (needsCash(s) && !s.tags.includes('has_address') && s.hour >= 8 && s.hour < 20 && n.energy > 30) return 'beg';
   // A healthy routine: a run on free afternoons keeps you fit (health.ts).
   if (!sick && !classLater(s) && s.counters.ran_day !== s.day && n.energy >= 60 && s.hour >= 7 && s.hour <= 19 && can(s, 'go_running')) return 'go_running';
   return 'wait';
@@ -201,6 +201,40 @@ export function pauseReason(entries: LogEntry[], s: GameState, startHealth = 100
 
 /** Cash running low? Dip into savings, then the index fund, then crypto,
  *  so a skip never leaves you starving with money in the bank. */
+/** The skip's story, short: repeats merged, biggest money first, then warnings. */
+export function rankMoments(entries: LogEntry[], moneyOf: Map<LogEntry, number>) {
+  const merged = new Map<string, { text: string; money: number; count: number; warning: boolean }>();
+  for (const e of entries) {
+    const m = merged.get(e.text) ?? { text: e.text, money: 0, count: 0, warning: e.kind === 'warning' };
+    m.money += moneyOf.get(e) ?? 0;
+    m.count++;
+    merged.set(e.text, m);
+  }
+  return [...merged.values()].sort((a, b) => Math.abs(b.money) - Math.abs(a.money) || Number(b.warning) - Number(a.warning) || b.count - a.count);
+}
+
+/** Add money to one line of the skip ledger. */
+function book(s: GameState, key: string, amount: number): GameState {
+  if (!amount) return s;
+  const ledger = s.ledger ?? {};
+  return { ...s, ledger: { ...ledger, [key]: (ledger[key] ?? 0) + amount } };
+}
+const ledgerTotal = (s: GameState) => Object.values(s.ledger ?? {}).reduce((n, v) => n + v, 0);
+
+/** Which summary line the routine's own money goes on, by the action's app. */
+function routineKey(id: string): string {
+  const cat = getAction(id)?.category;
+  if (cat === 'street') return 'odd';
+  if (cat === 'activities') return 'fun';
+  if (cat === 'talent') return 'hobbies';
+  if (cat === 'shop') return 'shopping';
+  if (cat === 'business') return 'business';
+  if (cat === 'study') return 'school';
+  if (cat === 'crime') return 'crime';
+  if (cat === 'work') return 'pay';
+  return 'daily'; // food, care, home and the rest of daily life
+}
+
 function topUpCash(s: GameState): GameState {
   const needed = billsReserve(s) + 60;
   if (s.money >= needed) return s;
@@ -282,11 +316,7 @@ export function safeChoiceIndex(s: GameState): number {
   return [...options].sort((a, b) => cost(a.c) - cost(b.c))[0].i;
 }
 
-/** A year skip only stops for life-changing things, judged by what changed. */
-/** News (boom, recession) and medical bills: logged, but no reason to stop a month skip. */
-const WORLD_NEWS = new Set(WORLD_EVENTS.flatMap((w) => [w.start, w.end]));
-const IGNORED_IN_MONTH = (e: LogEntry) => WORLD_NEWS.has(e.text) || e.text.startsWith('🏥');
-
+/** Week, month and year skips only stop for life-changing things, judged by what changed. */
 function bigChange(before: GameState, after: GameState): string | null {
   if (!after.alive) return 'You died.';
   if (before.job && !after.job) return 'You lost your job.';
@@ -298,9 +328,7 @@ function bigChange(before: GameState, after: GameState): string | null {
   if (family(after) < family(before)) return 'Someone close to you is gone.';
   // Only when it drops under 30, not every hour it stays there.
   if (after.needs.health < 30 && before.needs.health >= 30) return 'Your health is getting dangerously low.';
-  // Things wearing out (phone, laptop...) change what you can do: tell the player.
-  const lost = before.inventory.find((id) => !after.inventory.includes(id));
-  if (lost) return `Your ${getItem(lost)?.name.toLowerCase() ?? lost.replaceAll('_', ' ')} is gone.`;
+  // (Worn-out gear no longer stops a skip: it's in the summary.)
   if (before.businesses.length > after.businesses.length) return 'You lost a business.';
   return null;
 }
@@ -308,9 +336,10 @@ function bigChange(before: GameState, after: GameState): string | null {
 export function skip(state: GameState, length: SkipLength): GameState {
   if (!state.alive || state.pendingChoice) return state;
   const year = length === 'year';
-  // A month or a year: small decisions are made for you (the safe choice),
-  // so the skip only stops for things that really matter. A week still asks.
-  const decides = year || length === 'month';
+  // A week, month or year: small decisions are made for you (the safe choice),
+  // and the skip only stops for things with real impact (bigChange): losing
+  // your job or home, jail, a birth, a death, your health. A day still asks.
+  const decides = length !== 'day';
 
   const targetDay = state.day + SKIP_DAYS[length];
   const startMoney = state.money;
@@ -319,12 +348,21 @@ export function skip(state: GameState, length: SkipLength): GameState {
   const happened: LogEntry[] = [];
   // What the routine did, so the summary can explain where money went.
   const routine: Record<string, { count: number; money: number }> = {};
+  // Money that came with an event, so the summary can rank what mattered most.
+  const moneyOf = new Map<LogEntry, number>();
+  const attach = (entries: LogEntry[], amount: number) => {
+    const cause = [...entries].reverse().find((e) => e.kind === 'choice' || e.kind === 'event' || e.kind === 'warning');
+    if (cause && amount) moneyOf.set(cause, (moneyOf.get(cause) ?? 0) + amount);
+  };
   let reason: string | null = null;
 
   // Hard cap so a bug can never freeze the game.
   for (let i = 0; i < (year ? 20000 : 2000); i++) {
     if (s.day > targetDay || (s.day === targetDay && s.hour >= WAKE_HOUR)) break;
+    // Money moved from savings into cash isn't income: show it as its own line.
+    const beforeTopUp = s.money;
     s = topUpCash(s);
+    s = book(s, 'savings', s.money - beforeTopUp);
     const lastBefore = s.log[s.log.length - 1];
     let id = routineAction(s);
     let result = tickDetailed(s, id);
@@ -332,7 +370,12 @@ export function skip(state: GameState, length: SkipLength): GameState {
       id = 'wait'; // routine picked something unavailable
       result = tickDetailed(s, id);
     }
-    const next = result.state;
+    // Split this hour's money: midnight steps (already in the ledger), the
+    // routine's own action (by app), and the rest: events that happened.
+    const midnight = ledgerTotal(result.state) - ledgerTotal(s);
+    const eventsMoney = result.state.money - s.money - midnight - result.actionMoney;
+    let next = book(result.state, routineKey(id), result.actionMoney);
+    next = book(next, 'events', eventsMoney);
     if (id !== 'wait') {
       const r = (routine[id] ??= { count: 0, money: 0 });
       r.count++;
@@ -341,6 +384,7 @@ export function skip(state: GameState, length: SkipLength): GameState {
     // New entries = everything after the last entry we had (log may be capped).
     const newEntries = next.log.slice(next.log.lastIndexOf(lastBefore) + 1);
     happened.push(...newEntries);
+    attach(newEntries, eventsMoney);
     if (decides) {
       // Decide for the player, then only stop for life-changing things.
       let decided = next;
@@ -348,12 +392,15 @@ export function skip(state: GameState, length: SkipLength): GameState {
         const idx = safeChoiceIndex(decided);
         const label = idx >= 0 ? getStorylet(decided.pendingChoice)?.choices?.[idx].label : null;
         decided = idx >= 0 ? resolveChoice(decided, idx) : { ...decided, pendingChoice: null };
+        decided = book(decided, 'events', decided.money - next.money);
+        attach(newEntries, decided.money - next.money);
         if (label) decided = { ...decided, log: [...decided.log, { day: decided.day, hour: decided.hour, kind: 'event', text: `🤖 Decided for you: "${label}"` }] };
         happened.push(...decided.log.slice(decided.log.lastIndexOf(next.log[next.log.length - 1]) + 1));
       }
       // A month also stops for warnings you can act on (rent overdue, a no-show,
       // starving with no money, a promotion), just not for news and small bills.
-      reason = bigChange(s, decided) ?? (year ? null : pauseReason(newEntries.filter((e) => !IGNORED_IN_MONTH(e)), decided, state.needs.health));
+      // Only big things stop it: no pausing for overweight, bills or news.
+      reason = bigChange(s, decided);
       s = decided;
       if (reason) break;
       continue;
@@ -385,18 +432,15 @@ export function skip(state: GameState, length: SkipLength): GameState {
   // The popup: money by kind and what happened (ui/SkipSummary.tsx).
   const ledger = s.ledger ?? {};
   // The routine both earns (day labour, begging, gigs) and spends (food, a shower).
-  const odd = Object.values(routine).reduce((n, r) => n + Math.max(0, r.money), 0);
-  const daily = Object.values(routine).reduce((n, r) => n + Math.min(0, r.money), 0);
-  const counted = Object.values(ledger).reduce((n, v) => n + v, 0) + odd + daily;
-  const flows = [
-    ...Object.entries(ledger).map(([id, amount]) => ({ id, amount })),
-    { id: 'odd', amount: odd },
-    { id: 'daily', amount: daily },
-  ];
-  const rest = delta - counted;
-  const other = flows.find((f) => f.id === 'other');
-  if (other) other.amount += rest;
-  else flows.push({ id: 'other', amount: rest });
+  const counted = Object.values(ledger).reduce((n, v) => n + v, 0);
+  // Events, small midnight bits and any rounding all go on one "Other" line.
+  const merged: Record<string, number> = {};
+  for (const [id, amount] of Object.entries(ledger)) {
+    const key = id === 'events' ? 'other' : id;
+    merged[key] = (merged[key] ?? 0) + amount;
+  }
+  merged.other = (merged.other ?? 0) + (delta - counted);
+  const flows = Object.entries(merged).map(([id, amount]) => ({ id, amount }));
   const lastSkip: SkipReport = {
     length,
     fromDay: state.day,
@@ -405,6 +449,7 @@ export function skip(state: GameState, length: SkipLength): GameState {
     moneyTo: s.money,
     flows: flows.filter((f) => f.amount !== 0),
     highlights: kept.filter((e) => !e.text.startsWith('Payday') && !e.text.startsWith('🤖')).map((e) => e.text),
+    moments: rankMoments(kept.filter((e) => !e.text.startsWith('Payday') && !e.text.startsWith('🤖')), moneyOf),
     reason: reason && s.alive ? reason : undefined,
   };
   return { ...s, ledger: undefined, lastSkip, log: [...state.log, ...kept, ...routineEntry, summary].slice(-300) };

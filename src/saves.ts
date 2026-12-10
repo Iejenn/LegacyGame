@@ -2,7 +2,7 @@
 // Browser storage can be missing or full (private mode etc.), so every
 // call is wrapped: the game keeps working, it just won't remember.
 
-import { withPhone } from './engine/wazzapp';
+import { tidyChats, withPhone } from './engine/wazzapp';
 import type { GameState } from './engine/types';
 
 // Bumped whenever GameState changes shape; older saves are ignored.
@@ -24,7 +24,7 @@ export function loadSlots(): Slots {
     if (raw) {
       const parsed = JSON.parse(raw) as Slots;
       // Older saves: everyone has a phone now (all the apps live on it).
-      return [...parsed, ...empty()].slice(0, SLOT_COUNT).map((s) => (s ? withPhone(s) : s));
+      return [...parsed, ...empty()].slice(0, SLOT_COUNT).map((s) => (s ? tidyChats(withPhone(s)) : s));
     }
     // One-time move of the old single save into slot 1.
     const old = localStorage.getItem(OLD_SINGLE_SAVE);
@@ -74,7 +74,7 @@ export function readBackup(text: string): GameState | null {
     const data = JSON.parse(text) as { legacyBackup?: number; state?: GameState };
     const s = data.state;
     if (!s || typeof s.name !== 'string' || typeof s.day !== 'number' || !s.needs || !Array.isArray(s.people ?? [])) return null;
-    return withPhone({ ...s, people: s.people ?? [] });
+    return tidyChats(withPhone({ ...s, people: s.people ?? [] }));
   } catch {
     return null;
   }

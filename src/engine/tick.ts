@@ -154,7 +154,7 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     // Events about someone you know also land in your Wazzapp chat with them.
     const who = eventPerson(marked, storylet.text);
     const chatted = who
-      ? addMessage(marked, { personId: who.id, from: 'note', text: fillNames(marked, storylet.text), unread: !storylet.choices })
+      ? addMessage(marked, { personId: who.id, from: 'note', text: fillNames(marked, storylet.text) })
       : marked;
     if (storylet.choices) {
       return { ...addLog(chatted, fillNames(chatted, storylet.text), 'choice'), pendingChoice: storylet.id };
@@ -163,7 +163,10 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     let s = addLog(chatted, fillNames(chatted, storylet.text), 'event');
     s = applyEffects(s, storylet.effects);
     if (storylet.loseMoneyFraction) {
-      s = { ...s, money: Math.floor(s.money * (1 - storylet.loseMoneyFraction)) };
+      // Thieves take a share of the cash you carry or keep at home. Money in the
+      // bank is safe: that's what auto-save (Money app) is for.
+      const stolen = Math.min(Math.floor(s.money * storylet.loseMoneyFraction), storylet.loseMoneyMax ?? Infinity);
+      s = { ...s, money: s.money - stolen };
     }
     return s;
   }

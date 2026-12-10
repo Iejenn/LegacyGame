@@ -7,7 +7,7 @@ import { interactionsFor, type InteractionKind } from '../engine/people';
 import { chatOf, messageBlocker, openText, replyBlocker, unreadCount, type ReplyKind } from '../engine/wazzapp';
 import type { GameState, Person } from '../engine/types';
 import { shortDate } from '../engine/calendar';
-import { closerLine, personLine, ROLE_LABEL } from './people';
+import { closerLine, personLine, roleLabel } from './people';
 import { Face } from './Face';
 import { personLook } from '../engine/looks';
 
@@ -59,7 +59,7 @@ function ChatList({ state, onOpenChat }: Props) {
             <span className="wz-row-main">
               <span className="wz-row-top">
                 <strong>{p.name}</strong>
-                <small>{m ? (m.day === state.day ? hh(m.hour) : shortDate(m.day)) : ROLE_LABEL[p.role]}</small>
+                <small>{m ? (m.day === state.day ? hh(m.hour) : shortDate(m.day)) : roleLabel(p)}</small>
               </span>
               <span className="wz-row-bottom">
                 <span className={`wz-preview ${unread ? 'unread' : ''}`}>

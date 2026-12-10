@@ -7398,7 +7398,7 @@
   },
   {
     "id": "hood_rough_breakin",
-    "text": "Someone forced the door of your room while you were out. Your cash tin is gone.",
+    "text": "Someone forced the door of your room while you were out. Your cash tin is gone. (Money in savings is safe: turn on auto-save in the Money app.)",
     "chance": 0.01,
     "when": {
       "hasTags": [
