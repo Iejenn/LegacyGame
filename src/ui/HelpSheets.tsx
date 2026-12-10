@@ -1,6 +1,7 @@
 // "How to play" and "What's new": the onboarding the game was missing.
 // Both are bottom sheets, like the job offers popup.
 
+import { PARENTS_BOARD } from '../engine/home';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CHANGELOG } from '../changelog';
 import { GROCERY_MEALS, GROCERY_PRICE } from '../engine/food';
@@ -19,6 +20,10 @@ export function Sheet({ label, onClose, children, footer }: { label: string; onC
   return (
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
       <section className="sheet help" onClick={(e) => e.stopPropagation()}>
+        {/* Close at the top too, so long sheets (What's new) don't need scrolling to the end. */}
+        <button className="sheet-x" onClick={onClose} aria-label="Close">
+          ✕
+        </button>
         {children}
         {footer ?? (
           <button className="primary sheet-close" onClick={onClose}>
@@ -35,8 +40,9 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
     <Sheet label="How to play" onClose={onClose}>
       <div className="sheet-kicker">How to play</div>
       <p className="sheet-text">
-        At 18 you're out of the house with ${START_MONEY} and a bag (or whatever you saved, if you played your childhood).
-        Find a room, a job and your people, build a life, and when you die, carry on as your child. There's no
+        At 18 you still live with your parents (${PARENTS_BOARD} a week), with ${START_MONEY} and your phone, or whatever you
+        saved if you played your childhood. In Rags to riches you're on the street with nothing. Find a job and your people,
+        get a place of your own, build a life, and when you die, carry on as your child. There's no
         winning: your legacy is what you leave behind.
       </p>
 
@@ -66,7 +72,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
 
       <h3>People</h3>
       <p className="sheet-text">
-        You start with a family (they're in Wazzapp). Call them: close relatives can lend money, put you up for a while, or
+        You start with a family (they're in Wazzapp). Text them: close relatives can lend money, put you up for a while, or
         leave you something one day. Friends and family with jobs can put in a word for you at their work.
       </p>
 
@@ -78,8 +84,8 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       </p>
       <p className="sheet-text">
         <strong>💬 Wazzapp</strong>: the people you know text you now and then. Answering costs no time and keeps you
-        close; some ask for money. Events with someone you know show up in their chat, and from a chat you can visit,
-        call or ask them for help. Your <strong>📖 Diary</strong> keeps the whole story.
+        close; some ask for money. Events with someone you know show up in their chat, and from a chat you can send a
+        message, hang out or ask them for help. Your <strong>📖 Diary</strong> keeps the whole story.
       </p>
 
       <h3>A long life</h3>
@@ -92,8 +98,8 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       <h3>A good first week</h3>
       <ol className="help-list">
         <li>
-          Home: a room costs ${ROOM_RENT + ROOM_DEPOSIT} to move into (${ROOM_RENT}/week). An address opens most jobs.
-          Short? Day labour on the Street pays $70 cash (6:00–9:00).
+          Jobs first: living at home you already have an address, a bed and a kitchen. When you can, move out: a room
+          costs ${ROOM_RENT + ROOM_DEPOSIT} to move into (${ROOM_RENT}/week). Short on cash? Day labour on the Street pays $70 (6:00–9:00).
         </li>
         <li>Jobs app: every job by sector, with what you're missing. You can send 3 applications a week. Your family may know someone (Wazzapp).</li>
         <li>Keep some money for food until your first payday (Friday night).</li>
@@ -141,7 +147,7 @@ export function YearWarning({ onConfirm, onClose }: { onConfirm: (dontAsk: boole
           It only stops for big things: losing your job or home, jail, a birth, a death in the family, serious illness,
           or your own death.
         </li>
-        <li>Relationships cool down if you never see anyone. Call your family first.</li>
+        <li>Relationships cool down if you never talk. Send your family a message (Wazzapp).</li>
       </ul>
     </Sheet>
   );

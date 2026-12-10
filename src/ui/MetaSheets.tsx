@@ -17,6 +17,10 @@ function Sheet({ label, onClose, children }: { label: string; onClose: () => voi
   return (
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
       <section className="sheet help" onClick={(e) => e.stopPropagation()}>
+        {/* Close at the top too, so long sheets (What's new) don't need scrolling to the end. */}
+        <button className="sheet-x" onClick={onClose} aria-label="Close">
+          ✕
+        </button>
         {children}
         <button className="mini-btn sheet-close" onClick={onClose}>
           Close
@@ -68,8 +72,17 @@ export function ChallengeSheet({ onPick, onClose }: { onPick: (c: NewLifeChoice)
             🧳
           </span>
           <span className="goal-body">
-            <strong>At 18, on your own</strong>
-            <small>Kicked out with ${chosen?.id === 'broke' ? 0 : 250} and a bag. Straight into the hard part.</small>
+            {chosen?.id === 'broke' ? (
+              <>
+                <strong>At 18, on your own</strong>
+                <small>Kicked out with $0 and a bag. Straight into the hard part.</small>
+              </>
+            ) : (
+              <>
+                <strong>At 18, at home</strong>
+                <small>$250, your phone, and your parents' spare room for $50 a week. Moving out is up to you.</small>
+              </>
+            )}
           </span>
         </button>
         <button role="radio" aria-checked={birth} className={`goal ${birth ? 'picked' : ''}`} onClick={() => setBirth(true)}>
@@ -78,7 +91,7 @@ export function ChallengeSheet({ onPick, onClose }: { onPick: (c: NewLifeChoice)
           </span>
           <span className="goal-body">
             <strong>From birth</strong>
-            <small>Grow up first: school, friends, choices, one tap a year. You leave home with what you saved.</small>
+            <small>Grow up first: school, friends, choices, one tap a year. At 18 you start with what you saved.</small>
           </span>
         </button>
       </div>

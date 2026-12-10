@@ -50,3 +50,9 @@ When you move, rename, remove or replace something, other places usually still p
 
 **A requirement changes (e.g. pets now need a home)**
 - The hint text on the card, help texts, and tests that relied on the old rule
+
+## Pitfalls we've hit
+
+- **`useEffect` must return nothing or a cleanup function.** Write `useEffect(() => { doThing(); }, [...])` with braces, never `useEffect(() => doThing(), ...)`. Newer browsers make `scrollIntoView()` return a Promise, and React then crashes with a black screen ("destroy is not a function").
+- **Circular imports** make constants `undefined` at load time ("X is not iterable"). Small shared basics (like `ROOM_TAGS`, living with parents) live in leaf modules with no game imports (`engine/home.ts`).
+- **Tests that need a homeless start** use `homeless(newGame(n))` from `engine/testing.ts`: most lives start at home with the parents.

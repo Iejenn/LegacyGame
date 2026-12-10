@@ -4,7 +4,7 @@
 
 import { useEffect, useRef } from 'react';
 import { interactionsFor, type InteractionKind } from '../engine/people';
-import { chatOf, openText, replyBlocker, unreadCount, type ReplyKind } from '../engine/wazzapp';
+import { chatOf, messageBlocker, openText, replyBlocker, unreadCount, type ReplyKind } from '../engine/wazzapp';
 import type { GameState, Person } from '../engine/types';
 import { shortDate } from '../engine/calendar';
 import { closerLine, personLine, ROLE_LABEL } from './people';
@@ -20,6 +20,7 @@ interface Props {
   chatId: number | null;
   onOpenChat: (personId: number | null) => void;
   onReply: (personId: number, kind: ReplyKind) => void;
+  onMessage: (personId: number) => void;
   onInteract: (personId: number, kind: InteractionKind) => void;
 }
 
@@ -74,11 +75,15 @@ function ChatList({ state, onOpenChat }: Props) {
   );
 }
 
-function Chat({ state, person, onOpenChat, onReply, onInteract, }: Props & { person: Person }) {
+function Chat({ state, person, onOpenChat, onReply, onMessage, onInteract }: Props & { person: Person }) {
   const chat = chatOf(state, person.id).slice(-80);
   const open = openText(state, person.id);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [chat.length]);
+  // Braces matter: newer browsers make scrollIntoView return a Promise, and an
+  // effect that returns something that isn't a function crashes React (black screen).
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [chat.length]);
   const replies: { kind: ReplyKind; label: string }[] = open?.asks
     ? [
         { kind: 'send', label: `💸 Send $${open.asks}` },
@@ -126,6 +131,18 @@ function Chat({ state, person, onOpenChat, onReply, onInteract, }: Props & { per
         <div ref={end} />
       </div>
       <div className="wz-actions">
+        {/* Texting is how you keep in touch: free, once a day per person. */}
+        {!open && (
+          <button
+            className="mini-btn wz-reply"
+            disabled={messageBlocker(state, person.id) !== null}
+            title={messageBlocker(state, person.id) ?? ''}
+            onClick={() => onMessage(person.id)}
+          >
+            ✉️ Send a message
+            {messageBlocker(state, person.id) && <small>{messageBlocker(state, person.id)}</small>}
+          </button>
+        )}
         {open &&
           replies.map((r) => {
             const blocker = replyBlocker(state, person.id, r.kind);

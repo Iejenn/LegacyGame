@@ -1,7 +1,6 @@
 // Childhood variety: different lives get different moments, every age has choices.
 import { describe, expect, it } from 'vitest';
-import { ageOn } from './age';
-import { answerMoment, canMoveOut, finishChildhood, focusesFor, liveYear, MOMENTS, moveOut, nextYear, startChildhood } from './childhood';
+import { answerMoment, finishChildhood, focusesFor, liveYear, MOMENTS, nextYear, startChildhood } from './childhood';
 import { newGame } from './newGame';
 
 const live = (seed: number) => {
@@ -50,22 +49,19 @@ describe('moving out', () => {
     return s;
   };
 
-  it('a new life from birth chooses when to leave home', () => {
-    let s = grow(startChildhood(newGame(7), 0), 20);
-    expect(s.childhood?.age).toBe(20);
-    expect(canMoveOut(s)).toBe(true);
-    s = liveYear(s, 'study');
-    if (s.childhood?.moment) s = answerMoment(s, 0);
-    s = moveOut(s);
+  // v0.15.1: adult life starts at 18, at home with your parents; moving out happens in the Home app.
+  it('a new life from birth starts adult life at 18, living with the parents', () => {
+    const s = grow(startChildhood(newGame(7), 0), 30);
     expect(s.childhood).toBeUndefined();
-    expect(s.startAge).toBe(20);
-    expect(ageOn(s, s.day)).toBe(20);
+    expect(s.startAge).toBe(18);
+    expect(s.tags).toContain('lives_with_parent');
+    expect(s.bills.some((b) => b.id === 'board')).toBe(true);
   });
 
-  it('at 26 you have to go', () => {
-    const s = grow(startChildhood(newGame(8), 0), 30);
-    expect(s.childhood).toBeUndefined();
-    expect(s.startAge).toBe(26);
+  it('Rags to riches from birth: on your own at 18', () => {
+    const s = grow(startChildhood(newGame(7, 'broke'), 0), 30);
+    expect(s.tags).not.toContain('lives_with_parent');
+    expect(s.tags).not.toContain('has_address');
   });
 
   it('skipping as a new life starts you at 18 with $250', () => {

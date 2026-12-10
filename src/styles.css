@@ -792,10 +792,10 @@ html[data-text='large'] body { zoom: 1.12; }
 .wz-closer { opacity: 0.6; font-size: 0.75rem; }
 
 /* Spark: the dating app. */
-.spark { display: flex; flex-direction: column; gap: 12px; }
+.spark { grid-column: 1 / -1; width: 100%; max-width: 440px; justify-self: center; display: flex; flex-direction: column; gap: 12px; }
 .spark .job-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .spark-left { margin-left: auto; font-size: 0.8rem; opacity: 0.6; }
-.spark-card { border-radius: 18px; background: #1a1d25; border: 1px solid rgba(217,165,49,0.25); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.spark-card { position: relative; touch-action: pan-y; user-select: none; cursor: grab; transition: transform 0.22s ease-out; border-radius: 18px; background: #1a1d25; border: 1px solid rgba(217,165,49,0.25); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .spark-done { padding: 28px 16px; text-align: center; opacity: 0.75; }
 .spark-top { display: flex; gap: 14px; align-items: center; }
 .spark-portrait { flex: none; width: 96px; height: 96px; border-radius: 22px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.08); }
@@ -821,5 +821,34 @@ html[data-text='large'] body { zoom: 1.12; }
 .spark-h { margin: 6px 0 0; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.55; }
 
 /* The header avatar is your face now, in a thin gold ring. */
-.avatar-btn { overflow: hidden; box-shadow: 0 0 0 2px var(--gold); }
-.avatar-btn .face { display: block; }
+.avatar-btn, .avatar-face { overflow: hidden; box-shadow: 0 0 0 2px var(--gold); }
+.avatar-btn .face, .avatar-face .face { display: block; }
+
+/* ✕ at the top right of every popup; stays visible while the popup scrolls. */
+.sheet-x {
+  position: sticky; top: 0; z-index: 3; margin: -4px -4px -30px auto;
+  /* Popups are grid/flex columns, where float does nothing: push it right instead. */
+  justify-self: end; align-self: flex-end; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(20,20,24,0.9); color: inherit; font-size: 15px; cursor: pointer;
+}
+
+/* While dragging the card follows your finger exactly; after release it eases. */
+.spark-card:active { cursor: grabbing; }
+.spark-stamp {
+  position: absolute; top: 18px; z-index: 2; padding: 4px 12px; border-radius: 10px; border: 3px solid;
+  font-weight: 900; font-size: 1.3rem; letter-spacing: 0.06em; pointer-events: none; opacity: 0;
+}
+.spark-stamp.like { right: 16px; color: #f0c75e; border-color: #f0c75e; transform: rotate(10deg); }
+.spark-stamp.pass { left: 16px; color: #ff6b6b; border-color: #ff6b6b; transform: rotate(-10deg); }
+
+/* "Recently used" is a slim shortcut row, smaller than the real home screen. */
+.phone-recent { padding: 8px 10px 6px; border-radius: 16px; }
+.phone-recent .phone-kicker { margin-bottom: 4px; }
+.phone-recent .app-grid { gap: 4px; }
+.phone-recent .app-icon { flex-direction: row; justify-content: center; gap: 6px; padding: 0; }
+.phone-recent .app-tile,
+.phone-recent .app-icon .app-tile { width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+.phone-recent .app-label { font-size: 11px; }
+.phone-recent .app-dot { width: 8px; height: 8px; top: -2px; right: -2px; border-width: 1.5px; }
+@media (max-width: 420px) { .phone-recent .app-tile { width: 30px; height: 30px; font-size: 15px; } }

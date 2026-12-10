@@ -2,6 +2,7 @@
 // but every life rolls a background and two traits, so no two starts
 // play the same.
 
+import { moveInWithParents, PARENTS_BOARD } from './home';
 import { addMessage, withPhone } from './wazzapp';
 import { BACKGROUNDS, getItem, TRAITS } from './content';
 import { addNeeds } from './needs';
@@ -107,24 +108,37 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
   // Optional challenge rules (meta.ts), before the intro so it reads right.
   state = applyChallenge(state, challenge);
   const closest = [...state.people].sort((a, b) => b.closeness - a.closeness)[0];
+  // Most lives start at home with your parents ($50 a week). On the street
+  // only in Rags to riches, or when no parent will have you (foster care,
+  // Alone, or parents you fell out with).
+  const parent = [...state.people].filter((p) => p.role === 'parent').sort((a, b) => b.closeness - a.closeness)[0];
+  const home = challenge !== 'broke' && !!parent && parent.closeness >= 15;
+  if (home) state = moveInWithParents(state);
 
-  const lines = [
-    background.intro,
-    INTRO_TEXT[0],
-    `You have $${state.money}, your phone, the clothes you are wearing, and nowhere to go.`,
-    `Your traits: ${traits.map((t) => t.name).join(' and ')}. (See the You app.)`,
-    ...(closest && closest.closeness >= 40
-      ? [`${closest.name.split(' ')[0]} texts: "I heard. If you need anything, call me." (Wazzapp)`]
-      : ['Your family isn\'t answering. You\'re on your own for now. (Wazzapp)']),
-    // Newest line shows first: point new players at the way out.
-    'Tip: day labour on the Street pays $70 cash (6:00–9:00). The guide is under You → How to play.',
-  ];
-  // Optional challenge rules (meta.ts).
-  // You leave with your phone (all your apps live on it), and whoever is
-  // closest checks in on Wazzapp.
+  const lines = home
+    ? [
+        background.intro,
+        `You're ${startAge} and still living with your parents. They want $${PARENTS_BOARD} a week for board, every Saturday.`,
+        `You have $${state.money} and your phone. Time to build a life, and one day a place of your own.`,
+        `Your traits: ${traits.map((t) => t.name).join(' and ')}. (See the You app.)`,
+        // Newest line shows first: point new players at what to do.
+        'Tip: the Jobs app shows where you would be hired. The guide is under You → How to play.',
+      ]
+    : [
+        background.intro,
+        INTRO_TEXT[0],
+        `You have $${state.money}, your phone, the clothes you are wearing, and nowhere to go.`,
+        `Your traits: ${traits.map((t) => t.name).join(' and ')}. (See the You app.)`,
+        ...(closest && closest.closeness >= 40
+          ? [`${closest.name.split(' ')[0]} texts: "I heard. If you need anything, call me." (Wazzapp)`]
+          : ['Your family isn\'t answering. You\'re on your own for now. (Wazzapp)']),
+        'Tip: day labour on the Street pays $70 cash (6:00–9:00). The guide is under You → How to play.',
+      ];
+  // You always have your phone (all your apps live on it); someone checks in on Wazzapp.
   state = withPhone(state);
-  const withText =
-    closest && closest.closeness >= 40
+  const withText = home
+    ? addMessage(state, { personId: parent.id, from: 'them', text: `Dinner's at 6. And don't forget the $${PARENTS_BOARD} on Saturday 😉`, unread: true, open: true })
+    : closest && closest.closeness >= 40
       ? addMessage(state, { personId: closest.id, from: 'them', text: 'I heard. If you need anything, call me.', unread: true, open: true })
       : state;
   return { ...withText, log: lines.map((text) => ({ day: 1, hour: 14, text, kind: 'event' as const })) };

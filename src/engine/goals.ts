@@ -51,6 +51,13 @@ function candidates(s: GameState): (Goal | null)[] {
           reward: 'Weekly pay. The Jobs app shows where you would be hired; the diner hires without an address.',
         }
       : null,
+    // Living with your parents: the next step is a place of your own.
+    has(s, 'lives_with_parent') && job
+      ? {
+          id: 'moveout', icon: '🔑', title: `Move out: save $${room} for a room`, tab: 'home', progress: toward(s, room),
+          reward: 'Your own place: no board, more freedom, and later room for a partner.',
+        }
+      : null,
     next && blockers
       ? {
           id: 'promotion', icon: '📈', title: `Promotion to ${next.title.toLowerCase()}`, tab: 'work',

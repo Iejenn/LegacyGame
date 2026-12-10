@@ -1,5 +1,6 @@
 // Career rules: hiring, shifts, payday, no-shows, promotion gates.
 
+import { homeless } from './testing';
 import { describe, expect, it } from 'vitest';
 import { applicationsLeft, processJobAtMidnight, promotionBlockers } from './careers';
 import { passHours } from './needs';
@@ -34,7 +35,7 @@ describe('careers', () => {
   });
 
   it('ValueMart still needs an address', () => {
-    const s = { ...newGame(1), day: 2, hour: 10 };
+    const s = { ...homeless(newGame(1)), day: 2, hour: 10 };
     expect(tick(s, 'apply_retail')).toBe(s);
   });
 

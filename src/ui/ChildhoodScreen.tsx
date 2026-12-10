@@ -1,6 +1,6 @@
 // The years before 18: pick how to spend each year, answer one moment, grow up.
 
-import { answerMoment, canMoveOut, childhoodEnd, finishChildhood, focusesFor, liveYear, moveOut, MOMENTS, MOVE_OUT_MAX, nextYear } from '../engine/childhood';
+import { answerMoment, canMoveOut, childhoodEnd, finishChildhood, focusesFor, liveYear, moveOut, MOMENTS, nextYear } from '../engine/childhood';
 import type { GameState } from '../engine/types';
 
 export function ChildhoodScreen({ state, onChange }: { state: GameState; onChange: (s: GameState) => void }) {
@@ -20,7 +20,7 @@ export function ChildhoodScreen({ state, onChange }: { state: GameState; onChang
       {c.story.length === 0 && (
         <p className="profile-text">
           Every year: choose how you spend it, and answer one moment. Your childhood decides your skills, your family
-          ties and what you leave home with.
+          ties and what you start your adult life with.
         </p>
       )}
       <div className="child-age-bar" aria-hidden>
@@ -39,23 +39,16 @@ export function ChildhoodScreen({ state, onChange }: { state: GameState; onChang
           </div>
         </div>
       ) : livedThisYear && canMoveOut(state) ? (
-        // 18+: stay another year (more savings, a later start) or leave home now.
+        // 18: adult life starts, still at home with your parents (moving out comes later, in the Home app).
         <div className="choice-options">
-          <p className="profile-text">
-            You're {c.age}. Move out and start your own life, or stay home another year and save up?
-          </p>
+          <p className="profile-text">You're {c.age}. You get your phone and all its apps: your adult life starts now.</p>
           <button className="primary" onClick={() => onChange(moveOut(state))}>
-            Move out now, at {c.age} →
+            Start your adult life →
           </button>
-          {c.age < MOVE_OUT_MAX && (
-            <button className="choice-option" onClick={() => onChange(nextYear(state))}>
-              Stay another year ({c.age + 1})
-            </button>
-          )}
         </div>
       ) : livedThisYear ? (
         <button className="primary" onClick={() => onChange(nextYear(state))}>
-          {c.age + 1 >= childhoodEnd(state) ? `Turn ${childhoodEnd(state)}: on your own →` : `Next birthday (${c.age + 1}) →`}
+          {c.age + 1 >= childhoodEnd(state) ? `Turn ${childhoodEnd(state)} →` : `Next birthday (${c.age + 1}) →`}
         </button>
       ) : (
         <>

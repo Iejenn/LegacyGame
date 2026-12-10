@@ -79,3 +79,65 @@ describe('wazzapp', () => {
     expect((s.messages ?? []).some((m) => m.from === 'them')).toBe(true);
   });
 });
+
+describe('send a message', () => {
+  it('keeps family close: once a day, no time, no money', async () => {
+    const { sendMessage, messageBlocker } = await import('./wazzapp');
+    const s = newGame(3);
+    const parent = s.people.find((p) => p.role === 'parent')!;
+    const after = sendMessage(s, parent.id);
+    const p2 = after.people.find((p) => p.id === parent.id)!;
+    expect(p2.closeness).toBe(Math.min(100, parent.closeness + 3));
+    expect(p2.lastSeenDay).toBe(s.day);
+    expect(after.hour).toBe(s.hour);
+    expect(after.money).toBe(s.money);
+    expect(messageBlocker(after, parent.id)).not.toBeNull();
+    expect(messageBlocker({ ...after, day: after.day + 1 }, parent.id)).toBeNull();
+  });
+
+  it('family has no Call or Visit anymore; friends can still hang out', async () => {
+    const { interactionsFor } = await import('./people');
+    const s = newGame(3);
+    const parent = s.people.find((p) => p.role === 'parent')!;
+    const kinds = interactionsFor(s, parent).map((i) => i.kind);
+    expect(kinds).not.toContain('hang_out');
+    const { s: f, id } = withFriend();
+    expect(interactionsFor(f, f.people.find((p) => p.id === id)!).map((i) => i.kind)).toContain('hang_out');
+  });
+});
+
+describe('starting at home', () => {
+  it('a normal start lives with the parents for $50 a week; Rags to riches is on the street', async () => {
+    let home = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const s = newGame(seed);
+      if (s.tags.includes('lives_with_parent')) {
+        home++;
+        expect(s.tags).toContain('has_address');
+        expect(s.bills.find((b) => b.id === 'board')?.amount).toBe(50);
+      }
+      const rags = newGame(seed, 'broke');
+      expect(rags.tags).not.toContain('has_address');
+    }
+    expect(home).toBeGreaterThan(4);
+  });
+
+  it('renting a room moves you out: no more board', async () => {
+    const { tick } = await import('./tick');
+    const s = { ...newGame(2), hour: 10, money: 1000, needs: { ...newGame(2).needs, hygiene: 80 } };
+    expect(s.tags).toContain('lives_with_parent');
+    const after = tick(s, 'rent_room');
+    expect(after.tags).not.toContain('lives_with_parent');
+    expect(after.bills.some((b) => b.id === 'board')).toBe(false);
+    expect(after.bills.some((b) => b.id === 'rent')).toBe(true);
+  });
+
+  it('homeless? you can move back in with your parents', async () => {
+    const { tick } = await import('./tick');
+    const { homeless } = await import('./testing');
+    const s = { ...homeless(newGame(2)), hour: 10, money: 100 };
+    const after = tick(s, 'live_with_parents');
+    expect(after.tags).toContain('lives_with_parent');
+    expect(after.money).toBe(50);
+  });
+});

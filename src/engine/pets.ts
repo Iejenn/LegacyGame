@@ -149,6 +149,8 @@ function adopt(p: PetDef): ActionDef {
       if (s.hour < 10 || s.hour >= 18) return 'The animal shelter is open 10:00–18:00.';
       // Pets come home with you: you need your own place first.
       if (!s.tags.includes('has_address')) return 'Pets need your own place. Rent a room first.';
+      // Your parents' house isn't your own place.
+      if (s.tags.includes('lives_with_parent')) return 'Not at your parents\' place: get your own first.';
       if (p.needsHouse && !s.tags.includes('owns_house')) return `A ${p.name} needs land: buy a house first.`;
       if (s.money < p.price) return `You need $${p.price}.`;
       return null;

@@ -9,6 +9,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15.1',
+    title: 'Home first',
+    notes: [
+      '🏡 A new life starts at home: at 18 you live with your parents for $50 a week, with $250 and your phone. Moving out (a room, an apartment, a house) is up to you. Only Rags to riches starts on the street, and so do kids who grew up far apart from their parents.',
+      '🏡 Out of a home? "Move back in with your parents" in the Home app, right under Rent a room.',
+      '✉️ Wazzapp: "Send a message" keeps people close (free, once a day each). Calling and visiting family are gone: texting is enough. Fixed the black screen after calling.',
+      '🔥 Spark sits in the middle of the screen, and you can really swipe: drag a profile left or right.',
+      '✕ Every popup has a close button at the top, so What\'s new no longer needs scrolling to the end.',
+      'Refreshing the page keeps you in your life, a new life starts at the top of the screen, your face shows on the start screen, and Recently used takes less space.',
+    ],
+  },
+  {
     version: '0.15',
     title: 'Your phone',
     notes: [

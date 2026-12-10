@@ -1,5 +1,6 @@
 // Playtest round 2 (v0.9): rent timing, promotion odds, alarm, goals.
 
+import { homeless } from './testing';
 import { describe, expect, it } from 'vitest';
 import { paydayOnOrAfter } from './calendar';
 import { processJobAtMidnight, promotionChance } from './careers';
@@ -12,7 +13,7 @@ import type { GameState, Job } from './types';
 const job = (over: Partial<Job> = {}): Job => ({
   careerId: 'retail', level: 0, performance: 80, startedLevelDay: 1, lastShiftDay: 0, missedShifts: 0, unpaidWages: 0, ...over,
 });
-const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), ...over });
+const base = (over: Partial<GameState> = {}): GameState => ({ ...homeless(newGame(1)), ...over });
 
 describe('v0.9', () => {
   it('rent is due on a payday midnight, at least a week out', () => {

@@ -45,6 +45,9 @@ export function BackupSheet({
   return (
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Backups" onClick={onClose}>
       <section className="sheet help" onClick={(e) => e.stopPropagation()}>
+        <button className="sheet-x" onClick={onClose} aria-label="Close">
+          ✕
+        </button>
         <div className="sheet-kicker">Backups</div>
         <p className="sheet-text">
           Lives are saved in this browser only. Clearing your browser or switching phones loses them. Download a backup

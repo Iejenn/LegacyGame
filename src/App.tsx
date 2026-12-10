@@ -28,7 +28,7 @@ import { SkipBar } from './ui/SkipBar';
 import { Diary, LogTicker } from './ui/LifeLog';
 import { Wazzapp, WAZZAPP_APP } from './ui/Wazzapp';
 import { sparkSwipe } from './engine/spark';
-import { markRead, replyText, unreadCount, type ReplyKind } from './engine/wazzapp';
+import { markRead, replyText, sendMessage, unreadCount, type ReplyKind } from './engine/wazzapp';
 import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
@@ -38,6 +38,8 @@ import { AchievementsSheet, ChallengeSheet, HallSheet, type NewLifeChoice } from
 import { addToHall, loadAchievements, loadHall, saveAchievements } from './metaStore';
 import { newAchievements, type Achievement } from './engine/meta';
 import { dynastyScore, recordLife } from './engine/dynasty';
+
+const OPEN_SLOT_KEY = 'legacy-open-slot';
 
 // localStorage can throw (private mode): treat that as "not set".
 const localStorageGet = (k: string) => {
@@ -75,7 +77,22 @@ interface News {
 export default function App() {
   const [slots, setSlots] = useState<Slots>(() => loadSlots());
   // Which save slot is being played; null = on the start screen.
-  const [slot, setSlot] = useState<number | null>(null);
+  // Remembered across a refresh, so reloading the page keeps you in your life.
+  const [slot, setSlotRaw] = useState<number | null>(() => {
+    const raw = localStorageGet(OPEN_SLOT_KEY);
+    const saved = raw ? Number(raw) : NaN; // '' (on the menu) must not become slot 0
+    return Number.isInteger(saved) && loadSlots()[saved] ? saved : null;
+  });
+  const setSlot = (i: number | null) => {
+    setSlotRaw(i);
+    localStorageSet(OPEN_SLOT_KEY, i === null ? '' : String(i));
+  };
+  // Opening a life starts at the top of the page, not wherever the menu was scrolled.
+  // Also when a childhood ends and adult life begins.
+  const inChildhood = !!(slot !== null && slots[slot]?.childhood);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slot, inChildhood]);
   // The app open on your phone (null = the home screen), and the recent ones.
   const [openApp, setOpenApp] = useState<ActionCategory | null>(null);
   // After a week/month/year skip: the summary popup (ui/SkipSummary.tsx).
@@ -102,7 +119,9 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState<{ id: string; lose: string[] } | null>(null);
   // The "Larger text" setting, applied once on load (GameMenu.tsx).
-  useEffect(() => applyTextSize(), []);
+  useEffect(() => {
+    applyTextSize();
+  }, []);
   const [pendingSlot, setPendingSlot] = useState<number | null>(null);
   const [achieved, setAchieved] = useState(() => loadAchievements());
   const [toast, setToast] = useState<Achievement | null>(null);
@@ -370,7 +389,7 @@ export default function App() {
           latest={state.log[state.log.length - 1]?.text}
           onClose={() => setWazzOpen(false)}
         >
-          <Wazzapp state={state} chatId={chatId} onOpenChat={setChatId} onReply={handleReply} onInteract={handleInteract} />
+          <Wazzapp state={state} chatId={chatId} onOpenChat={setChatId} onReply={handleReply} onMessage={(id) => setState((prev) => sendMessage(prev, id))} onInteract={handleInteract} />
         </AppSheet>
       )}
       {diaryOpen && (

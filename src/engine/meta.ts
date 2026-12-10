@@ -36,7 +36,7 @@ export interface Achievement {
 const hasKids = (s: GameState, n: number) => s.people.filter((p) => p.role === 'child').length >= n;
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'roof', icon: '🔑', title: 'Off the street', how: 'Rent your first room', test: (s) => s.tags.includes('has_address') },
+  { id: 'roof', icon: '🔑', title: 'A place of your own', how: 'Rent your first room', test: (s) => s.tags.includes('has_address') && !s.tags.includes('lives_with_parent') },
   { id: 'rags', icon: '🏡', title: 'Rags to riches', how: 'Own a house in a life that started homeless', test: (s) => s.tags.includes('owns_house') && s.generation === 1 },
   { id: 'top', icon: '👔', title: 'Top of the ladder', how: 'Reach the highest level of any career', test: (s) => !!s.job && s.job.level === (getCareer(s.job.careerId)?.levels.length ?? 0) - 1 },
   { id: 'million', icon: '💰', title: 'Millionaire', how: 'Be worth $1,000,000', test: (s) => netWorth(s) >= 1_000_000 },
@@ -71,7 +71,7 @@ export interface Challenge {
 }
 
 export const CHALLENGES: Challenge[] = [
-  { id: 'broke', icon: '🪙', name: 'Rags to riches', rules: 'Kicked out with nothing: $0 instead of $250.' },
+  { id: 'broke', icon: '🪙', name: 'Rags to riches', rules: 'Kicked out at 18 with nothing: $0 instead of $250, and no living with your parents.' },
   { id: 'clean', icon: '😇', name: 'Clean hands', rules: 'Crime is off the table: the Crime app stays empty.' },
   { id: 'alone', icon: '🚶', name: 'All alone', rules: 'No family to call. Everyone you meet, you meet yourself.' },
 ];

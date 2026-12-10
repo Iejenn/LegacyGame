@@ -30,12 +30,14 @@ function endLeases(s: GameState): { removeBills: string[]; refund: number; remov
     removeBills.push('rent');
     refund += 150;
   }
+  // Living with your parents: moving out ends the board, no deposit to get back.
+  if (s.bills.some((b) => b.id === 'board')) removeBills.push('board');
   const apt = s.bills.find((b) => b.id === 'rent_apartment');
   if (apt) {
     removeBills.push('rent_apartment');
     refund += apt.amount; // the deposit was one month's rent
   }
-  return { removeBills, refund, removeTags: ['has_apartment', 'hood_nice'] };
+  return { removeBills, refund, removeTags: ['has_apartment', 'hood_nice', 'lives_with_parent'] };
 }
 
 const MOVE_COST = 1500;
@@ -147,8 +149,8 @@ const rentApartment = (nice: boolean): ActionDef => {
       effects: {
         money: -rent * 2 + lease.refund,
         removeBills: lease.removeBills,
-        // Moving down from Parkside to Midtown loses the nice-area tag.
-        removeTags: nice ? [] : ['hood_nice'],
+        // Moving down from Parkside to Midtown loses the nice-area tag; and you're out of your parents' place.
+        removeTags: nice ? ['lives_with_parent'] : ['hood_nice', 'lives_with_parent'],
         addBills: [bill],
         addTags: nice ? [...APT_TAGS, 'hood_nice'] : APT_TAGS,
         needs: { mood: nice ? 35 : 25 },
