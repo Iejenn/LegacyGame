@@ -278,3 +278,19 @@ describe('business requirements', () => {
     expect(getAction('biz_buy_dog_walking')!.unavailableReason({ ...s, tags: [...s.tags, 'has_dog'] })).toBeNull();
   });
 });
+
+describe('chats hold only texts', () => {
+  it('a year of events and visits adds no story lines to chats', async () => {
+    const { skip } = await import('./autopilot');
+    const s = skip(skip(newGame(3), 'year'), 'year');
+    expect((s.messages ?? []).some((m) => m.from === 'note')).toBe(false);
+  });
+
+  it('old saves: event notes are removed on load', async () => {
+    const { tidyChats, chatOf } = await import('./wazzapp');
+    const { s: base, id } = withFriend();
+    const old = addMessage(addMessage(base, { personId: id, from: 'note', text: 'Leon calls. The boiler broke.' }), { personId: id, from: 'them', text: 'hey' });
+    expect(chatOf(old, id).map((m) => m.text)).toEqual(['hey']);
+    expect((tidyChats(old).messages ?? []).some((m) => m.from === 'note')).toBe(false);
+  });
+});

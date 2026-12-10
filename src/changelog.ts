@@ -9,6 +9,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15.3',
+    title: 'Just texts',
+    notes: [
+      '💬 Wazzapp chats hold only real texts now: their messages, your replies and what you send. Events with family and friends ("Drew calls. The boiler broke…") stay in your Diary instead of filling up the chat as story lines. Old saves are cleaned up.',
+    ],
+  },
+  {
     version: '0.15.2',
     title: 'Real conversations',
     notes: [

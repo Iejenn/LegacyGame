@@ -782,7 +782,6 @@ html[data-text='large'] body { zoom: 1.12; }
 .wz-actions { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; bottom: 0; padding: 8px 0 2px; background: var(--bg, #0d0d0d); }
 .wz-reply:not(:disabled) { border-color: #1f9d55; color: #7fe0a8; }
 .news-pop.news-text { border-color: rgba(76,194,127,0.6); }
-.choice-chat .choice-kicker { color: #4cc27f; }
 
 /* Faces (ui/Face.tsx) inside round avatars. */
 .wz-avatar { overflow: hidden; background: #2a3140; }

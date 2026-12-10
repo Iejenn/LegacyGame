@@ -196,7 +196,12 @@ export default function App() {
       .slice(from + 1)
       .filter((e) => e.kind === 'event' || e.kind === 'warning')
       .map((e) => ({ text: e.text, kind: e.kind }));
-    const mFrom = lastM ? msgs.lastIndexOf(lastM) : -1;
+    // Find the last message we'd seen by its content: marking a chat read makes
+    // new message objects, and those aren't new texts.
+    const same = (a: ChatMessage, b: ChatMessage) => a.day === b.day && a.hour === b.hour && a.personId === b.personId && a.text === b.text;
+    let mFrom = -1;
+    if (lastM) for (let i = msgs.length - 1; i >= 0; i--) if (same(msgs[i], lastM)) { mFrom = i; break; }
+    if (lastM && mFrom < 0) return; // a different save was loaded
     for (const m of msgs.slice(mFrom + 1)) {
       if (m.from !== 'them' || !m.unread || m.personId === openChatRef.current) continue;
       const who = state?.people.find((p) => p.id === m.personId);

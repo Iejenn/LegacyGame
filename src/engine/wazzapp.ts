@@ -11,7 +11,8 @@ import { ASK_TEXT, EXCHANGES, INCOMING, type ChatContext } from './chatLines';
 const MESSAGE_LIMIT = 250;
 
 export const messagesOf = (s: GameState) => s.messages ?? [];
-export const chatOf = (s: GameState, personId: number) => messagesOf(s).filter((m) => m.personId === personId);
+/** A chat: only real texts (older saves also stored event notes; those live in the Diary). */
+export const chatOf = (s: GameState, personId: number) => messagesOf(s).filter((m) => m.personId === personId && m.from !== 'note');
 export const unreadCount = (s: GameState, personId?: number) =>
   messagesOf(s).filter((m) => m.unread && m.from === 'them' && (personId === undefined || m.personId === personId)).length;
 /** Their text you can still answer (only the newest one counts). */
@@ -37,7 +38,9 @@ export function markRead(s: GameState, personId: number): GameState {
 
 /** Old saves (v0.15.1) could pile up hundreds of unread texts in a skip:
  *  keep only each person's newest two unread. */
-export function tidyChats(s: GameState): GameState {
+export function tidyChats(state: GameState): GameState {
+  // v0.15.3: event notes left the chats (they're in the Diary): drop old ones.
+  const s = messagesOf(state).some((m) => m.from === 'note') ? { ...state, messages: messagesOf(state).filter((m) => m.from !== 'note') } : state;
   const msgs = messagesOf(s);
   if (msgs.filter((m) => m.unread).length <= MAX_UNANSWERED * Math.max(1, s.people.length)) return s;
   const seen = new Map<number, number>();
@@ -206,27 +209,4 @@ export function processTextsAtMidnight(state: GameState): GameState {
   const lines = INCOMING[person.role]!;
   const line = lines[rng.int(0, lines.length - 1)];
   return addMessage(state, { personId: person.id, from: 'them', text: line.text, replies: line.replies, unread: true, open: true, hour });
-}
-
-// ---------- Encounters ----------
-
-/** Placeholders in event text and who they point to (same pick as fillNames). */
-const PLACEHOLDERS: [string, PersonRole[]][] = [
-  ['{partner}', ['spouse', 'partner', 'dating']],
-  ['{child}', ['child']],
-  ['{parent}', ['parent']],
-  ['{sibling}', ['sibling']],
-  ['{grandparent}', ['grandparent']],
-  ['{roommate}', ['roommate']],
-  ['{friend}', ['friend']],
-];
-
-/** The person an event is about, if its text names one. */
-export function eventPerson(s: GameState, rawText: string): Person | undefined {
-  for (const [tag, roles] of PLACEHOLDERS) {
-    if (!rawText.includes(tag)) continue;
-    const p = [...s.people].sort((a, b) => b.closeness - a.closeness).find((x) => roles.includes(x.role));
-    if (p) return p;
-  }
-  return undefined;
 }
