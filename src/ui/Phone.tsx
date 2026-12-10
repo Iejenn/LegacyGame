@@ -13,7 +13,9 @@ const RECENT_KEY = 'legacy-recent-apps';
 
 export function loadRecent(): ActionCategory[] {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as ActionCategory[];
+    // Drop apps that no longer exist (People became Wazzapp + Spark).
+    const ids = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as ActionCategory[];
+    return ids.filter((id) => CATEGORIES.some((c) => c.id === id));
   } catch {
     return [];
   }

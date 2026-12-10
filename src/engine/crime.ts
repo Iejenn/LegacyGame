@@ -324,7 +324,7 @@ export function processCrimeAtMidnight(s: GameState): GameState {
       day: state.day,
       hour: state.hour,
       kind: 'warning',
-      text: 'Released. You walk out with a plastic bag of your things and a record that follows you. 60 days of probation: check in every week (Crime tab).',
+      text: 'Released. You walk out with a plastic bag of your things and a record that follows you. 60 days of probation: check in every week (Crime app).',
     };
     state = {
       ...state,

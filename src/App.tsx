@@ -27,6 +27,7 @@ import { OffersSheet } from './ui/JobOffers';
 import { SkipBar } from './ui/SkipBar';
 import { Diary, LogTicker } from './ui/LifeLog';
 import { Wazzapp, WAZZAPP_APP } from './ui/Wazzapp';
+import { sparkSwipe } from './engine/spark';
 import { markRead, replyText, unreadCount, type ReplyKind } from './engine/wazzapp';
 import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
@@ -254,6 +255,7 @@ export default function App() {
     work: career ? `Now: ${career.levels[state.job!.level].title} at ${career.employer}` : 'No job yet',
     money: `$${state.money.toLocaleString()} cash`,
     business: state.businesses.length ? `${state.businesses.length} owned` : 'Start your first one',
+    dating: 'Swipe, match, then chat on Wazzapp',
   };
 
   const handleAction = (actionId: string, confirmed = false) => {
@@ -387,6 +389,15 @@ export default function App() {
             onAlarm={handleAlarm}
             onMove={handleMove}
             onGo={openPhoneApp}
+            onSpark={{
+              change: (next) => setState((prev) => next(prev)),
+              swipe: (like) => setState((prev) => sparkSwipe(prev, like)),
+              // A match's chat opens in Wazzapp.
+              openChat: (id) => {
+                setOpenApp(null);
+                openChat(id);
+              },
+            }}
           />
         </AppSheet>
       )}

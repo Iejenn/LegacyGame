@@ -66,7 +66,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
 
       <h3>People</h3>
       <p className="sheet-text">
-        You start with a family (the People app). Call them: close relatives can lend money, put you up for a while, or
+        You start with a family (they're in Wazzapp). Call them: close relatives can lend money, put you up for a while, or
         leave you something one day. Friends and family with jobs can put in a word for you at their work.
       </p>
 
@@ -95,7 +95,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
           Home: a room costs ${ROOM_RENT + ROOM_DEPOSIT} to move into (${ROOM_RENT}/week). An address opens most jobs.
           Short? Day labour on the Street pays $70 cash (6:00–9:00).
         </li>
-        <li>Jobs app: every job by sector, with what you're missing. You can send 3 applications a week. Your family may know someone (People app).</li>
+        <li>Jobs app: every job by sector, with what you're missing. You can send 3 applications a week. Your family may know someone (Wazzapp).</li>
         <li>Keep some money for food until your first payday (Friday night).</li>
         <li>
           Care: groceries are the cheapest food — {GROCERY_MEALS} meals for ${GROCERY_PRICE} once you have a kitchen. Fast food

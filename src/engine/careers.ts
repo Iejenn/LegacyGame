@@ -306,7 +306,7 @@ export function interviewChance(state: GameState, careerId?: string): number {
 export function interviewTips(state: GameState): string[] {
   const tips: string[] = [];
   if (state.day - (state.counters.ref_bad ?? -9999) < 180) tips.push('time (a bad reference fades)');
-  if (state.tags.includes('has_record') && !state.tags.includes('reentry')) tips.push('a reentry program (Crime tab)');
+  if (state.tags.includes('has_record') && !state.tags.includes('reentry')) tips.push('a reentry program (Crime app)');
   if (state.needs.hygiene < 80) tips.push('wash first');
   if (state.needs.mood < 50) tips.push('better mood');
   if (state.tags.includes('worn_clothes')) tips.push('new clothes');

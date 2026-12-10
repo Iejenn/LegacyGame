@@ -47,7 +47,7 @@ export function processFreedomAtMidnight(s: GameState): GameState {
   if (weeks === 4 && s.job && !s.tags.includes('retired')) {
     st = {
       ...st,
-      log: [...st.log, { day: st.day, hour: st.hour, kind: 'event', text: '🌴 For a month now, your businesses have paid all your bills. You could quit your job and retire (Work tab).' }],
+      log: [...st.log, { day: st.day, hour: st.hour, kind: 'event', text: '🌴 For a month now, your businesses have paid all your bills. You could quit your job and retire (Jobs app).' }],
     };
   }
   return st;

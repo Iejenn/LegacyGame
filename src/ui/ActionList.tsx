@@ -29,7 +29,8 @@ import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
 import type { InteractionKind } from '../engine/people';
-import { PeoplePanel } from './PeoplePanel';
+import { SparkPanel } from './Spark';
+import { PetsCard } from './people';
 import { ProfilePanel } from './ProfilePanel';
 import { GoalsPanel } from './GoalsPanel';
 import { FamilyLine, HealthPanel, LifeChart } from './LifePanels';
@@ -45,7 +46,7 @@ export const CATEGORIES: { id: ActionCategory; icon: string; label: string; colo
   { id: 'home', icon: '🏠', label: 'Home', color: '#e0863a' },
   { id: 'work', icon: '💼', label: 'Jobs', color: '#2f74d6' },
   { id: 'business', icon: '🏪', label: 'Businesses', color: '#b7791f' },
-  { id: 'people', icon: '❤️', label: 'People', color: '#d6457a' },
+  { id: 'dating', icon: '🔥', label: 'Spark', color: '#e8475f' },
   { id: 'care', icon: '🍽️', label: 'Care', color: '#e05f5f' },
   { id: 'study', icon: '🎓', label: 'School', color: '#3d6fe0' },
   { id: 'talent', icon: '🎨', label: 'Talent', color: '#9b5bd6' },
@@ -64,9 +65,11 @@ interface PanelProps {
   onAlarm: (hour: number | null) => void;
   onMove: (account: AccountId, amount: number) => void;
   onGo: (tab: ActionCategory) => void;
+  /** Spark (the dating app) changes state without passing time. */
+  onSpark?: { change: (next: (s: GameState) => GameState) => void; swipe: (like: boolean) => void; openChat: (personId: number) => void };
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onGo }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onLifestyle, onAlarm, onMove, onGo, onSpark }: PanelProps) {
   const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
   // The group whose picker is open (Look for jobs, Eat, Courses...: groups.ts).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -105,11 +108,14 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'crime' && <CrimePanel state={state} />}
       {category === 'talent' && <TalentPanel state={state} />}
       {category === 'study' && <StudyPanel state={state} />}
-      {category === 'people' && <PeoplePanel state={state} onInteract={onInteract} />}
+      {category === 'dating' && onSpark && (
+        <SparkPanel state={state} onChange={onSpark.change} onSwipe={onSpark.swipe} onOpenChat={onSpark.openChat} />
+      )}
       {category === 'money' && <MoneyPanel state={state} onMove={onMove} />}
       {category === 'business' && <BusinessPanel state={state} />}
       {category === 'home' && (
         <>
+          <PetsCard state={state} />
           {/* Settings only once they matter: lifestyle needs a pay, the alarm a routine. */}
           {state.job && <LifestyleBar state={state} onChange={onLifestyle} />}
           {(state.job || state.tags.includes('has_address')) && <AlarmBar state={state} onChange={onAlarm} />}

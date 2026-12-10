@@ -112,10 +112,10 @@ export function newGame(seed: number = Date.now(), challenge?: string, choices: 
     background.intro,
     INTRO_TEXT[0],
     `You have $${state.money}, your phone, the clothes you are wearing, and nowhere to go.`,
-    `Your traits: ${traits.map((t) => t.name).join(' and ')}. (See the You tab.)`,
+    `Your traits: ${traits.map((t) => t.name).join(' and ')}. (See the You app.)`,
     ...(closest && closest.closeness >= 40
       ? [`${closest.name.split(' ')[0]} texts: "I heard. If you need anything, call me." (Wazzapp)`]
-      : ['Your family isn\'t answering. You\'re on your own for now. (People tab)']),
+      : ['Your family isn\'t answering. You\'re on your own for now. (Wazzapp)']),
     // Newest line shows first: point new players at the way out.
     'Tip: day labour on the Street pays $70 cash (6:00–9:00). The guide is under You → How to play.',
   ];

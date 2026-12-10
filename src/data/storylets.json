@@ -7862,7 +7862,7 @@
       {
         "label": "Game on",
         "success": {
-          "text": "Fine. You'll just have to be better. (People tab: a rival at work)",
+          "text": "Fine. You'll just have to be better. (Wazzapp: a rival at work)",
           "effects": {
             "addPerson": {
               "name": "Dana",

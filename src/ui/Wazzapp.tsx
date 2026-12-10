@@ -7,14 +7,13 @@ import { interactionsFor, type InteractionKind } from '../engine/people';
 import { chatOf, openText, replyBlocker, unreadCount, type ReplyKind } from '../engine/wazzapp';
 import type { GameState, Person } from '../engine/types';
 import { shortDate } from '../engine/calendar';
-import { ROLE_LABEL } from './PeoplePanel';
+import { closerLine, personLine, ROLE_LABEL } from './people';
+import { Face } from './Face';
+import { personLook } from '../engine/looks';
 
 export const WAZZAPP_APP = { icon: '💬', label: 'Wazzapp', color: '#1f9d55' };
 
 const hh = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
-const initial = (p: Person) => p.name.trim()[0]?.toUpperCase() ?? '?';
-/** Avatar colour from the name, so each person keeps theirs. */
-const avatarColor = (p: Person) => `hsl(${[...p.name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360} 45% 38%)`;
 
 interface Props {
   state: GameState;
@@ -42,14 +41,19 @@ function ChatList({ state, onOpenChat }: Props) {
   });
   return (
     <div className="wz-list">
-      {people.length === 0 && <div className="wz-empty">No contacts yet. Meet people on the People app.</div>}
+      {(state.counters.baby_due ?? 0) > state.day && (
+        <div className="wz-banner">👶 A baby is on the way: about {Math.ceil(((state.counters.baby_due ?? 0) - state.day) / 30)} months to go.</div>
+      )}
+      {people.length === 0 && (
+        <div className="wz-empty">No contacts yet. Go out for drinks (Fun), try Spark, or get to know people at work.</div>
+      )}
       {people.map((p) => {
         const m = last(p);
         const unread = unreadCount(state, p.id);
         return (
           <button key={p.id} className="wz-row" onClick={() => onOpenChat(p.id)}>
-            <span className="wz-avatar" style={{ background: avatarColor(p) }}>
-              {initial(p)}
+            <span className="wz-avatar">
+              <Face look={personLook(state, p)} size={42} />
             </span>
             <span className="wz-row-main">
               <span className="wz-row-top">
@@ -90,16 +94,21 @@ function Chat({ state, person, onOpenChat, onReply, onInteract, }: Props & { per
         ‹ Chats
       </button>
       <div className="wz-chat-head">
-        <span className="wz-avatar" style={{ background: avatarColor(person) }}>
-          {initial(person)}
+        <span className="wz-avatar big">
+          <Face look={personLook(state, person)} size={56} />
         </span>
-        <span>
-          <strong>{person.name}</strong>
-          <small>
-            {ROLE_LABEL[person.role]} · closeness {person.closeness}
-          </small>
+        <span className="wz-head-main">
+          <span className="wz-row-top">
+            <strong>{person.name}</strong>
+            <strong className="person-close">{person.closeness}</strong>
+          </span>
+          <small>{personLine(state, person)}</small>
+          <span className="bar">
+            <span className={`bar-fill ${person.closeness < 25 ? 'danger' : ''}`} style={{ width: `${person.closeness}%` }} />
+          </span>
         </span>
       </div>
+      {closerLine(state, person) && <small className="wz-closer">{closerLine(state, person)}</small>}
       <div className="wz-bubbles">
         {chat.length === 0 && <div className="wz-empty">No messages yet.</div>}
         {chat.map((m, i) => {

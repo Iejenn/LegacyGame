@@ -251,7 +251,7 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
         ]
       : []),
     ...(inherit.kids > 1 && !inherit.heldBy ? [`👪 The estate is split equally between ${inherit.kids} children. Your brothers and sisters got the same.`] : []),
-    ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (Study tab).`] : []),
+    ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (School app).`] : []),
     ...(inherit.tax ? [`🏛️ Inheritance tax on your share: $${inherit.tax.toLocaleString()}.`] : []),
     `You inherit $${inherit.money.toLocaleString()}${inherit.investments ? ` plus $${inherit.investments.toLocaleString()} in savings and investments` : ''}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];

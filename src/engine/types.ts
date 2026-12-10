@@ -205,6 +205,8 @@ export interface Person {
   personality?: Personality;
   /** Set for people met through dating; older saves read it from the name (family.ts genderOf). */
   gender?: Gender;
+  /** Seed for their face (looks.ts). Unset: worked out from their id and name. */
+  face?: number;
 }
 
 export type Gender = 'woman' | 'man' | 'nonbinary';

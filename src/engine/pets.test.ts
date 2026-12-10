@@ -11,10 +11,22 @@ import type { GameState } from './types';
 const base = (over: Partial<GameState> = {}): GameState => ({ ...newGame(1), traitIds: [], tags: [], ...over });
 
 describe('pets', () => {
-  it('cats need a home, dogs do not', () => {
-    const s = base({ hour: 12, money: 100 });
+  it('every pet needs your own place; a horse needs a house', () => {
+    const s = base({ hour: 12, money: 10000 });
     expect(tick(s, 'adopt_cat')).toBe(s);
-    expect(tick(s, 'adopt_dog').tags).toContain('has_dog');
+    expect(tick(s, 'adopt_dog')).toBe(s);
+    const housed = { ...s, tags: ['has_address'] };
+    expect(tick(housed, 'adopt_dog').tags).toContain('has_dog');
+    expect(tick(housed, 'adopt_horse')).toBe(housed);
+    expect(tick({ ...housed, tags: ['has_address', 'owns_house'] }, 'adopt_horse').tags).toContain('has_horse');
+  });
+
+  it('new pets: each can be adopted and cared for', () => {
+    for (const id of ['rabbit', 'goldfish', 'snake', 'bearded_dragon', 'parrot']) {
+      const s = tick(base({ hour: 12, money: 1000, tags: ['has_address'] }), `adopt_${id}`);
+      expect(s.tags, id).toContain(`has_${id}`);
+      expect(getAction(`pet_${id}`)!.unavailableReason(s), id).toBeNull();
+    }
   });
 
   it('shelters ban dogs', () => {
@@ -34,7 +46,7 @@ describe('pets', () => {
   });
 
   it("can't afford pet food and animal services take your pet", () => {
-    let s = tick(base({ hour: 12, money: 60 }), 'adopt_dog');
+    let s = tick(base({ hour: 12, money: 60, tags: ['has_address'] }), 'adopt_dog');
     for (const day of [8, 9, 10, 11]) s = processBills({ ...s, day, money: 0 });
     expect(s.tags).not.toContain('has_dog');
   });
