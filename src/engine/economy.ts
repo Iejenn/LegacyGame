@@ -150,6 +150,8 @@ function medicalEvent(s: GameState): GameState {
 // ---------- 6. Wear and tear ----------
 
 const CLOTHES_WEAR_DAYS = 240;
+/** What new clothes cost (buy_clothes and the automatic replacement). */
+const CLOTHES_PRICE = 60;
 
 function wearAndTear(s: GameState): GameState {
   let st = s;
@@ -188,7 +190,15 @@ function wearAndTear(s: GameState): GameState {
   // Clothes wear out.
   const clothesDay = st.counters.clothes_day ?? 1;
   if (st.day - clothesDay >= CLOTHES_WEAR_DAYS && !st.tags.includes('worn_clothes')) {
-    st = log({ ...st, tags: [...st.tags, 'worn_clothes'] }, 'Your clothes are worn thin and faded. People notice.', 'action');
+    // Same as gear: new clothes are bought for you when you have the cash.
+    st =
+      st.money >= CLOTHES_PRICE
+        ? log(
+            { ...st, money: st.money - CLOTHES_PRICE, counters: { ...st.counters, clothes_day: st.day } },
+            `👕 Your clothes were worn thin, so you bought new ones (−$${CLOTHES_PRICE}).`,
+            'action',
+          )
+        : log({ ...st, tags: [...st.tags, 'worn_clothes'] }, 'Your clothes are worn thin and faded. People notice.', 'action');
   }
   return st;
 }
@@ -226,14 +236,14 @@ export const ECONOMY_ACTIONS: ActionDef[] = [
     hint: 'Worn-out clothes hurt interviews and work',
     unavailableReason: (s) => {
       if (s.hour < 9 || s.hour >= 20) return 'Shops are open 9:00–20:00.';
-      if (s.money < 60) return 'You need $60.';
+      if (s.money < CLOTHES_PRICE) return `You need $${CLOTHES_PRICE}.`;
       return null;
     },
     resolve: (s) => ({
       hours: 1,
       mode: 'awake',
       effects: {
-        money: -60,
+        money: -CLOTHES_PRICE,
         removeTags: ['worn_clothes'],
         counters: { clothes_day: s.day - (s.counters.clothes_day ?? 1) },
         needs: { mood: 5 },
