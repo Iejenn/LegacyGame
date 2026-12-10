@@ -15,7 +15,6 @@ const FLOW_LABELS: Record<string, { icon: string; label: string }> = {
   living: { icon: '🏠', label: 'Living costs' },
   odd: { icon: '🪙', label: 'Odd jobs, gigs and begging' },
   daily: { icon: '🍽️', label: 'Food and daily life' },
-  events: { icon: '🎲', label: 'Things that happened (below)' },
   savings: { icon: '🏦', label: 'Taken from your savings' },
   fun: { icon: '🎉', label: 'Going out and fun' },
   hobbies: { icon: '🎨', label: 'Hobbies and talents' },
@@ -30,7 +29,8 @@ const FLOW_LABELS: Record<string, { icon: string; label: string }> = {
   gifts: { icon: '🎂', label: 'Birthdays and gifts' },
   crime: { icon: '🕶️', label: 'Crime' },
   estate: { icon: '⚖️', label: 'Inheritance' },
-  other: { icon: '✨', label: 'Everything else' },
+  // Things that happened (listed below the money) and small bits.
+  other: { icon: '✨', label: 'Other' },
 };
 
 const money = (n: number) => `${n < 0 ? '−' : '+'}$${Math.abs(n).toLocaleString()}`;

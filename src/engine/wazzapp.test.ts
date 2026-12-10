@@ -245,15 +245,14 @@ describe('skip fixes (v0.15.2)', () => {
     expect(s.day - newGame(3).day).toBeGreaterThanOrEqual(7);
   });
 
-  it('every bit of money in a skip has a named line (almost nothing is "everything else")', async () => {
+  it('every bit of money in a skip has a line, and the lines add up', async () => {
     const { skip } = await import('./autopilot');
     let s = { ...newGame(5), money: 20000 };
     s = skip(s, 'year');
     const r = s.lastSkip!;
     const total = r.flows.reduce((n, f) => n + f.amount, 0);
     expect(total).toBe(r.moneyTo - r.moneyFrom);
-    const other = Math.abs(r.flows.find((f) => f.id === 'other')?.amount ?? 0);
-    expect(other).toBeLessThan(200);
+    expect(r.flows.some((f) => f.id === 'events')).toBe(false);
   });
 });
 

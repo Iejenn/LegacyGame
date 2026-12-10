@@ -433,13 +433,14 @@ export function skip(state: GameState, length: SkipLength): GameState {
   const ledger = s.ledger ?? {};
   // The routine both earns (day labour, begging, gigs) and spends (food, a shower).
   const counted = Object.values(ledger).reduce((n, v) => n + v, 0);
-  const flows = [
-    ...Object.entries(ledger).map(([id, amount]) => ({ id, amount })),
-  ];
-  const rest = delta - counted;
-  const other = flows.find((f) => f.id === 'other');
-  if (other) other.amount += rest;
-  else flows.push({ id: 'other', amount: rest });
+  // Events, small midnight bits and any rounding all go on one "Other" line.
+  const merged: Record<string, number> = {};
+  for (const [id, amount] of Object.entries(ledger)) {
+    const key = id === 'events' ? 'other' : id;
+    merged[key] = (merged[key] ?? 0) + amount;
+  }
+  merged.other = (merged.other ?? 0) + (delta - counted);
+  const flows = Object.entries(merged).map(([id, amount]) => ({ id, amount }));
   const lastSkip: SkipReport = {
     length,
     fromDay: state.day,
