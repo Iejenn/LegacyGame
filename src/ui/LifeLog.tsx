@@ -1,30 +1,42 @@
-// The story feed. Compact by default (about two lines: the newest entry),
-// tap it to expand and read back. Newest first.
+// The story of your life. On the home screen only the newest line shows (a thin
+// ticker); tap it, or the Diary app, to read everything, grouped by day.
 
-import { useState } from 'react';
 import type { LogEntry } from '../engine/types';
+import { shortDate } from '../engine/calendar';
 import { formatTime } from './format';
 
-export function LifeLog({ entries }: { entries: LogEntry[] }) {
-  const [open, setOpen] = useState(false);
-  const recent = entries.slice(-30).reverse();
+/** The newest line, on the home screen. */
+export function LogTicker({ entries, onOpen }: { entries: LogEntry[]; onOpen: () => void }) {
+  const latest = entries[entries.length - 1];
+  if (!latest) return null;
   return (
-    <section
-      className={`feed ${open ? 'open' : ''}`}
-      aria-live="polite"
-      onClick={() => setOpen((o) => !o)}
-      title={open ? 'Tap to collapse' : 'Tap to read more'}
-    >
-      {recent.map((entry, i) => (
-        <article key={entries.length - i} className={`story story-${entry.kind} ${i === 0 ? 'latest' : ''}`}>
-          <p className="story-text">
-            <span className="story-time">{formatTime(entry.day, entry.hour)}</span> {entry.text}
-          </p>
-        </article>
-      ))}
-      <span className="feed-toggle" aria-hidden>
-        {open ? '▲' : '▼'}
+    <button className={`ticker story-${latest.kind}`} onClick={onOpen} aria-label="Open your diary">
+      <span className="ticker-time">{formatTime(latest.day, latest.hour)}</span>
+      <span className="ticker-text">{latest.text}</span>
+      <span className="ticker-more" aria-hidden>
+        📖
       </span>
-    </section>
+    </button>
+  );
+}
+
+/** Everything, newest day first, each day's lines in order. */
+export function Diary({ entries }: { entries: LogEntry[] }) {
+  const days = new Map<number, LogEntry[]>();
+  for (const e of entries.slice(-300)) days.set(e.day, [...(days.get(e.day) ?? []), e]);
+  const ordered = [...days.entries()].sort((a, b) => b[0] - a[0]);
+  return (
+    <div className="diary" aria-live="polite">
+      {ordered.map(([day, list]) => (
+        <section key={day} className="diary-day">
+          <h3 className="diary-date">{shortDate(day)}</h3>
+          {[...list].reverse().map((e, i) => (
+            <p key={i} className={`story-text diary-line story-${e.kind}`}>
+              <span className="story-time">{String(e.hour).padStart(2, '0')}:00</span> {e.text}
+            </p>
+          ))}
+        </section>
+      ))}
+    </div>
   );
 }

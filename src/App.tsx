@@ -1,13 +1,13 @@
 // Top-level screen. Holds the single game state object and hands
 // player choices to the engine's tick(). No game rules live here.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { newGame } from './engine/newGame';
 import { skip, type SkipLength } from './engine/autopilot';
 import { continueAsHeir } from './engine/legacy';
 import { interact, type InteractionKind } from './engine/people';
 import { resolveChoice, tick } from './engine/tick';
-import type { GameState } from './engine/types';
+import type { GameState, LogEntry } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { CAREERS } from './engine/content';
 import { isJailed } from './engine/crime';
@@ -16,7 +16,7 @@ import { setLifestyle } from './engine/economy';
 import { setAlarm } from './engine/housing';
 import { moveMoney, type AccountId } from './engine/money';
 import { ActionPanel } from './ui/ActionList';
-import { AppSheet, loadRecent, PhoneHome, rememberApp } from './ui/Phone';
+import { AppSheet, DIARY_APP, loadRecent, PhoneHome, rememberApp } from './ui/Phone';
 import { SkipSummary } from './ui/SkipSummary';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { DeathScreen } from './ui/DeathScreen';
@@ -25,7 +25,7 @@ import { BackupSheet } from './ui/BackupSheet';
 import { startChildhood } from './engine/childhood';
 import { OffersSheet } from './ui/JobOffers';
 import { SkipBar } from './ui/SkipBar';
-import { LifeLog } from './ui/LifeLog';
+import { Diary, LogTicker } from './ui/LifeLog';
 import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
@@ -70,6 +70,11 @@ export default function App() {
   const [openApp, setOpenApp] = useState<ActionCategory | null>(null);
   // After a week/month/year skip: the summary popup (ui/SkipSummary.tsx).
   const [skipOpen, setSkipOpen] = useState(false);
+  const [diaryOpen, setDiaryOpen] = useState(false);
+  // Small popups for news (events and warnings), one after another.
+  const [news, setNews] = useState<LogEntry[]>([]);
+  const lastSeen = useRef<LogEntry | undefined>(undefined);
+  const skipping = useRef(false);
   const [recent, setRecent] = useState<ActionCategory[]>(loadRecent);
   const openPhoneApp = (id: ActionCategory) => {
     setOpenApp(id);
@@ -133,6 +138,29 @@ export default function App() {
     const t = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // New events and warnings pop up briefly; actions show in the app itself,
+  // and skips are covered by the skip summary.
+  useEffect(() => {
+    const log = state?.log ?? [];
+    const last = lastSeen.current;
+    lastSeen.current = log[log.length - 1];
+    if (!last || skipping.current) {
+      skipping.current = false;
+      return;
+    }
+    const from = log.lastIndexOf(last);
+    if (from < 0) return; // a different save was loaded
+    const fresh = log.slice(from + 1).filter((e) => e.kind === 'event' || e.kind === 'warning');
+    if (fresh.length === 0) return;
+    // eslint-disable-next-line react/set-state-in-effect
+    setNews((q) => [...q, ...fresh].slice(-4));
+  }, [state?.log]);
+  useEffect(() => {
+    if (news.length === 0) return;
+    const t = setTimeout(() => setNews((q) => q.slice(1)), 3500);
+    return () => clearTimeout(t);
+  }, [news]);
 
   // A finished life goes into the Hall of Fame (once).
   useEffect(() => {
@@ -212,12 +240,14 @@ export default function App() {
   // A year skip asks first (unless you ticked "don't ask again").
   const handleSkip = (length: SkipLength) => {
     if (length === 'year' && localStorageGet(YEAR_KEY) !== '1') return setYearAsk(true);
+    skipping.current = true; // the skip summary covers it, no popups
     setState((prev) => skip(prev, length));
     setSkipOpen(length !== 'day');
   };
   const confirmYear = (dontAsk: boolean) => {
     if (dontAsk) localStorageSet(YEAR_KEY, '1');
     setYearAsk(false);
+    skipping.current = true;
     setState((prev) => skip(prev, 'year'));
     setSkipOpen(true);
   };
@@ -263,9 +293,8 @@ export default function App() {
       <StatusBar state={state} onMenu={backToMenu} onOpenMenu={() => setMenuOpen(true)} />
 
       <div className="phone-layout">
-        <div className="feed-wrap">
-          <LifeLog entries={state.log} />
-        </div>
+        {/* Only the newest line; the whole story is in the Diary app. */}
+        <LogTicker entries={state.log} onOpen={() => setDiaryOpen(true)} />
 
         <div className="main-stack">
           {!state.alive && <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} onMenu={backToMenu} />}
@@ -286,7 +315,7 @@ export default function App() {
                   onGo={openPhoneApp}
                 />
               ) : (
-                <PhoneHome state={state} recent={recent} onOpen={openPhoneApp} />
+                <PhoneHome state={state} recent={recent} onOpen={openPhoneApp} onDiary={() => setDiaryOpen(true)} />
               )}
             </>
           )}
@@ -294,6 +323,11 @@ export default function App() {
       </div>
       {skipOpen && state.lastSkip && state.alive && (
         <SkipSummary state={state} report={state.lastSkip} onClose={() => setSkipOpen(false)} />
+      )}
+      {diaryOpen && (
+        <AppSheet meta={DIARY_APP} subtitle={state.name} onClose={() => setDiaryOpen(false)}>
+          <Diary entries={state.log} />
+        </AppSheet>
       )}
       {appShown && (
         <AppSheet id={appShown} subtitle={appSubtitle[appShown]} latest={state.log[state.log.length - 1]?.text} onClose={() => setOpenApp(null)}>
@@ -332,6 +366,12 @@ export default function App() {
         <BackupSheet slots={slots} onImport={(i, s) => setSlots(saveSlot(i, s))} onClose={() => setSheet(null)} />
       )}
       {yearAsk && <YearWarning onConfirm={confirmYear} onClose={() => setYearAsk(false)} />}
+      {news[0] && !toast && !skipOpen && (
+        <button className={`news-pop news-${news[0].kind}`} role="status" onClick={() => setNews((q) => q.slice(1))}>
+          {news[0].kind === 'warning' ? '⚠️ ' : ''}
+          {news[0].text}
+        </button>
+      )}
       {toast && (
         <div className="toast" role="status">
           🏅 Achievement unlocked: <strong>{toast.title}</strong>

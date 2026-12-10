@@ -714,3 +714,31 @@ html[data-text='large'] body { zoom: 1.12; }
 .skip-note { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
 .skip-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-family: var(--serif); font-size: 15.5px; line-height: 1.35; }
 .skip-paused { margin-top: 10px; color: var(--gold); font-weight: 700; font-size: 14px; }
+
+/* v0.15: the log became the Diary app; home keeps one ticker line. */
+.ticker {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 12px; margin-bottom: 10px; border-radius: 12px;
+  background: var(--panel, #1b1f27); border: 1px solid rgba(255,255,255,0.06);
+  color: inherit; font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer;
+}
+.ticker-time { opacity: 0.5; font-variant-numeric: tabular-nums; flex: none; }
+.ticker-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticker-more { flex: none; opacity: 0.7; }
+.diary { display: flex; flex-direction: column; gap: 14px; }
+.diary-date { margin: 0 0 4px; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.55; }
+.diary-line { display: flex; gap: 8px; padding: 3px 0; font-size: 0.9rem; line-height: 1.35; }
+.diary-line .story-time { opacity: 0.45; flex: none; font-variant-numeric: tabular-nums; }
+.diary-line.story-warning { color: #f0b35a; }
+.diary-line.story-event { color: #9cc7ff; }
+.diary-line.story-death { color: #ff7a7a; }
+/* Small popup for events and warnings (one at a time, tap to dismiss). */
+.news-pop {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  max-width: min(92vw, 440px); padding: 10px 14px; border-radius: 14px;
+  background: #222838; color: #e8ecf4; border: 1px solid rgba(156,199,255,0.35);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45); font: inherit; font-size: 0.9rem;
+  text-align: left; z-index: 60; cursor: pointer; animation: news-in 0.2s ease-out;
+}
+.news-pop.news-warning { border-color: rgba(240,179,90,0.55); }
+@keyframes news-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }

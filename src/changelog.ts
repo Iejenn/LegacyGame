@@ -16,6 +16,7 @@ export const CHANGELOG: Release[] = [
       '💼 The Jobs app: every job grouped by sector (service, food, trades, driving, care, safety, office, tech, teaching, dream careers). See at a glance how many you qualify for and what they pay per year; tap a job for what you\'re missing, your chance and an Apply button.',
       'No more notice board, newspaper and job sites: you apply straight from the list, 3 applications a week.',
       '📅 After skipping a week, month or year: an overview with your age, where your money went (pay, businesses, bills, living costs, food) and everything that happened.',
+      '📖 The log is now your Diary app, grouped per day. The home screen only shows the newest line (tap it to open the Diary), and events and warnings pop up for a moment instead of scrolling past.',
     ],
   },
   {

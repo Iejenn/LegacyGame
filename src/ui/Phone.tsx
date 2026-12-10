@@ -45,7 +45,19 @@ function AppIcon({ id, state, onOpen }: { id: ActionCategory; state: GameState; 
   );
 }
 
-export function PhoneHome({ state, recent, onOpen }: { state: GameState; recent: ActionCategory[]; onOpen: (id: ActionCategory) => void }) {
+export const DIARY_APP = { icon: '📖', label: 'Diary', color: '#8a6a3a' };
+
+export function PhoneHome({
+  state,
+  recent,
+  onOpen,
+  onDiary,
+}: {
+  state: GameState;
+  recent: ActionCategory[];
+  onOpen: (id: ActionCategory) => void;
+  onDiary: () => void;
+}) {
   return (
     <section className="phone" aria-label="Your phone">
       {recent.length > 0 && (
@@ -62,6 +74,13 @@ export function PhoneHome({ state, recent, onOpen }: { state: GameState; recent:
         {CATEGORIES.map((c) => (
           <AppIcon key={c.id} id={c.id} state={state} onOpen={onOpen} />
         ))}
+        {/* The whole story of this life (ui/LifeLog.tsx). */}
+        <button className="app-icon" onClick={onDiary}>
+          <span className="app-tile" style={{ background: DIARY_APP.color }} aria-hidden>
+            {DIARY_APP.icon}
+          </span>
+          <span className="app-label">{DIARY_APP.label}</span>
+        </button>
       </div>
     </section>
   );
@@ -71,18 +90,21 @@ export function PhoneHome({ state, recent, onOpen }: { state: GameState; recent:
  *  so you see what your last tap did without closing the app. */
 export function AppSheet({
   id,
+  meta,
   subtitle,
   latest,
   onClose,
   children,
 }: {
-  id: ActionCategory;
+  id?: ActionCategory;
+  /** For apps that aren't a tab (the Diary). */
+  meta?: { icon: string; label: string; color: string };
   subtitle?: string;
   latest?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
-  const app = CATEGORIES.find((c) => c.id === id)!;
+  const app = meta ?? CATEGORIES.find((c) => c.id === id)!;
   return (
     <div className="app-sheet-backdrop" onClick={onClose}>
       <div className="app-sheet" role="dialog" aria-label={app.label} onClick={(e) => e.stopPropagation()}>
