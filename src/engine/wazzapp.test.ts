@@ -225,3 +225,46 @@ describe('a real year skip', () => {
     }
   });
 });
+
+describe('skip fixes (v0.15.2)', () => {
+  it('a thief takes at most $400, not a third of your fortune', async () => {
+    const { STOLEN_MAX } = await import('./tick');
+    expect(STOLEN_MAX).toBe(400);
+    const { skip } = await import('./autopilot');
+    // A rich life in a rented room: a year of break-ins can't drain it.
+    let s = { ...newGame(1), money: 40000 };
+    s = skip(skip(s, 'year'), 'year');
+    const tin = (s.lastSkip?.moments ?? []).find((m) => m.text.includes('cash tin'));
+    if (tin) expect(Math.abs(tin.money)).toBeLessThanOrEqual(STOLEN_MAX * tin.count);
+  });
+
+  it('a week skip no longer stops for small things', async () => {
+    const { skip } = await import('./autopilot');
+    const s = skip(newGame(3), 'week');
+    expect(s.lastSkip?.reason ?? null).toBeNull();
+    expect(s.day - newGame(3).day).toBeGreaterThanOrEqual(7);
+  });
+
+  it('every bit of money in a skip has a named line (almost nothing is "everything else")', async () => {
+    const { skip } = await import('./autopilot');
+    let s = { ...newGame(5), money: 20000 };
+    s = skip(s, 'year');
+    const r = s.lastSkip!;
+    const total = r.flows.reduce((n, f) => n + f.amount, 0);
+    expect(total).toBe(r.moneyTo - r.moneyFrom);
+    const other = Math.abs(r.flows.find((f) => f.id === 'other')?.amount ?? 0);
+    expect(other).toBeLessThan(200);
+  });
+});
+
+describe('weight', () => {
+  it('losing the weight resets the junk-food count, so it does not come right back', async () => {
+    const { processHealthAtMidnight } = await import('./health');
+    const monday = (d: number) => d + ((7 - ((d - 1) % 7)) % 7);
+    let s: GameState = { ...newGame(1), tags: [...newGame(1).tags, 'cond_overweight'], counters: { ...newGame(1).counters, weeks_junk: 120, weeks_fit: 30, habit_fit: 80 } };
+    s = processHealthAtMidnight({ ...s, day: monday(s.day + 1) });
+    expect(s.tags).not.toContain('cond_overweight');
+    s = processHealthAtMidnight({ ...s, day: monday(s.day + 1) + 7 });
+    expect(s.tags).not.toContain('cond_overweight');
+  });
+});

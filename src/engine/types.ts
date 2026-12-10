@@ -50,6 +50,8 @@ export interface SkipReport {
   flows: { id: string; amount: number }[];
   /** The things that happened, newest last. */
   highlights: string[];
+  /** What happened, merged (×count) and with its money, biggest impact first. */
+  moments?: { text: string; money: number; count: number; warning: boolean }[];
   /** Why the skip stopped early, if it did. */
   reason?: string;
 }
@@ -370,6 +372,8 @@ export interface StoryletDef {
   effects: Effects;
   /** Optional: effect where money is lost as a fraction of current cash. */
   loseMoneyFraction?: number;
+  /** Cap on loseMoneyFraction (default STOLEN_MAX in tick.ts). */
+  loseMoneyMax?: number;
   /** If set, the game pauses and you pick one. */
   choices?: ChoiceDef[];
   /** Fire at most once per life. */

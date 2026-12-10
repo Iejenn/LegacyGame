@@ -101,23 +101,24 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
       s = tracked(s, 'living', processEconomyAtMidnight);
       s = tracked(s, 'interest', processMoneyAtMidnight);
       s = tracked(s, 'business', processBusinessesAtMidnight);
-      for (const step of [
-        processCrimeAtMidnight,
-        processTalentsAtMidnight,
-        processBirthdayAtMidnight,
-        processPetsAtMidnight,
-        processPeopleAtMidnight,
-        processTextsAtMidnight,
-        processParentsHomeAtMidnight,
-        processSchoolAtMidnight,
-        processStaffAtMidnight,
-        processLuxuryAtMidnight,
-        processFamilyAtMidnight,
-        processEstateAtMidnight,
-        processFreedomAtMidnight,
-        processHealthAtMidnight,
-      ])
-        s = tracked(s, 'other', step);
+      // Each step under its own name, so a skip summary can say where money went.
+      const steps: [string, (s: GameState) => GameState][] = [
+        ['crime', processCrimeAtMidnight],
+        ['hobbies', processTalentsAtMidnight],
+        ['gifts', processBirthdayAtMidnight],
+        ['pets', processPetsAtMidnight],
+        ['people', processPeopleAtMidnight],
+        ['other', processTextsAtMidnight],
+        ['bills', processParentsHomeAtMidnight],
+        ['school', processSchoolAtMidnight],
+        ['staff', processStaffAtMidnight],
+        ['luxury', processLuxuryAtMidnight],
+        ['kids', processFamilyAtMidnight],
+        ['estate', processEstateAtMidnight],
+        ['other', processFreedomAtMidnight],
+        ['health', processHealthAtMidnight],
+      ];
+      for (const [key, step] of steps) s = tracked(s, key, step);
       s = recordHistory(s);
       s = processAgingAtMidnight(s);
     }

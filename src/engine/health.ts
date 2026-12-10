@@ -113,6 +113,8 @@ export function processHealthAtMidnight(state: GameState): GameState {
   // Fitness fades without exercise; overweight goes away with it.
   if (s.tags.includes('cond_fit') && (counters.weeks_fit ?? 0) === 0) s = log(dropTag(s, 'cond_fit'), 'You\'ve stopped exercising, and you can feel it. "In great shape" is gone.', 'event');
   if (s.tags.includes('cond_overweight') && (counters.weeks_fit ?? 0) >= 26) {
+    // Start the junk-food count over, or you'd be "overweight" again next Monday.
+    s = { ...s, counters: { ...s.counters, weeks_junk: 0 } };
     s = log(dropTag(s, 'cond_overweight'), '💪 Six months of exercise later, you\'re back to a healthy weight.', 'event');
   }
   if (!s.tags.includes('burnout') && (counters.heavy_weeks ?? 0) >= 3) {

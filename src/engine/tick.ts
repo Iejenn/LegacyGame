@@ -4,6 +4,9 @@
 // leaderboards.
 
 import { addMessage, eventPerson } from './wazzapp';
+
+/** The most a thief can take in one go. */
+export const STOLEN_MAX = 400;
 import { getAction } from './actions';
 import { isJailed, JAIL_ACTION_IDS } from './crime';
 import { SLEEP_IN, sleepHours } from './housing';
@@ -163,7 +166,11 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
     let s = addLog(chatted, fillNames(chatted, storylet.text), 'event');
     s = applyEffects(s, storylet.effects);
     if (storylet.loseMoneyFraction) {
-      s = { ...s, money: Math.floor(s.money * (1 - storylet.loseMoneyFraction)) };
+      // Thieves get what's in your pocket or cash tin, never your whole fortune:
+      // at most STOLEN_MAX (the rest is in the bank).
+      const stolen = Math.min(Math.floor(s.money * storylet.loseMoneyFraction), storylet.loseMoneyMax ?? STOLEN_MAX);
+      // (The skip summary shows the amount next to the event itself.)
+      s = { ...s, money: s.money - stolen };
     }
     return s;
   }
