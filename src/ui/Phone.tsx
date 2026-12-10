@@ -76,6 +76,10 @@ export function PhoneHome({
         </div>
       )}
       <div className="app-grid">
+        {/* Order: You, Money, Wazzapp, Home, then the rest. */}
+        {CATEGORIES.slice(0, 2).map((c) => (
+          <AppIcon key={c.id} id={c.id} state={state} onOpen={onOpen} />
+        ))}
         {/* Chats with everyone you know (ui/Wazzapp.tsx); the badge counts unread texts. */}
         <button className="app-icon" onClick={onWazzapp}>
           <span className="app-tile" style={{ background: WAZZAPP_APP.color }} aria-hidden>
@@ -84,7 +88,7 @@ export function PhoneHome({
           </span>
           <span className="app-label">{WAZZAPP_APP.label}</span>
         </button>
-        {CATEGORIES.map((c) => (
+        {CATEGORIES.slice(2).map((c) => (
           <AppIcon key={c.id} id={c.id} state={state} onOpen={onOpen} />
         ))}
         {/* The whole story of this life (ui/LifeLog.tsx). */}

@@ -102,6 +102,8 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
       hint: 'A food bank, a hospital wing, a family foundation',
       question: 'Where does your money do the most good?',
     },
+  ],
+  business: [
     {
       key: (id) => (id.startsWith('biz_buy_') ? 'start' : null),
       icon: '🏪',

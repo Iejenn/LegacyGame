@@ -8,7 +8,7 @@ import { weeklyLivingCosts } from '../engine/economy';
 import { LifestyleBar } from './LifestyleBar';
 import { AlarmBar } from './AlarmBar';
 import { neighbourhood } from '../engine/purchases';
-import { MoneyPanel } from './MoneyPanel';
+import { BusinessPanel, MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
 import { useState } from 'react';
@@ -41,9 +41,11 @@ import { TalentPanel } from './TalentPanel';
 export const CATEGORIES: { id: ActionCategory; icon: string; label: string; color: string }[] = [
   { id: 'me', icon: '👤', label: 'You', color: '#d9a531' },
   { id: 'money', icon: '💰', label: 'Money', color: '#2f9e6e' },
-  { id: 'work', icon: '💼', label: 'Jobs', color: '#2f74d6' },
-  { id: 'people', icon: '❤️', label: 'People', color: '#d6457a' },
+  // (Wazzapp sits here on the phone: ui/Phone.tsx.)
   { id: 'home', icon: '🏠', label: 'Home', color: '#e0863a' },
+  { id: 'work', icon: '💼', label: 'Jobs', color: '#2f74d6' },
+  { id: 'business', icon: '🏪', label: 'Businesses', color: '#b7791f' },
+  { id: 'people', icon: '❤️', label: 'People', color: '#d6457a' },
   { id: 'care', icon: '🍽️', label: 'Care', color: '#e05f5f' },
   { id: 'study', icon: '🎓', label: 'School', color: '#3d6fe0' },
   { id: 'talent', icon: '🎨', label: 'Talent', color: '#9b5bd6' },
@@ -105,6 +107,7 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
       {category === 'study' && <StudyPanel state={state} />}
       {category === 'people' && <PeoplePanel state={state} onInteract={onInteract} />}
       {category === 'money' && <MoneyPanel state={state} onMove={onMove} />}
+      {category === 'business' && <BusinessPanel state={state} />}
       {category === 'home' && (
         <>
           {/* Settings only once they matter: lifestyle needs a pay, the alarm a routine. */}

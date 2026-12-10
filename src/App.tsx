@@ -253,6 +253,7 @@ export default function App() {
   const appSubtitle: Partial<Record<ActionCategory, string>> = {
     work: career ? `Now: ${career.levels[state.job!.level].title} at ${career.employer}` : 'No job yet',
     money: `$${state.money.toLocaleString()} cash`,
+    business: state.businesses.length ? `${state.businesses.length} owned` : 'Start your first one',
   };
 
   const handleAction = (actionId: string, confirmed = false) => {

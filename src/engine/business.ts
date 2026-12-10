@@ -109,7 +109,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
   return [
     {
       id: `biz_buy_${def.id}`,
-      category: 'money',
+      category: 'business',
       icon: def.icon,
       label: `Start a ${def.name.toLowerCase()} ($${def.price.toLocaleString()})`,
       hint: `Up to $${(def.revenue - def.costs).toLocaleString()}/week once it has a great reputation · ${def.requiresText}`,
@@ -125,7 +125,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
     },
     {
       id: `biz_work_${def.id}`,
-      category: 'money',
+      category: 'business',
       icon: '🛠️',
       // Rentals: you don't "work at" a flat, you fix it up for the tenants.
       label: def.id.startsWith('rental') ? `Fix up your ${def.name.toLowerCase()}` : `Work at your ${def.name.toLowerCase()}`,
@@ -150,7 +150,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
     },
     {
       id: `biz_manager_${def.id}`,
-      category: 'money',
+      category: 'business',
       icon: '🧑‍💼',
       label: `Hire a manager for the ${def.name.toLowerCase()}`,
       hint: `$${def.managerCost.toLocaleString()}/week · runs it while you're away and builds its reputation to ${MANAGER_CAP}`,
@@ -160,7 +160,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
     },
     {
       id: `biz_fire_manager_${def.id}`,
-      category: 'money',
+      category: 'business',
       icon: '👋',
       label: `Let the ${def.name.toLowerCase()} manager go`,
       hint: `Save $${def.managerCost.toLocaleString()}/week · you'll have to work there yourself`,
@@ -173,7 +173,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
       ? [
           {
             id: `biz_more_${def.id}`,
-            category: 'money' as const,
+            category: 'business' as const,
             icon: '🏘️',
             label: `Buy another ${def.name.toLowerCase().replace(/^buy-to-let |^rental /, '')} ($${def.price.toLocaleString()})`,
             hint: 'More rent every week · the manager and repairs cover all of them',
@@ -189,7 +189,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
       : [
           {
             id: `biz_grow_${def.id}`,
-            category: 'money' as const,
+            category: 'business' as const,
             icon: '📈',
             label: `Grow your ${def.name.toLowerCase()}`,
             hint: 'A second location, then a chain · much more revenue, more staff needed',
@@ -217,7 +217,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
           },
           {
             id: `biz_hire_${def.id}`,
-            category: 'money' as const,
+            category: 'business' as const,
             icon: '🧑‍🔧',
             label: `Hire an employee ($${staffWage(def).toLocaleString()}/week)`,
             hint: 'More customers served: +5% revenue each · keeps things going when nobody else is there',
@@ -227,7 +227,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
           },
           {
             id: `biz_fire_staff_${def.id}`,
-            category: 'money' as const,
+            category: 'business' as const,
             icon: '👋',
             label: 'Let an employee go',
             hint: `Save $${staffWage(def).toLocaleString()}/week`,
@@ -237,7 +237,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
           },
           ...(['cheap', 'normal', 'premium'] as const).map((p) => ({
             id: `biz_price_${p}_${def.id}`,
-            category: 'money' as const,
+            category: 'business' as const,
             icon: p === 'cheap' ? '🏷️' : p === 'normal' ? '⚖️' : '💎',
             label: `Prices: ${p}`,
             hint:
@@ -252,7 +252,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
           })),
           ...[0, 1, 2].map((m) => ({
             id: `biz_mkt_${m}_${def.id}`,
-            category: 'money' as const,
+            category: 'business' as const,
             icon: m === 0 ? '🔕' : '📣',
             label: m === 0 ? 'Stop advertising' : m === 1 ? `Local ads ($${marketingCost(def, 1).toLocaleString()}/week)` : `Big campaign ($${marketingCost(def, 2).toLocaleString()}/week)`,
             hint: m === 0 ? 'Save the money' : m === 1 ? '+8% revenue, reputation +1 a week' : '+18% revenue, reputation +2 a week',
@@ -263,7 +263,7 @@ function actionsFor(def: BusinessDef): ActionDef[] {
         ]),
     {
       id: `biz_sell_${def.id}`,
-      category: 'money',
+      category: 'business',
       icon: '🪧',
       label: `Sell the ${def.name.toLowerCase()}`,
       hint: 'Price depends on its reputation',

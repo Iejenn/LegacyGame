@@ -23,7 +23,7 @@ describe('groupActions', () => {
 
 describe('business groups', () => {
   it('one button per business you own', () => {
-    const out = groupActions('money', ids(['biz_buy_studio', 'biz_work_cleaning', 'biz_fire_manager_cleaning', 'biz_sell_cleaning', 'biz_work_food_truck', 'biz_sell_food_truck']));
+    const out = groupActions('business', ids(['biz_buy_studio', 'biz_work_cleaning', 'biz_fire_manager_cleaning', 'biz_sell_cleaning', 'biz_work_food_truck', 'biz_sell_food_truck']));
     expect(out.map((o) => (o.kind === 'card' ? o.action.id : `group:${o.key}`))).toEqual(['biz_buy_studio', 'group:cleaning', 'group:food_truck']);
   });
 });

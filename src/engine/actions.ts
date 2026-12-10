@@ -44,6 +44,8 @@ export type ActionCategory =
   | 'study'
   | 'talent'
   | 'money'
+  // Businesses and rentals you own (business.ts): their own app since v0.15.
+  | 'business'
   | 'crime'
   | 'people'
   | 'care'

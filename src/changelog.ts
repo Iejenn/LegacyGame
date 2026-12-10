@@ -18,6 +18,8 @@ export const CHANGELOG: Release[] = [
       '📅 After skipping a week, month or year: an overview with your age, where your money went (pay, businesses, bills, living costs, food) and everything that happened.',
       '💬 Wazzapp: a chat with everyone you know. They text you now and then (closer people more often); answering costs no time and brings you closer, and some ask to borrow money. Events with someone you know land in their chat, and from a chat you can visit, call or ask them for help. Unread texts show as a badge and a small popup.',
       '📱 Every life now leaves home with a phone (it is your home screen, after all), and it never wears out. The phone plan is still $20 a week.',
+      '🏪 Businesses got their own app: everything you own, how it\'s doing, and what you could start. Money keeps your cash, accounts and weekly overview.',
+      '📱 App order: You, Money, Wazzapp and Home first, then the rest.',
       '📖 The log is now your Diary app, grouped per day. The home screen only shows the newest line (tap it to open the Diary), and events and warnings pop up for a moment instead of scrolling past.',
     ],
   },
