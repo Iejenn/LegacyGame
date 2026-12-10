@@ -9,6 +9,14 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15.4',
+    title: 'Chat fixes',
+    notes: [
+      '💬 Chats scroll down again when you send or reply (long chats stopped scrolling), and the newest message is never hidden behind the buttons.',
+      '📅 Chat dates show the year for older messages, and texts that came in overnight are dated last night instead of "later today", so a chat reads in order.',
+    ],
+  },
+  {
     version: '0.15.3',
     title: 'Just texts, and focus',
     notes: [

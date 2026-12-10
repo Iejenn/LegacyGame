@@ -22,7 +22,7 @@ export const openText = (s: GameState, personId: number): ChatMessage | undefine
   return last?.from === 'them' && last.open ? last : undefined;
 };
 
-export function addMessage(s: GameState, msg: Omit<ChatMessage, 'day' | 'hour'> & { hour?: number }): GameState {
+export function addMessage(s: GameState, msg: Omit<ChatMessage, 'day' | 'hour'> & { day?: number; hour?: number }): GameState {
   const full: ChatMessage = { day: s.day, hour: s.hour, ...msg };
   // A new line closes their older unanswered texts: you can only answer the newest.
   const old = messagesOf(s).map((m) => (m.personId === msg.personId && m.open ? { ...m, open: false } : m));
@@ -200,13 +200,14 @@ export function processTextsAtMidnight(state: GameState): GameState {
   const weights = contacts.map((p) => 5 + p.closeness);
   let roll = rng.next() * weights.reduce((a, b) => a + b, 0);
   const person = contacts.find((_, i) => (roll -= weights[i]) < 0) ?? contacts[0];
+  // Midnight: the text came in yesterday (an hour in the day), never "later today".
   const hour = rng.int(8, 22);
   const asksChance = person.personality === 'unreliable' ? 0.3 : 0.1;
   if (ASKERS.includes(person.role) && person.closeness >= 25 && rng.chance(asksChance)) {
     const asks = rng.int(2, 10) * 10;
-    return addMessage(state, { personId: person.id, from: 'them', text: ASK_TEXT(asks), unread: true, open: true, asks, hour });
+    return addMessage(state, { personId: person.id, from: 'them', text: ASK_TEXT(asks), unread: true, open: true, asks, day: state.day - 1, hour });
   }
   const lines = INCOMING[person.role]!;
   const line = lines[rng.int(0, lines.length - 1)];
-  return addMessage(state, { personId: person.id, from: 'them', text: line.text, replies: line.replies, unread: true, open: true, hour });
+  return addMessage(state, { personId: person.id, from: 'them', text: line.text, replies: line.replies, unread: true, open: true, day: state.day - 1, hour });
 }
