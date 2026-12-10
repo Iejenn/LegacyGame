@@ -5,6 +5,7 @@
 import { genderOf } from './family';
 import { personAge } from './people';
 import { Rng } from './rng';
+import { ageOn } from './age';
 import type { GameState, Gender, Person } from './types';
 
 export const SKINS = ['#f6d7c3', '#eec1a2', '#e0ac85', '#c68863', '#a86b48', '#8a5236', '#6b3e27', '#4e2c1c'];
@@ -80,3 +81,7 @@ const RELATIVES = ['parent', 'sibling', 'grandparent', 'child'];
 
 export const personLook = (s: GameState, p: Person): Look =>
   lookFor(p.face ?? nameSeed(p.name, p.id), genderOf(p), personAge(s, p), RELATIVES.includes(p.role) ? familyOf(s) : undefined);
+
+/** You: same family features as your parents and siblings (skin, hair). */
+export const playerLook = (s: GameState): Look =>
+  lookFor(nameSeed(s.name, s.birthdayDoy), s.gender ?? 'man', ageOn(s, s.day), familyOf(s));

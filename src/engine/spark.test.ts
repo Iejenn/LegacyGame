@@ -69,3 +69,14 @@ describe('faces', () => {
     for (const p of s.people) expect(personLook(s, p)).toEqual(personLook(s, p));
   });
 });
+
+describe('your face', () => {
+  it('you look like your parents: skin within one shade of the family', async () => {
+    const { playerLook, familyOf, SKINS } = await import('./looks');
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const s = newGame(seed);
+      const yours = SKINS.indexOf(playerLook(s).skin);
+      expect(Math.abs(yours - familyOf(s).skin), `seed ${seed}`).toBeLessThanOrEqual(1);
+    }
+  });
+});

@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 import type { GameState, NeedKey } from '../engine/types';
 import { currentWorldEvent } from '../engine/world';
 import { formatTime } from './format';
+import { Face } from './Face';
+import { playerLook } from '../engine/looks';
 
 const NEEDS: { key: NeedKey; icon: string; label: string }[] = [
   { key: 'health', icon: '❤️', label: 'Health' },
@@ -40,7 +42,8 @@ export function StatusBar({ state, onMenu, onOpenMenu }: { state: GameState; onM
       <div className="hud-top">
         {/* Tapping your avatar goes back to the start screen (saves first). */}
         <button className="avatar avatar-btn" onClick={onMenu} aria-label="Back to the start screen" title="Menu">
-          {state.name.charAt(0)}
+          {/* Your face: you look like your family (engine/looks.ts). */}
+          <Face look={playerLook(state)} size={34} bg="#3a3350" />
         </button>
         <div className="who">
           <div className="name">{state.name}</div>
