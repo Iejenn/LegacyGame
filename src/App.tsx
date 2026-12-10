@@ -7,7 +7,7 @@ import { skip, type SkipLength } from './engine/autopilot';
 import { continueAsHeir } from './engine/legacy';
 import { interact, type InteractionKind } from './engine/people';
 import { resolveChoice, tick } from './engine/tick';
-import type { GameState, LogEntry } from './engine/types';
+import type { ChatMessage, GameState, LogEntry } from './engine/types';
 import type { ActionCategory } from './engine/actions';
 import { CAREERS } from './engine/content';
 import { isJailed } from './engine/crime';
@@ -26,6 +26,8 @@ import { startChildhood } from './engine/childhood';
 import { OffersSheet } from './ui/JobOffers';
 import { SkipBar } from './ui/SkipBar';
 import { Diary, LogTicker } from './ui/LifeLog';
+import { Wazzapp, WAZZAPP_APP } from './ui/Wazzapp';
+import { markRead, replyText, unreadCount, type ReplyKind } from './engine/wazzapp';
 import { StatusBar } from './ui/StatusBar';
 import { StartScreen } from './ui/StartScreen';
 import { deleteSlot, loadSlots, saveSlot, type Slots } from './saves';
@@ -62,6 +64,13 @@ const seenHowTo = () => {
   }
 };
 
+/** A small popup: an event, a warning, or a text (tap opens that chat). */
+interface News {
+  text: string;
+  kind: LogEntry['kind'] | 'text';
+  chat?: number;
+}
+
 export default function App() {
   const [slots, setSlots] = useState<Slots>(() => loadSlots());
   // Which save slot is being played; null = on the start screen.
@@ -71,8 +80,11 @@ export default function App() {
   // After a week/month/year skip: the summary popup (ui/SkipSummary.tsx).
   const [skipOpen, setSkipOpen] = useState(false);
   const [diaryOpen, setDiaryOpen] = useState(false);
+  // Wazzapp: open or not, and which chat (null = the chat list).
+  const [wazzOpen, setWazzOpen] = useState(false);
+  const [chatId, setChatId] = useState<number | null>(null);
   // Small popups for news (events and warnings), one after another.
-  const [news, setNews] = useState<LogEntry[]>([]);
+  const [news, setNews] = useState<News[]>([]);
   const lastSeen = useRef<LogEntry | undefined>(undefined);
   const skipping = useRef(false);
   const [recent, setRecent] = useState<ActionCategory[]>(loadRecent);
@@ -139,23 +151,42 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // New events and warnings pop up briefly; actions show in the app itself,
-  // and skips are covered by the skip summary.
+  // New events, warnings and texts pop up briefly; actions show in the app
+  // itself, and skips are covered by the skip summary (texts wait in Wazzapp).
+  const lastMsg = useRef<ChatMessage | undefined>(undefined);
   useEffect(() => {
     const log = state?.log ?? [];
+    const msgs = state?.messages ?? [];
     const last = lastSeen.current;
+    const lastM = lastMsg.current;
     lastSeen.current = log[log.length - 1];
+    lastMsg.current = msgs[msgs.length - 1];
     if (!last || skipping.current) {
       skipping.current = false;
       return;
     }
     const from = log.lastIndexOf(last);
     if (from < 0) return; // a different save was loaded
-    const fresh = log.slice(from + 1).filter((e) => e.kind === 'event' || e.kind === 'warning');
+    const fresh: News[] = log
+      .slice(from + 1)
+      .filter((e) => e.kind === 'event' || e.kind === 'warning')
+      .map((e) => ({ text: e.text, kind: e.kind }));
+    const mFrom = lastM ? msgs.lastIndexOf(lastM) : -1;
+    for (const m of msgs.slice(mFrom + 1)) {
+      if (m.from !== 'them' || !m.unread) continue;
+      const who = state?.people.find((p) => p.id === m.personId);
+      if (who) fresh.push({ text: `💬 ${who.name.split(' ')[0]}: ${m.text}`, kind: 'text', chat: who.id });
+    }
     if (fresh.length === 0) return;
     // eslint-disable-next-line react/set-state-in-effect
     setNews((q) => [...q, ...fresh].slice(-4));
-  }, [state?.log]);
+  }, [state?.log, state?.messages, state?.people]);
+  // An open chat counts as read.
+  useEffect(() => {
+    if (!wazzOpen || chatId === null || !state || unreadCount(state, chatId) === 0) return;
+    // eslint-disable-next-line react/set-state-in-effect
+    setState((prev) => (prev ? markRead(prev, chatId) : prev));
+  }, [wazzOpen, chatId, state]);
   useEffect(() => {
     if (news.length === 0) return;
     const t = setTimeout(() => setNews((q) => q.slice(1)), 3500);
@@ -234,6 +265,11 @@ export default function App() {
   };
   const handleInteract = (personId: number, kind: InteractionKind) =>
     setState((prev) => interact(prev, personId, kind));
+  const handleReply = (personId: number, kind: ReplyKind) => setState((prev) => replyText(prev, personId, kind));
+  const openChat = (personId: number | null) => {
+    setChatId(personId);
+    setWazzOpen(true);
+  };
   const handleLifestyle = (id: number) => setState((prev) => setLifestyle(prev, id));
   const handleAlarm = (hour: number | null) => setState((prev) => setAlarm(prev, hour));
   const handleMove = (account: AccountId, amount: number) => setState((prev) => moveMoney(prev, account, amount));
@@ -315,7 +351,7 @@ export default function App() {
                   onGo={openPhoneApp}
                 />
               ) : (
-                <PhoneHome state={state} recent={recent} onOpen={openPhoneApp} onDiary={() => setDiaryOpen(true)} />
+                <PhoneHome state={state} recent={recent} onOpen={openPhoneApp} onDiary={() => setDiaryOpen(true)} onWazzapp={() => openChat(null)} />
               )}
             </>
           )}
@@ -323,6 +359,16 @@ export default function App() {
       </div>
       {skipOpen && state.lastSkip && state.alive && (
         <SkipSummary state={state} report={state.lastSkip} onClose={() => setSkipOpen(false)} />
+      )}
+      {wazzOpen && state.alive && (
+        <AppSheet
+          meta={WAZZAPP_APP}
+          subtitle={unreadCount(state) > 0 ? `${unreadCount(state)} unread` : 'Chats'}
+          latest={state.log[state.log.length - 1]?.text}
+          onClose={() => setWazzOpen(false)}
+        >
+          <Wazzapp state={state} chatId={chatId} onOpenChat={setChatId} onReply={handleReply} onInteract={handleInteract} />
+        </AppSheet>
       )}
       {diaryOpen && (
         <AppSheet meta={DIARY_APP} subtitle={state.name} onClose={() => setDiaryOpen(false)}>
@@ -367,7 +413,16 @@ export default function App() {
       )}
       {yearAsk && <YearWarning onConfirm={confirmYear} onClose={() => setYearAsk(false)} />}
       {news[0] && !toast && !skipOpen && (
-        <button className={`news-pop news-${news[0].kind}`} role="status" onClick={() => setNews((q) => q.slice(1))}>
+        <button
+          className={`news-pop news-${news[0].kind}`}
+          role="status"
+          onClick={() => {
+            // A text opens its chat; anything else just closes.
+            const chat = news[0].chat;
+            setNews((q) => q.slice(1));
+            if (chat !== undefined) openChat(chat);
+          }}
+        >
           {news[0].kind === 'warning' ? '⚠️ ' : ''}
           {news[0].text}
         </button>

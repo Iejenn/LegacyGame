@@ -76,6 +76,11 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
         hour when it matters, then skip a <strong>Day, Week, Month or Year</strong>: after a week or more you get an overview
         of your money and what happened. The You app shows your next goals, your health and your family line.
       </p>
+      <p className="sheet-text">
+        <strong>💬 Wazzapp</strong>: the people you know text you now and then. Answering costs no time and keeps you
+        close; some ask for money. Events with someone you know show up in their chat, and from a chat you can visit,
+        call or ask them for help. Your <strong>📖 Diary</strong> keeps the whole story.
+      </p>
 
       <h3>A long life</h3>
       <p className="sheet-text">

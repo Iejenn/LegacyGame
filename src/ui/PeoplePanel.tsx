@@ -6,7 +6,7 @@ import { GENDER_ICON, genderOf, occupationLabel } from '../engine/family';
 import { ownedPets } from '../engine/pets';
 import type { GameState, PersonRole } from '../engine/types';
 
-const ROLE_LABEL: Record<PersonRole, string> = {
+export const ROLE_LABEL: Record<PersonRole, string> = {
   friend: 'Friend',
   dating: 'Dating',
   partner: 'Partner',

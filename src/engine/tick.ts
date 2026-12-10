@@ -3,6 +3,7 @@
 // replay it with a seed, and later run it on a server if we ever add
 // leaderboards.
 
+import { addMessage, eventPerson } from './wazzapp';
 import { getAction } from './actions';
 import { isJailed, JAIL_ACTION_IDS } from './crime';
 import { SLEEP_IN, sleepHours } from './housing';
@@ -150,11 +151,16 @@ function rollStorylet(state: GameState, actionId: string, rng: Rng): GameState {
       },
     };
     const marked = storylet.once ? { ...seen, tags: [...seen.tags, seenTag] } : seen;
+    // Events about someone you know also land in your Wazzapp chat with them.
+    const who = eventPerson(marked, storylet.text);
+    const chatted = who
+      ? addMessage(marked, { personId: who.id, from: 'note', text: fillNames(marked, storylet.text), unread: !storylet.choices })
+      : marked;
     if (storylet.choices) {
-      return { ...addLog(marked, fillNames(marked, storylet.text), 'choice'), pendingChoice: storylet.id };
+      return { ...addLog(chatted, fillNames(chatted, storylet.text), 'choice'), pendingChoice: storylet.id };
     }
 
-    let s = addLog(marked, fillNames(marked, storylet.text), 'event');
+    let s = addLog(chatted, fillNames(chatted, storylet.text), 'event');
     s = applyEffects(s, storylet.effects);
     if (storylet.loseMoneyFraction) {
       s = { ...s, money: Math.floor(s.money * (1 - storylet.loseMoneyFraction)) };
@@ -199,6 +205,12 @@ export function resolveChoice(state: GameState, index: number): GameState {
 
   let s: GameState = { ...state, pendingChoice: null };
   s = addLog(s, fillNames(s, `→ ${choice.label}. ${outcome.text}`), 'action');
+  // Your answer goes in their chat (if the event was about someone).
+  const who = storylet ? eventPerson(state, storylet.text) : undefined;
+  if (who) {
+    s = addMessage(s, { personId: who.id, from: 'me', text: fillNames(s, choice.label) });
+    s = addMessage(s, { personId: who.id, from: 'note', text: fillNames(s, outcome.text) });
+  }
   s = applyEffects(s, outcome.effects);
   if (s.needs.health === 0) s = killPlayer(s, 'Your body finally gave out.');
   if (s.alive) s = checkMilestones(s);

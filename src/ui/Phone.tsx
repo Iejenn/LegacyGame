@@ -2,6 +2,8 @@
 // Jobs, People…) plus the ones you used last. Tapping an app opens it as a
 // sheet over the game, the way apps open on a real phone.
 
+import { unreadCount } from '../engine/wazzapp';
+import { WAZZAPP_APP } from './Wazzapp';
 import { ACTIONS, type ActionCategory } from '../engine/actions';
 import type { GameState } from '../engine/types';
 import { CATEGORIES } from './ActionList';
@@ -52,12 +54,15 @@ export function PhoneHome({
   recent,
   onOpen,
   onDiary,
+  onWazzapp,
 }: {
   state: GameState;
   recent: ActionCategory[];
   onOpen: (id: ActionCategory) => void;
   onDiary: () => void;
+  onWazzapp: () => void;
 }) {
+  const unread = unreadCount(state);
   return (
     <section className="phone" aria-label="Your phone">
       {recent.length > 0 && (
@@ -71,6 +76,14 @@ export function PhoneHome({
         </div>
       )}
       <div className="app-grid">
+        {/* Chats with everyone you know (ui/Wazzapp.tsx); the badge counts unread texts. */}
+        <button className="app-icon" onClick={onWazzapp}>
+          <span className="app-tile" style={{ background: WAZZAPP_APP.color }} aria-hidden>
+            {WAZZAPP_APP.icon}
+            {unread > 0 && <span className="app-badge">{unread > 9 ? '9+' : unread}</span>}
+          </span>
+          <span className="app-label">{WAZZAPP_APP.label}</span>
+        </button>
         {CATEGORIES.map((c) => (
           <AppIcon key={c.id} id={c.id} state={state} onOpen={onOpen} />
         ))}

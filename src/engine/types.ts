@@ -21,6 +21,22 @@ export interface LogEntry {
   kind: 'action' | 'event' | 'choice' | 'warning' | 'death';
 }
 
+/** One line in a Wazzapp chat with someone you know. */
+export interface ChatMessage {
+  day: number;
+  hour: number;
+  personId: number;
+  /** them = their text, me = your answer, note = something that happened between you. */
+  from: 'them' | 'me' | 'note';
+  text: string;
+  /** A text of theirs you haven't opened yet. */
+  unread?: boolean;
+  /** A text of theirs you can still answer. */
+  open?: boolean;
+  /** They're asking you for this much money. */
+  asks?: number;
+}
+
 /** What a week, month or year of skipping did (autopilot.ts), for the summary popup. */
 export interface SkipReport {
   length: 'day' | 'week' | 'month' | 'year';
@@ -90,6 +106,8 @@ export interface GameState {
   /** A choice event waiting for your answer. Nothing else can happen until then. */
   pendingChoice: string | null; // storylet id
   log: LogEntry[];
+  /** Wazzapp chats (wazzapp.ts). Optional so older saves still load. */
+  messages?: ChatMessage[];
   alive: boolean;
   causeOfDeath: string | null;
   /** RNG state lives in the save, so a run can be replayed exactly. */

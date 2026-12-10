@@ -10,6 +10,7 @@ import { processEconomyAtMidnight } from './economy';
 import { processMoneyAtMidnight } from './money';
 import { processBusinessesAtMidnight } from './business';
 import { processPeopleAtMidnight } from './people';
+import { processTextsAtMidnight } from './wazzapp';
 import { processFamilyAtMidnight } from './family';
 import { processHealthAtMidnight } from './health';
 import { processLuxuryAtMidnight, processSchoolAtMidnight, processStaffAtMidnight } from './wealth';
@@ -105,6 +106,7 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
         processBirthdayAtMidnight,
         processPetsAtMidnight,
         processPeopleAtMidnight,
+        processTextsAtMidnight,
         processSchoolAtMidnight,
         processStaffAtMidnight,
         processLuxuryAtMidnight,
