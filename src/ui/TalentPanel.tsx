@@ -1,12 +1,20 @@
-// Top of the Talent tab: your creative skills and how well known you are.
+// Top of the Talent app: your creative skills, how close you are to the next
+// level, how well known you are, and which one you focus on while skipping.
 
-import { skillLevel } from '../engine/careers';
 import { TALENTS } from '../engine/content';
-import { fame, talentStarted } from '../engine/talents';
+import { skillProgress } from '../engine/skills';
+import { fame, focusTalent, setFocus, talentStarted } from '../engine/talents';
 import type { GameState } from '../engine/types';
 
-export function TalentPanel({ state }: { state: GameState }) {
+interface Props {
+  state: GameState;
+  /** Change the focus without passing time. */
+  onChange?: (next: (s: GameState) => GameState) => void;
+}
+
+export function TalentPanel({ state, onChange }: Props) {
   const started = TALENTS.filter((t) => talentStarted(state, t));
+  const focus = focusTalent(state);
   return (
     <div className="job">
       {started.length === 0 ? (
@@ -15,19 +23,38 @@ export function TalentPanel({ state }: { state: GameState }) {
           the Shop open other talents. Practise to get better, perform to get known.
         </div>
       ) : (
-        started.map((t) => (
-          <div key={t.id} className="job-perf">
-            <span>
-              {t.icon} {t.name} {skillLevel(state, t.skill)}
-            </span>
-            <div className="bar">
-              <div className="bar-fill" style={{ width: `${Math.min(100, fame(state, t))}%` }} />
+        started.map((t) => {
+          const p = skillProgress(state, t.skill);
+          const on = focus?.id === t.id;
+          return (
+            <div key={t.id} className="talent-row">
+              <button
+                className={`talent-focus ${on ? 'on' : ''}`}
+                aria-label={on ? `Stop focusing on ${t.name}` : `Focus on ${t.name}`}
+                title={on ? 'Your focus: practised twice a day when you skip' : 'Focus on this while skipping'}
+                disabled={!onChange}
+                onClick={() => onChange?.((s) => setFocus(s, on ? null : t.id))}
+              >
+                {on ? '⭐' : '☆'}
+              </button>
+              <span className="talent-name">
+                {t.icon} {t.name} <strong>{p.level}</strong>
+              </span>
+              {/* The bar is progress to the next level; fame is the number on the right. */}
+              <div className="bar" title={`${p.pct}% to level ${p.level + 1}`}>
+                <div className="bar-fill" style={{ width: `${p.pct}%` }} />
+              </div>
+              <small className="talent-fame">⭐ fame {fame(state, t)}</small>
             </div>
-            <strong>{fame(state, t)}</strong>
-          </div>
-        ))
+          );
+        })
       )}
-      {started.length > 0 && <div className="job-line">Bars show fame. Better skill and more fame mean better pay.</div>}
+      {started.length > 0 && (
+        <div className="job-line">
+          Bars: progress to the next level. Tap ☆ to focus on a talent: skipping time practises it twice a day.
+          {focus ? ` Focus: ${focus.icon} ${focus.name}.` : ''}
+        </div>
+      )}
     </div>
   );
 }

@@ -141,7 +141,8 @@ export interface Milestone {
 
 export const MILESTONES: Milestone[] = [
   { id: 'first_job', icon: '💼', title: 'First job', reached: (s) => !!s.job },
-  { id: 'first_room', icon: '🔑', title: 'A roof of your own', reached: (s) => has(s, 'has_address') },
+  // Your parents' place doesn't count: this is moving out for real.
+  { id: 'first_room', icon: '🔑', title: 'A roof of your own', reached: (s) => has(s, 'has_address') && !has(s, 'lives_with_parent') },
   { id: 'promoted', icon: '📈', title: 'First promotion', reached: (s) => (s.job?.level ?? 0) > 0 },
   { id: 'worth_1k', icon: '💵', title: 'Worth $1,000', reached: (s) => netWorth(s) >= 1000 },
   { id: 'clean_100', icon: '😇', title: '100 days, clean record', reached: (s) => s.day - s.startDay >= 100 && !has(s, 'has_record') },

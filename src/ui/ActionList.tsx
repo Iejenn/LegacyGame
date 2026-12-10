@@ -106,7 +106,7 @@ export function ActionPanel({ category, state, onAction, onLifestyle, onAlarm, o
       {category === 'me' && <ProfilePanel state={state} />}
       {category === 'work' && <JobPanel state={state} />}
       {category === 'crime' && <CrimePanel state={state} />}
-      {category === 'talent' && <TalentPanel state={state} />}
+      {category === 'talent' && <TalentPanel state={state} onChange={onSpark?.change} />}
       {category === 'study' && <StudyPanel state={state} />}
       {category === 'dating' && onSpark && (
         <SparkPanel state={state} onChange={onSpark.change} onSwipe={onSpark.swipe} onOpenChat={onSpark.openChat} />

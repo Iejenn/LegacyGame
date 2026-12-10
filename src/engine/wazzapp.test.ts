@@ -294,3 +294,21 @@ describe('chats hold only texts', () => {
     expect((tidyChats(old).messages ?? []).some((m) => m.from === 'note')).toBe(false);
   });
 });
+
+describe('talent focus', () => {
+  it('a week skip with Social media as focus makes clear progress; without focus it practises your best talent', async () => {
+    const { skip } = await import('./autopilot');
+    const { setFocus } = await import('./talents');
+    const base: GameState = { ...newGame(1), skills: { ...newGame(1).skills, cooking: 3000, content: 60 } };
+    const focused = skip(setFocus(base, 'content'), 'week');
+    const plain = skip(base, 'week');
+    expect((focused.skills.content ?? 0) - 60).toBeGreaterThanOrEqual(100);
+    expect((plain.skills.content ?? 0) - 60).toBeLessThan(((focused.skills.content ?? 0) - 60) / 4);
+  });
+
+  it('practising tells you how far you are to the next level', async () => {
+    const { tick } = await import('./tick');
+    const s = tick({ ...newGame(1), hour: 10, skills: { ...newGame(1).skills, content: 60 } }, 'practice_content');
+    expect(s.log.some((l) => /You practise social media\..*\(\+10 · \d+% to level 2\)/.test(l.text))).toBe(true);
+  });
+});
