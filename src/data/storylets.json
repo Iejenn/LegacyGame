@@ -3272,7 +3272,7 @@
       {
         "label": "Go ($150)",
         "success": {
-          "text": "You dance badly and give a speech that makes your {parent} cry.",
+          "text": "You dance badly and give a speech that makes {parent} cry.",
           "effects": {
             "money": -150,
             "closeness": {
@@ -3596,7 +3596,7 @@
   },
   {
     "id": "fam_holiday_dinner",
-    "text": "Holiday dinner at your {parent}'s. Too much food, one argument about politics, and leftovers for days.",
+    "text": "Holiday dinner at {parent}'s. Too much food, one argument about politics, and leftovers for days.",
     "chance": 0.01,
     "when": {
       "hasRole": [
@@ -7862,7 +7862,7 @@
       {
         "label": "Game on",
         "success": {
-          "text": "Fine. You'll just have to be better. (People tab: a rival at work)",
+          "text": "Fine. You'll just have to be better. (Wazzapp: a rival at work)",
           "effects": {
             "addPerson": {
               "name": "Dana",

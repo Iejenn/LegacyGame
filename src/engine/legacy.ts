@@ -9,6 +9,7 @@
 // Your heir starts their own life: new traits, no job, their own story.
 // A child under 18 is raised by relatives and takes over at 18.
 
+import { withPhone } from './wazzapp';
 import { ageOn } from './age';
 import { getItem, getTrait } from './content';
 import { familyReputation, recordLife, refusesToInherit, upbringingGifts } from './dynasty';
@@ -250,9 +251,10 @@ export function continueAsHeir(parent: GameState, childId: number): GameState {
         ]
       : []),
     ...(inherit.kids > 1 && !inherit.heldBy ? [`👪 The estate is split equally between ${inherit.kids} children. Your brothers and sisters got the same.`] : []),
-    ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (Study tab).`] : []),
+    ...(parent.counters.college_fund ? [`🎓 There's $${parent.counters.college_fund.toLocaleString()} in a college fund for your studies (School app).`] : []),
     ...(inherit.tax ? [`🏛️ Inheritance tax on your share: $${inherit.tax.toLocaleString()}.`] : []),
     `You inherit $${inherit.money.toLocaleString()}${inherit.investments ? ` plus $${inherit.investments.toLocaleString()} in savings and investments` : ''}${inherit.house ? ', the family house' : ''}${inherit.car ? ', the car' : ''}${inherit.items.length ? ' and their things' : ''}.`,
   ];
-  return { ...state, log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };
+  // Heirs keep their phone too (all your apps live on it). Chats start fresh.
+  return { ...withPhone({ ...state, messages: [] }), log: lines.map((text) => ({ day, hour: 9, text, kind: 'event' as const })) };
 }

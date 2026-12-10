@@ -8,11 +8,12 @@ import { weeklyLivingCosts } from '../engine/economy';
 import { LifestyleBar } from './LifestyleBar';
 import { AlarmBar } from './AlarmBar';
 import { neighbourhood } from '../engine/purchases';
-import { MoneyPanel } from './MoneyPanel';
+import { BusinessPanel, MoneyPanel } from './MoneyPanel';
 import type { AccountId } from '../engine/money';
 import { sortForTab } from './order';
 import { useState } from 'react';
 import { groupActions } from './groups';
+import { JobBrowser } from './JobBrowser';
 import { getItem } from '../engine/content';
 
 /** " · ~5 mo left" for things that wear out. */
@@ -27,67 +28,33 @@ import { Sheet } from './HelpSheets';
 import type { GameState } from '../engine/types';
 import { CrimePanel } from './CrimePanel';
 import { JobPanel } from './JobPanel';
-import { JobGuide, OfferRows } from './JobOffers';
 import type { InteractionKind } from '../engine/people';
-import { PeoplePanel } from './PeoplePanel';
+import { SparkPanel } from './Spark';
+import { PetsCard } from './people';
 import { ProfilePanel } from './ProfilePanel';
 import { GoalsPanel } from './GoalsPanel';
 import { FamilyLine, HealthPanel, LifeChart } from './LifePanels';
 import { StudyPanel } from './StudyPanel';
 import { TalentPanel } from './TalentPanel';
 
-// "You" first: your profile is the anchor of every life.
-const CATEGORIES: { id: ActionCategory; icon: string; label: string }[] = [
-  { id: 'me', icon: '👤', label: 'You' },
-  // Your finances right under your profile: net worth, savings, businesses.
-  { id: 'money', icon: '💰', label: 'Money' },
-  // Daily survival: money, food, a place to sleep.
-  { id: 'street', icon: '🏙️', label: 'Street' },
-  { id: 'care', icon: '🍽️', label: 'Care' },
-  { id: 'home', icon: '🏠', label: 'Home' },
-  // Building a life.
-  { id: 'work', icon: '💼', label: 'Work' },
-  { id: 'study', icon: '🎓', label: 'Study' },
-  { id: 'talent', icon: '🎨', label: 'Talent' },
-  { id: 'people', icon: '❤️', label: 'People' },
-  { id: 'activities', icon: '🎲', label: 'Activities' },
-  { id: 'shop', icon: '🛍️', label: 'Shop' },
-  // The other way.
-  { id: 'crime', icon: '🕶️', label: 'Crime' },
+// The apps on your phone (ui/Phone.tsx), in this order. "You" first: your
+// profile is the anchor of every life. Each app has its own tile colour.
+export const CATEGORIES: { id: ActionCategory; icon: string; label: string; color: string }[] = [
+  { id: 'me', icon: '👤', label: 'You', color: '#d9a531' },
+  { id: 'money', icon: '💰', label: 'Money', color: '#2f9e6e' },
+  // (Wazzapp sits here on the phone: ui/Phone.tsx.)
+  { id: 'home', icon: '🏠', label: 'Home', color: '#e0863a' },
+  { id: 'work', icon: '💼', label: 'Jobs', color: '#2f74d6' },
+  { id: 'business', icon: '🏪', label: 'Businesses', color: '#b7791f' },
+  { id: 'dating', icon: '🔥', label: 'Spark', color: '#e8475f' },
+  { id: 'care', icon: '🍽️', label: 'Care', color: '#e05f5f' },
+  { id: 'study', icon: '🎓', label: 'School', color: '#3d6fe0' },
+  { id: 'talent', icon: '🎨', label: 'Talent', color: '#9b5bd6' },
+  { id: 'activities', icon: '🎲', label: 'Fun', color: '#1aa3a3' },
+  { id: 'shop', icon: '🛍️', label: 'Shop', color: '#6b5bd6' },
+  { id: 'street', icon: '🏙️', label: 'Street', color: '#c0503a' },
+  { id: 'crime', icon: '🕶️', label: 'Crime', color: '#3a3a3a' },
 ];
-
-interface RailProps {
-  active: ActionCategory;
-  onSelect: (c: ActionCategory) => void;
-  state: GameState;
-}
-
-export function CategoryRail({ active, onSelect, state }: RailProps) {
-  return (
-    <nav className="rail" aria-label="Categories">
-      {CATEGORIES.map((cat) => {
-        // Small dot when something in this tab is doable right now.
-        const hasAvailable = ACTIONS.some(
-          (a) => a.category === cat.id && !a.hidden?.(state) && a.unavailableReason(state) === null,
-        );
-        return (
-          <button
-            key={cat.id}
-            className={`rail-tab ${active === cat.id ? 'active' : ''}`}
-            onClick={() => onSelect(cat.id)}
-            aria-pressed={active === cat.id}
-          >
-            <span className="rail-icon" aria-hidden>
-              {cat.icon}
-            </span>
-            <span className="rail-label">{cat.label}</span>
-            {hasAvailable && <span className="rail-dot" aria-hidden />}
-          </button>
-        );
-      })}
-    </nav>
-  );
-}
 
 interface PanelProps {
   category: ActionCategory;
@@ -98,9 +65,11 @@ interface PanelProps {
   onAlarm: (hour: number | null) => void;
   onMove: (account: AccountId, amount: number) => void;
   onGo: (tab: ActionCategory) => void;
+  /** Spark (the dating app) changes state without passing time. */
+  onSpark?: { change: (next: (s: GameState) => GameState) => void; swipe: (like: boolean) => void; openChat: (personId: number) => void };
 }
 
-export function ActionPanel({ category, state, onAction, onInteract, onLifestyle, onAlarm, onMove, onGo }: PanelProps) {
+export function ActionPanel({ category, state, onAction, onLifestyle, onAlarm, onMove, onGo, onSpark }: PanelProps) {
   const weekly = weeklyLivingCosts(state).reduce((sum, c) => sum + c.amount, 0);
   // The group whose picker is open (Look for jobs, Eat, Courses...: groups.ts).
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -135,21 +104,18 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
         </div>
       )}
       {category === 'me' && <ProfilePanel state={state} />}
-      {category === 'work' && <JobGuide state={state} />}
       {category === 'work' && <JobPanel state={state} />}
-      {category === 'work' && state.leads.length > 0 && (
-        <div className="offers-inline">
-          <div className="profile-label">Today's job offers</div>
-          <OfferRows state={state} leads={state.leads} onApply={onAction} />
-        </div>
-      )}
       {category === 'crime' && <CrimePanel state={state} />}
       {category === 'talent' && <TalentPanel state={state} />}
       {category === 'study' && <StudyPanel state={state} />}
-      {category === 'people' && <PeoplePanel state={state} onInteract={onInteract} />}
+      {category === 'dating' && onSpark && (
+        <SparkPanel state={state} onChange={onSpark.change} onSwipe={onSpark.swipe} onOpenChat={onSpark.openChat} />
+      )}
       {category === 'money' && <MoneyPanel state={state} onMove={onMove} />}
+      {category === 'business' && <BusinessPanel state={state} />}
       {category === 'home' && (
         <>
+          <PetsCard state={state} />
           {/* Settings only once they matter: lifestyle needs a pay, the alarm a routine. */}
           {state.job && <LifestyleBar state={state} onChange={onLifestyle} />}
           {(state.job || state.tags.includes('has_address')) && <AlarmBar state={state} onChange={onAlarm} />}
@@ -202,6 +168,8 @@ export function ActionPanel({ category, state, onAction, onInteract, onLifestyle
           </button>
         );
       })}
+      {/* The job list: every career by sector, apply right from it. */}
+      {category === 'work' && <JobBrowser state={state} onApply={onAction} onGo={onGo} />}
       {picker?.kind === 'group' && (
         <Sheet
           label={picker.def.question}

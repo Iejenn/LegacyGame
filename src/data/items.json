@@ -48,11 +48,10 @@
     "name": "Prepaid phone",
     "icon": "📱",
     "price": 80,
-    "description": "Browse job sites (3 offers a day). Dispatchers need one.",
+    "description": "Your phone: every app, Wazzapp and the Jobs app live on it. You always leave home with one.",
     "grants": [
       "has_phone"
-    ],
-    "lifespanYears": 3
+    ]
   },
   {
     "id": "food_handler_cert",

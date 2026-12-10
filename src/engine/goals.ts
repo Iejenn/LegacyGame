@@ -48,7 +48,7 @@ function candidates(s: GameState): (Goal | null)[] {
     !job
       ? {
           id: 'job', icon: '💼', title: 'Get a steady job', tab: 'work',
-          reward: 'Weekly pay. The notice board is free, and the diner hires without an address.',
+          reward: 'Weekly pay. The Jobs app shows where you would be hired; the diner hires without an address.',
         }
       : null,
     next && blockers
@@ -62,7 +62,7 @@ function candidates(s: GameState): (Goal | null)[] {
     has(s, 'has_address') && savings < 500 && s.money < 700
       ? {
           id: 'cushion', icon: '🛟', title: 'Build a $500 cushion', tab: 'money', progress: toward(s, 500),
-          reward: "One bad week won't cost you the room. Savings earn interest in the Money tab.",
+          reward: "One bad week won't cost you the room. Savings earn interest in the Money app.",
         }
       : null,
     !has(s, 'has_vehicle')
@@ -99,14 +99,14 @@ function candidates(s: GameState): (Goal | null)[] {
       : null,
     !s.people.some((p) => ['partner', 'spouse'].includes(p.role)) && job
       ? {
-          id: 'partner', icon: '❤️', title: 'Find a partner', tab: 'people',
+          id: 'partner', icon: '❤️', title: 'Find a partner', tab: 'dating',
           reward: 'Someone to share life (and rent) with. Children carry on your legacy.',
         }
       : null,
     s.people.some((p) => ['partner', 'spouse'].includes(p.role)) && !s.people.some((p) => p.role === 'child')
       ? {
-          id: 'family', icon: '👶', title: 'Start a family', tab: 'people',
-          reward: 'Without children your line ends when you die. An heir inherits what you leave, minus inheritance tax above $100k.',
+          id: 'family', icon: '👶', title: 'Start a family', tab: 'home',
+          reward: 'Try for a baby with your partner (Wazzapp), or adopt (Home). Without children your line ends when you die. An heir inherits what you leave, minus inheritance tax above $100k.',
         }
       : null,
     !has(s, 'owns_house') && has(s, 'has_apartment')

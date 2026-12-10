@@ -38,6 +38,8 @@ export const TAB_ORDER: Record<string, string[]> = {
     'buy_house_cash',
     'sell_house',
     'find_roommate',
+    'pet_*',
+    'adopt_*',
     'move_city',
     'move_back',
   ],
@@ -69,6 +71,8 @@ export const TAB_ORDER: Record<string, string[]> = {
   // Free and cheap first, then health, then trips, then gambling and luxury.
   activities: [
     'walk_park',
+    'go_out_bar',
+    'coworker_drinks',
     'meditate',
     'library',
     'go_running',
@@ -88,8 +92,7 @@ export const TAB_ORDER: Record<string, string[]> = {
     'horse_races',
     'cosmetic_surgery',
   ],
-  money: ['biz_work_*', 'biz_manager_*', 'biz_fire_manager_*', 'biz_sell_*', 'biz_buy_*'],
-  people: ['go_out_bar', 'dating_app*', 'coworker_drinks', 'pet_*', 'adopt_*'],
+  business: ['biz_work_*', 'biz_manager_*', 'biz_fire_manager_*', 'biz_sell_*', 'biz_buy_*'],
   shop: [
     'buy_backpack_lock',
     'buy_sleeping_bag',

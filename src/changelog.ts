@@ -9,6 +9,26 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15',
+    title: 'Your phone',
+    notes: [
+      '📱 The side menu is gone: your phone is the home screen now. Tap an app (You, Money, Jobs, People, Home, Care, School, Talent, Fun, Shop, Street, Crime) and it opens over the game. Your most recent apps sit on top.',
+      '💼 The Jobs app: every job grouped by sector (service, food, trades, driving, care, safety, office, tech, teaching, dream careers). See at a glance how many you qualify for and what they pay per year; tap a job for what you\'re missing, your chance and an Apply button.',
+      'No more notice board, newspaper and job sites: you apply straight from the list, 3 applications a week.',
+      '📅 After skipping a week, month or year: an overview with your age, where your money went (pay, businesses, bills, living costs, food) and everything that happened.',
+      '💬 Wazzapp: a chat with everyone you know. They text you now and then (closer people more often); answering costs no time and brings you closer, and some ask to borrow money. Events with someone you know land in their chat, and from a chat you can visit, call or ask them for help. Unread texts show as a badge and a small popup.',
+      '📱 Every life now leaves home with a phone (it is your home screen, after all), and it never wears out. The phone plan is still $20 a week.',
+      '🏪 Businesses got their own app: everything you own, how it\'s doing, and what you could start. Money keeps your cash, accounts and weekly overview.',
+      '📱 App order: You, Money, Wazzapp and Home first, then the rest.',
+      '🔥 Spark, the dating app: a few profiles a day, each with their own face, job, personality, interests and what they\'re looking for. Pass or like; the ring shows your chance. A match texts you on Wazzapp. Swiping costs no time.',
+      '🙂 Everyone has a face now: skin, eyes, hair, glasses and beards differ per person. You see them on Spark and as Wazzapp profile pictures.',
+      '❤️ The People app is gone: your contacts live in Wazzapp (closeness, who they are, what you can do together), drinks and coworker drinks moved to Fun, the roommate and adopting a child to Home, and your kids\' future (school, college and trust funds) to Money.',
+      '🐾 Adopt a pet from Home, once you have your own place. New: rabbit, goldfish, snake, bearded dragon, parrot, and a horse if you own a house.',
+      '🧭 Every skill\'s "how to train" now points to the right app.',
+      '📖 The log is now your Diary app, grouped per day. The home screen only shows the newest line (tap it to open the Diary), and events and warnings pop up for a moment instead of scrolling past.',
+    ],
+  },
+  {
     version: '0.14.2',
     title: 'Learn your own skills',
     notes: [

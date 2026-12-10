@@ -96,12 +96,21 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
   ],
   money: [
     {
+      key: (id) => (id === 'private_school' || id === 'stop_private_school' || id === 'college_fund' || id.startsWith('trust_fund_') ? 'kids' : null),
+      icon: '👪',
+      label: () => "Your kids' future",
+      hint: 'Private school, a college fund, a trust fund',
+      question: 'What do you give them?',
+    },
+    {
       key: (id) => (id.startsWith('donate_') ? 'give' : null),
       icon: '🎗️',
       label: () => 'Give back',
       hint: 'A food bank, a hospital wing, a family foundation',
       question: 'Where does your money do the most good?',
     },
+  ],
+  business: [
     {
       key: (id) => (id.startsWith('biz_buy_') ? 'start' : null),
       icon: '🏪',
@@ -117,22 +126,6 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
       label: (labels) => `Run your ${labels.find((l) => l.startsWith('Sell the '))?.slice(9) ?? 'business'}`,
       hint: 'Staff, prices, ads, growing, a manager, or sell',
       question: 'What do you do?',
-    },
-  ],
-  people: [
-    {
-      key: (id) => (id === 'private_school' || id === 'stop_private_school' || id === 'college_fund' || id.startsWith('trust_fund_') ? 'kids' : null),
-      icon: '👪',
-      label: () => "Your kids' future",
-      hint: 'Private school, a college fund, a trust fund',
-      question: 'What do you give them?',
-    },
-    {
-      key: (id) => (id.startsWith('dating_app') ? 'dating' : null),
-      icon: '💘',
-      label: () => 'Swipe on a dating app',
-      hint: 'Needs a phone · once a day',
-      question: 'Who are you looking for?',
     },
   ],
   activities: [
@@ -166,6 +159,14 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
     },
   ],
   home: [
+    {
+      // All shelter animals behind one card (pets.ts); needs your own place.
+      key: (id) => (id.startsWith('adopt_') && id !== 'adopt_child' ? 'pets' : null),
+      icon: '🐾',
+      label: () => 'Adopt a pet',
+      hint: 'The shelter is open 10:00–18:00 · needs your own place',
+      question: 'Who comes home with you?',
+    },
     {
       key: (id) => (id.startsWith('hire_') || id.startsWith('dismiss_') ? 'staff' : null),
       icon: '🛎️',

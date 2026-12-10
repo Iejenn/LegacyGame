@@ -26,7 +26,7 @@ export const CONDITIONS: Record<string, { name: string; maxHealth: number; tip: 
   cond_liver: { name: 'Damaged liver', maxHealth: -15, tip: 'Years of heavy drinking.' },
   cond_overweight: { name: 'Overweight', maxHealth: -10, tip: 'Lots of fast food. Half a year of regular exercise fixes it.' },
   cond_fit: { name: 'In great shape', maxHealth: 10, tip: 'Months of regular exercise. Keep it up or it fades.' },
-  burnout: { name: 'Burned out', maxHealth: 0, tip: 'Too many long weeks. Take a week off or a trip (Activities tab), or work fewer shifts.' },
+  burnout: { name: 'Burned out', maxHealth: 0, tip: 'Too many long weeks. Take a week off or a trip (Fun app), or work fewer shifts.' },
 };
 
 export const habit = (s: GameState, h: Habit) => s.counters[`habit_${h}`] ?? 0;

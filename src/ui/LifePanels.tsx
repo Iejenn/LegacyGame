@@ -42,7 +42,7 @@ export function HealthPanel({ state }: { state: GameState }) {
         </ul>
       ) : (
         <p className="profile-text">
-          Habits build up over years: smoking, drinking and fast food lower your max health, exercise (Activities tab) raises it.
+          Habits build up over years: smoking, drinking and fast food lower your max health, exercise (Fun app) raises it.
         </p>
       )}
     </div>

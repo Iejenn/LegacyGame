@@ -1,7 +1,7 @@
 // Career rules: hiring, shifts, payday, no-shows, promotion gates.
 
 import { describe, expect, it } from 'vitest';
-import { processJobAtMidnight, promotionBlockers } from './careers';
+import { applicationsLeft, processJobAtMidnight, promotionBlockers } from './careers';
 import { passHours } from './needs';
 import { newGame } from './newGame';
 import { tick } from './tick';
@@ -27,53 +27,33 @@ const employed = (over: Partial<GameState> = {}): GameState => ({
 });
 
 describe('careers', () => {
-  it('you can only apply where you have a lead', () => {
+  // v0.15: no more leads; you apply straight from the job list, 3 times a week.
+  it('you can apply anywhere you qualify, from the list', () => {
     const s = { ...newGame(1), day: 2, hour: 10, tags: ['has_address'] };
-    expect(tick(s, 'apply_warehouse')).toBe(s);
+    expect(tick(s, 'apply_warehouse')).not.toBe(s);
   });
 
-  // (The warehouse hires homeless people now; ValueMart still wants an address.)
-  it('ValueMart still needs an address, even with a lead', () => {
-    const s = { ...newGame(1), day: 2, hour: 10, leads: [{ careerId: 'retail', expiresDay: 4 }] };
+  it('ValueMart still needs an address', () => {
+    const s = { ...newGame(1), day: 2, hour: 10 };
     expect(tick(s, 'apply_retail')).toBe(s);
   });
 
-  it('notice board gives 1 lead, newspaper 2, phone 3 — once a day each', () => {
-    let s = { ...newGame(3), day: 2, hour: 10, money: 50, tags: ['has_phone'] };
-    // Random events can interrupt; this test is only about leads.
-    s = { ...tick(s, 'search_board'), pendingChoice: null };
-    expect(s.leads).toHaveLength(1);
-    expect(tick(s, 'search_board')).toBe(s); // already checked today
-    s = { ...tick(s, 'search_newspaper'), pendingChoice: null };
-    expect(s.leads).toHaveLength(3);
-    s = { ...tick(s, 'search_phone'), pendingChoice: null };
-    expect(s.leads).toHaveLength(6); // 1 + 2 + 3, never the same employer twice
-    expect(new Set(s.leads.map((l) => l.careerId)).size).toBe(6);
-  });
-
-  it('offers are for today only', () => {
-    let s = tick({ ...newGame(3), day: 2, hour: 10 }, 'search_board');
-    expect(s.leads).toHaveLength(1);
-    s = processJobAtMidnight({ ...s, day: 3 });
-    expect(s.leads).toHaveLength(0);
+  it('three applications a week, new ones on Monday', () => {
+    // Applying to places that turn you down uses one application each.
+    let s = { ...newGame(5), day: 2, hour: 10, tags: ['has_address'], needs: { ...newGame(5).needs, hygiene: 70 } };
+    expect(applicationsLeft(s)).toBe(3);
+    for (const id of ['apply_warehouse', 'apply_diner', 'apply_trades']) s = { ...tick({ ...s, hour: 10, job: null }, id), pendingChoice: null };
+    expect(applicationsLeft(s)).toBe(0);
+    const tired = { ...s, hour: 10, job: null };
+    expect(tick(tired, 'apply_mechanic')).toBe(tired);
+    expect(applicationsLeft({ ...s, day: 8 })).toBe(3); // Monday
   });
 
   it('you can apply any day between 8:00 and 20:00', () => {
-    const sunday = { ...newGame(5), day: 7, hour: 19, tags: ['has_address'], leads: [{ careerId: 'warehouse', expiresDay: 7 }] };
-    expect(tick(sunday, 'apply_warehouse').leads).toHaveLength(0); // interview happened
+    const sunday = { ...newGame(5), day: 7, hour: 19, tags: ['has_address'] };
+    expect(tick(sunday, 'apply_warehouse')).not.toBe(sunday);
     const late = { ...sunday, hour: 21 };
     expect(tick(late, 'apply_warehouse')).toBe(late);
-  });
-
-  it('an interview uses up the lead, hired or not', () => {
-    const start = {
-      ...newGame(5),
-      day: 2,
-      hour: 10,
-      tags: ['has_address'],
-      leads: [{ careerId: 'warehouse', expiresDay: 4 }],
-    };
-    expect(tick(start, 'apply_warehouse').leads).toHaveLength(0);
   });
 
   it('a diner shift ending at midnight is not a no-show', () => {

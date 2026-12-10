@@ -1,5 +1,5 @@
-// The Money tab: net worth, accounts you can move money into and out of,
-// your house's value, debts, and the businesses you own.
+// The Money app: net worth, accounts you can move money into and out of,
+// your house's value and debts. The Businesses app (BusinessPanel) shows what you own.
 
 import { expectedProfit, isRental, SIZE_NAMES, STAFF_NEEDED } from '../engine/business';
 import { BUSINESSES } from '../engine/content';
@@ -71,6 +71,25 @@ export function MoneyPanel({ state, onMove }: Props) {
         );
       })}
 
+    </div>
+  );
+}
+
+/** The Businesses app: what you own, how it's doing, and what you could start. */
+export function BusinessPanel({ state }: { state: GameState }) {
+  const w = weeklyIncome(state);
+  return (
+    <div className="money">
+      {state.businesses.length > 0 ? (
+        <div className="job-line">
+          {state.businesses.length} {state.businesses.length === 1 ? 'business' : 'businesses'} · about {fmt(w.businesses)}/week
+        </div>
+      ) : (
+        <div className="job-line">
+          You don't own anything yet. Start small (dog walking, cleaning) and grow: one day your businesses can pay all
+          your bills, and you won't need a job.
+        </div>
+      )}
       {state.businesses.map((b) => {
         const def = BUSINESSES.find((d) => d.id === b.id);
         if (!def) return null;
@@ -142,10 +161,10 @@ function IncomeCard({ state }: { state: GameState }) {
         {free
           ? state.tags.includes('retired')
             ? '🌴 Retired: your businesses pay for everything.'
-            : `🌴 Your businesses cover your costs${state.job ? ': you could quit your job and retire (Work tab).' : '.'}`
+            : `🌴 Your businesses cover your costs${state.job ? ': you could quit your job and retire (Jobs app).' : '.'}`
           : w.businesses > 0
             ? `Without a job you'd be ${fmt(w.passive - w.costs - 60)} a week short. Grow your businesses to live off them.`
-            : 'Businesses and rentals (Money tab) can pay your bills one day, so you don\'t need a job.'}
+            : 'Businesses and rentals (Businesses app) can pay your bills one day, so you don\'t need a job.'}
       </div>
     </div>
   );

@@ -7,6 +7,7 @@
 // written straight onto that future adult. At 18 the overlay goes away and
 // the normal game starts.
 
+import { withPhone } from './wazzapp';
 import { addPerson } from './people';
 import { freshFirstName } from './family';
 import { Rng } from './rng';
@@ -648,7 +649,8 @@ export function moveOut(s: GameState): GameState {
 export function finishChildhood(s: GameState, skipped = false): GameState {
   const c = s.childhood;
   if (!c) return s;
-  let out: GameState = { ...s, childhood: undefined };
+  // Out the door with your phone, whatever happened growing up (an old one of your parents' if need be).
+  let out: GameState = withPhone({ ...s, childhood: undefined });
   // A new life that skips leaves at 18 (or right now, if already older) with the normal start money.
   if (c.fresh && skipped) out = { ...out, money: Math.max(START_MONEY, s.money), startAge: Math.max(18, c.age) };
   // Rags to riches: whatever you saved, you leave home with nothing.
@@ -657,7 +659,7 @@ export function finishChildhood(s: GameState, skipped = false): GameState {
   // Years of studying hard get you through high school.
   if ((c.focus.study ?? 0) >= 6) out = tag(out, 'has_diploma');
   const lines = [
-    ...(c.fresh ? [`At ${out.startAge} you're out the door with $${out.money}: everything you saved growing up.`] : []),
+    ...(c.fresh ? [`At ${out.startAge} you're out the door with $${out.money} (everything you saved growing up) and your phone.`] : []),
     most ? `Looking back, your childhood was mostly ${FOCUSES.find((f) => f.id === most[0])?.label.toLowerCase()}.` : 'Your childhood went by in a blur.',
     ...((c.focus.study ?? 0) >= 6 ? ['All that studying paid off: you have your high school diploma. 🎓'] : []),
   ];

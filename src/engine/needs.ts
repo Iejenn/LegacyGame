@@ -10,6 +10,7 @@ import { processEconomyAtMidnight } from './economy';
 import { processMoneyAtMidnight } from './money';
 import { processBusinessesAtMidnight } from './business';
 import { processPeopleAtMidnight } from './people';
+import { processTextsAtMidnight } from './wazzapp';
 import { processFamilyAtMidnight } from './family';
 import { processHealthAtMidnight } from './health';
 import { processLuxuryAtMidnight, processSchoolAtMidnight, processStaffAtMidnight } from './wealth';
@@ -51,6 +52,14 @@ function deathCause(needs: Needs, s: GameState): string {
 }
 
 /** Advances the clock hour by hour. Stops early if the player dies. */
+/** Run a midnight step and, during a skip, add its money change to the ledger. */
+function tracked(s: GameState, key: string, step: (s: GameState) => GameState): GameState {
+  const before = s.money;
+  const after = step(s);
+  if (!after.ledger || after.money === before) return after;
+  return { ...after, ledger: { ...after.ledger, [key]: (after.ledger[key] ?? 0) + after.money - before } };
+}
+
 export function passHours(state: GameState, hours: number, mode: ActivityMode): GameState {
   let s = { ...state, needs: { ...state.needs } };
 
@@ -85,23 +94,28 @@ export function passHours(state: GameState, hours: number, mode: ActivityMode): 
     // Midnight: payday/no-shows first (so wages can cover rent), then bills.
     if (newDay) {
       s = processWorldAtMidnight(s);
-      s = processJobAtMidnight(s);
-      s = processBills(s);
-      s = processEconomyAtMidnight(s);
-      s = processMoneyAtMidnight(s);
-      s = processBusinessesAtMidnight(s);
-      s = processCrimeAtMidnight(s);
-      s = processTalentsAtMidnight(s);
-      s = processBirthdayAtMidnight(s);
-      s = processPetsAtMidnight(s);
-      s = processPeopleAtMidnight(s);
-      s = processSchoolAtMidnight(s);
-      s = processStaffAtMidnight(s);
-      s = processLuxuryAtMidnight(s);
-      s = processFamilyAtMidnight(s);
-      s = processEstateAtMidnight(s);
-      s = processFreedomAtMidnight(s);
-      s = processHealthAtMidnight(s);
+      // While skipping, count where the money went (the summary popup).
+      s = tracked(s, 'pay', processJobAtMidnight);
+      s = tracked(s, 'bills', processBills);
+      s = tracked(s, 'living', processEconomyAtMidnight);
+      s = tracked(s, 'interest', processMoneyAtMidnight);
+      s = tracked(s, 'business', processBusinessesAtMidnight);
+      for (const step of [
+        processCrimeAtMidnight,
+        processTalentsAtMidnight,
+        processBirthdayAtMidnight,
+        processPetsAtMidnight,
+        processPeopleAtMidnight,
+        processTextsAtMidnight,
+        processSchoolAtMidnight,
+        processStaffAtMidnight,
+        processLuxuryAtMidnight,
+        processFamilyAtMidnight,
+        processEstateAtMidnight,
+        processFreedomAtMidnight,
+        processHealthAtMidnight,
+      ])
+        s = tracked(s, 'other', step);
       s = recordHistory(s);
       s = processAgingAtMidnight(s);
     }

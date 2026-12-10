@@ -200,7 +200,7 @@ export const COLLEGE_FUND = 40000;
 const kidActions: ActionDef[] = [
   {
     id: 'private_school',
-    category: 'people',
+    category: 'money',
     icon: '🏫',
     label: `Private school for your kids ($${SCHOOL_WEEKLY}/week)`,
     hint: 'Ages 4–17 · they learn more every week · 3+ years and your heir starts with a diploma',
@@ -218,7 +218,7 @@ const kidActions: ActionDef[] = [
   },
   {
     id: 'stop_private_school',
-    category: 'people',
+    category: 'money',
     icon: '🏫',
     label: 'Back to the local school',
     hint: `Save $${SCHOOL_WEEKLY}/week`,
@@ -228,7 +228,7 @@ const kidActions: ActionDef[] = [
   },
   {
     id: 'college_fund',
-    category: 'people',
+    category: 'money',
     icon: '🎓',
     label: `Put $${COLLEGE_FUND.toLocaleString()} in a college fund`,
     hint: 'Your heir\'s courses and degree get paid from it',
@@ -244,7 +244,7 @@ const kidActions: ActionDef[] = [
   ...[10000, 50000, 250000].map(
     (amount): ActionDef => ({
       id: `trust_fund_${amount}`,
-      category: 'people',
+      category: 'money',
       icon: '💼',
       label: `Put $${amount.toLocaleString()} in a trust fund`,
       hint: 'Split between your kids with no inheritance tax (20–40% above $100k each)',

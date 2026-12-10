@@ -10,14 +10,14 @@
 // through interact(state, personId, kind), a pure function like tick().
 
 import { addNeeds, passHours } from './needs';
-import { firstNameFor, freshFirstName, isFamily, rollOccupation } from './family';
+import { freshFirstName, isFamily, rollOccupation } from './family';
 import { getCareer } from './content';
 import { carBonus } from './wealth';
-import { hasIncome } from './money';
 import { Rng } from './rng';
+import { addMessage, markRead } from './wazzapp';
 import type { ActionDef } from './actions';
 import type { Personality } from './types';
-import type { Bill, Effects, GameState, Gender, LogEntry, Person, PersonRole } from './types';
+import type { Bill, Effects, GameState, LogEntry, Person, PersonRole } from './types';
 
 
 const log = (s: GameState, text: string, kind: LogEntry['kind'] = 'event'): GameState => ({
@@ -134,13 +134,13 @@ export const MEET_ACTIONS: ActionDef[] = [
         hours: 2,
         mode: 'awake',
         effects: { addPerson: { name, role: 'roommate', closeness: 40, metAt: 'a flat-share ad', livesWithYou: true, weeklyIncome: share } },
-        text: `${name} moves into the spare room. They'll pay $${share} a week, and they label their food. (People tab)`,
+        text: `${name} moves into the spare room. They'll pay $${share} a week, and they label their food. (Wazzapp)`,
       };
     },
   },
   {
     id: 'adopt_child',
-    category: 'people',
+    category: 'home',
     icon: '🧸',
     label: `Adopt a child ($${ADOPTION_FEE.toLocaleString()})`,
     hint: 'Months of paperwork · needs space, a job, a clean record, age 25+',
@@ -159,13 +159,13 @@ export const MEET_ACTIONS: ActionDef[] = [
         hours: 4,
         mode: 'awake',
         effects: { money: -ADOPTION_FEE, addChild: { age, metAt: 'adoption' }, needs: { mood: 25 } },
-        text: `After months of forms and home visits, a social worker brings a ${age}-year-old to your door with one small suitcase. (People tab)`,
+        text: `After months of forms and home visits, a social worker brings a ${age}-year-old to your door with one small suitcase. (Wazzapp)`,
       };
     },
   },
   {
     id: 'go_out_bar',
-    category: 'people',
+    category: 'activities',
     icon: '🍸',
     label: 'Go out for drinks ($15)',
     hint: '3 hours · evenings · mood +8 · you might meet someone',
@@ -189,49 +189,15 @@ export const MEET_ACTIONS: ActionDef[] = [
           ...(met ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 20, metAt: 'a bar' } } : {}),
         },
         text: met
-          ? `You end up talking to ${name} until closing time. You swap numbers. (People tab)`
+          ? `You end up talking to ${name} until closing time. You swap numbers. (Wazzapp)`
           : 'You nurse a beer and watch the room. Nice to be out, at least.',
       };
     },
   },
-  // Swipe for women, men or everyone: three cards behind one "Dating app" button (ui/groups.ts).
-  ...([
-    ['dating_app_women', 'Women', 'woman'],
-    ['dating_app_men', 'Men', 'man'],
-    ['dating_app', 'Everyone', null],
-  ] as const).map(([id, who, gender]): ActionDef => ({
-    id,
-    category: 'people',
-    icon: '💘',
-    label: `Swipe: ${who}`,
-    hint: '1 hour · needs a phone · a match starts closer than a stranger',
-    unavailableReason: (s) => {
-      if (!s.tags.includes('has_phone')) return 'You need a phone.';
-      if ((s.counters.app_day ?? 0) === s.day) return "You've swiped enough for today.";
-      return null;
-    },
-    resolve: (s, rng) => {
-      // Being housed and employed makes your profile a lot more appealing.
-      const chance = 0.2 + (s.tags.includes('has_address') ? 0.15 : 0) + (hasIncome(s) ? 0.1 : 0) + looksBonus(s);
-      const match = rng.chance(chance);
-      const theirs: Gender = gender ?? (rng.chance(0.08) ? 'nonbinary' : rng.chance(0.5) ? 'woman' : 'man');
-      const name = firstNameFor(s, rng, theirs);
-      return {
-        hours: 1,
-        mode: 'awake',
-        effects: {
-          counters: { app_day: s.day - (s.counters.app_day ?? 0) },
-          needs: { mood: match ? 6 : -2 },
-          addSkillXp: { people: 5 },
-          ...(match ? { addPerson: { name, role: 'friend' as PersonRole, closeness: 35, metAt: 'a dating app', gender: theirs } } : {}),
-        },
-        text: match ? `It's a match: ${name}. You've been messaging for an hour. (People tab)` : 'Nobody swipes back. Their loss.',
-      };
-    },
-  })),
+  // Dating moved to its own app: Spark (spark.ts).
   {
     id: 'coworker_drinks',
-    category: 'people',
+    category: 'activities',
     icon: '🍻',
     label: 'Drinks with coworkers ($10)',
     hint: '2 hours · after work · make a friend at the job',
@@ -503,7 +469,7 @@ export const INTERACTIONS: Interaction[] = [
     run: (s, p) => ({
       // Reuses the couch: a safe bed for a couple of weeks.
       s: { ...update(s, p.id, { closeness: closer(p, -5), lastFavorDay: s.day }), counters: { ...s.counters, couch_nights: (s.counters.couch_nights ?? 0) + 14 } },
-      text: `${p.name} makes up the spare bed. "Two weeks. Then we talk." (Home tab: sleep on the couch)`,
+      text: `${p.name} makes up the spare bed. "Two weeks. Then we talk." (Home app: sleep on the couch)`,
     }),
   },
   {
@@ -523,7 +489,7 @@ export const INTERACTIONS: Interaction[] = [
           ...update(s, p.id, { lastFavorDay: s.day }),
           leads: [...s.leads.filter((l) => l.careerId !== career.id), lead],
         },
-        text: `${p.name} puts in a word at ${career.employer}. You can apply for the next 3 days, with a better shot at the interview. (Work tab)`,
+        text: `${p.name} puts in a word at ${career.employer}. You can apply for the next 3 days, with a better shot at the interview. (Jobs app)`,
       };
     },
   },
@@ -659,7 +625,9 @@ export function interact(state: GameState, personId: number, kind: InteractionKi
   const { s, text } = interaction.run(state, person, rng);
   // Time with people trains Social a little, whatever you do together.
   const social = { ...s.skills, people: (s.skills.people ?? 0) + 6 };
-  return { ...log({ ...s, skills: social }, text, 'action'), rngState: rng.state };
+  // What you did together also goes in your Wazzapp chat with them.
+  const noted = addMessage(markRead({ ...s, skills: social }, personId), { personId, from: 'note', text });
+  return { ...log(noted, text, 'action'), rngState: rng.state };
 }
 
 // ---------- Weekly and daily life ----------

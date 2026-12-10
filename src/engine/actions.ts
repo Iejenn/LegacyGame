@@ -44,8 +44,11 @@ export type ActionCategory =
   | 'study'
   | 'talent'
   | 'money'
+  // Businesses and rentals you own (business.ts): their own app since v0.15.
+  | 'business'
   | 'crime'
-  | 'people'
+  // Spark, the dating app (spark.ts). People moved to Wazzapp in v0.15.
+  | 'dating'
   | 'care'
   | 'shop'
   // BitLife-style fun and self-care: casino, lottery, trips, doctor, spa...
