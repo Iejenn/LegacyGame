@@ -214,3 +214,17 @@ describe('skills and heirs', () => {
     expect(heir.skills.cooking ?? 0).toBe(0);
   });
 });
+
+describe('skip summary', () => {
+  it('a month skip reports money by kind that adds up', async () => {
+    const { skip } = await import('./autopilot');
+    let s: GameState = { ...newGame(1), hour: 10, money: 4000 };
+    s = { ...tick(s, 'rent_room'), pendingChoice: null };
+    s = { ...s, job: { careerId: 'gym', level: 0, performance: 60, startedLevelDay: 1, lastShiftDay: 0, missedShifts: 0, unpaidWages: 0, hiredDay: 1 } as never, tags: [...s.tags, 'job_gym'] };
+    const after = skip(s, 'month');
+    const r = after.lastSkip!;
+    expect(r.flows.reduce((n, f) => n + f.amount, 0)).toBe(r.moneyTo - r.moneyFrom);
+    expect(r.flows.find((f) => f.id === 'pay')!.amount).toBeGreaterThan(0);
+    expect(after.ledger).toBeUndefined();
+  });
+});

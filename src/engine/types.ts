@@ -21,7 +21,26 @@ export interface LogEntry {
   kind: 'action' | 'event' | 'choice' | 'warning' | 'death';
 }
 
+/** What a week, month or year of skipping did (autopilot.ts), for the summary popup. */
+export interface SkipReport {
+  length: 'day' | 'week' | 'month' | 'year';
+  fromDay: number;
+  toDay: number;
+  moneyFrom: number;
+  moneyTo: number;
+  /** Money in and out by kind: pay, businesses, bills, living costs, daily life, other. */
+  flows: { id: string; amount: number }[];
+  /** The things that happened, newest last. */
+  highlights: string[];
+  /** Why the skip stopped early, if it did. */
+  reason?: string;
+}
+
 export interface GameState {
+  /** Running money totals by kind while a skip runs (needs.ts); cleared after. */
+  ledger?: Record<string, number>;
+  /** The last skip's summary, shown once as a popup. */
+  lastSkip?: SkipReport;
   name: string;
   day: number; // starts at 1
   hour: number; // 0–23

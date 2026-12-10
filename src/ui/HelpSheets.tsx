@@ -66,14 +66,15 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
 
       <h3>People</h3>
       <p className="sheet-text">
-        You start with a family (People tab). Call them: close relatives can lend money, put you up for a while, or
+        You start with a family (the People app). Call them: close relatives can lend money, put you up for a while, or
         leave you something one day. Friends and family with jobs can put in a word for you at their work.
       </p>
 
       <h3>Moving through time</h3>
       <p className="sheet-text">
-        Play hour by hour when it matters, then skip a <strong>Day, Week, Month or Year</strong>. The You tab shows
-        your next goals, your health and your family line.
+        Everything happens on your <strong>phone</strong>: tap an app (Jobs, Money, People, Home…) to open it. Play hour by
+        hour when it matters, then skip a <strong>Day, Week, Month or Year</strong>: after a week or more you get an overview
+        of your money and what happened. The You app shows your next goals, your health and your family line.
       </p>
 
       <h3>A long life</h3>
@@ -89,7 +90,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
           Home: a room costs ${ROOM_RENT + ROOM_DEPOSIT} to move into (${ROOM_RENT}/week). An address opens most jobs.
           Short? Day labour on the Street pays $70 cash (6:00–9:00).
         </li>
-        <li>Work: tap Look for jobs; the notice board is free. Your family may know someone (People tab).</li>
+        <li>Jobs app: every job by sector, with what you're missing. You can send 3 applications a week. Your family may know someone (People app).</li>
         <li>Keep some money for food until your first payday (Friday night).</li>
         <li>
           Care: groceries are the cheapest food — {GROCERY_MEALS} meals for ${GROCERY_PRICE} once you have a kitchen. Fast food

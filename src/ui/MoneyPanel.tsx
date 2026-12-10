@@ -142,7 +142,7 @@ function IncomeCard({ state }: { state: GameState }) {
         {free
           ? state.tags.includes('retired')
             ? '🌴 Retired: your businesses pay for everything.'
-            : `🌴 Your businesses cover your costs${state.job ? ': you could quit your job and retire (Work tab).' : '.'}`
+            : `🌴 Your businesses cover your costs${state.job ? ': you could quit your job and retire (Jobs app).' : '.'}`
           : w.businesses > 0
             ? `Without a job you'd be ${fmt(w.passive - w.costs - 60)} a week short. Grow your businesses to live off them.`
             : 'Businesses and rentals (Money tab) can pay your bills one day, so you don\'t need a job.'}

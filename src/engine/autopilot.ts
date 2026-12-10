@@ -21,7 +21,7 @@ import { MOTEL_PRICE, ROOM_DEPOSIT, ROOM_RENT } from './housing';
 const ROOM_SAVINGS = ROOM_RENT + ROOM_DEPOSIT + 300;
 import { balance, moveMoney } from './money';
 import { NEED_WARNINGS, choiceBlocker, resolveChoice, tickDetailed } from './tick';
-import type { GameState, LogEntry } from './types';
+import type { GameState, LogEntry, SkipReport } from './types';
 
 export type SkipLength = 'day' | 'week' | 'month' | 'year';
 
@@ -314,7 +314,8 @@ export function skip(state: GameState, length: SkipLength): GameState {
 
   const targetDay = state.day + SKIP_DAYS[length];
   const startMoney = state.money;
-  let s = state;
+  // Count money by kind during the skip (needs.ts fills the ledger at midnight).
+  let s: GameState = { ...state, ledger: {} };
   const happened: LogEntry[] = [];
   // What the routine did, so the summary can explain where money went.
   const routine: Record<string, { count: number; money: number }> = {};
@@ -381,5 +382,30 @@ export function skip(state: GameState, length: SkipLength): GameState {
   const routineEntry: LogEntry[] = routineLine
     ? [{ day: s.day, hour: s.hour, kind: 'event', text: routineLine }]
     : [];
-  return { ...s, log: [...state.log, ...kept, ...routineEntry, summary].slice(-300) };
+  // The popup: money by kind and what happened (ui/SkipSummary.tsx).
+  const ledger = s.ledger ?? {};
+  // The routine both earns (day labour, begging, gigs) and spends (food, a shower).
+  const odd = Object.values(routine).reduce((n, r) => n + Math.max(0, r.money), 0);
+  const daily = Object.values(routine).reduce((n, r) => n + Math.min(0, r.money), 0);
+  const counted = Object.values(ledger).reduce((n, v) => n + v, 0) + odd + daily;
+  const flows = [
+    ...Object.entries(ledger).map(([id, amount]) => ({ id, amount })),
+    { id: 'odd', amount: odd },
+    { id: 'daily', amount: daily },
+  ];
+  const rest = delta - counted;
+  const other = flows.find((f) => f.id === 'other');
+  if (other) other.amount += rest;
+  else flows.push({ id: 'other', amount: rest });
+  const lastSkip: SkipReport = {
+    length,
+    fromDay: state.day,
+    toDay: s.day,
+    moneyFrom: startMoney,
+    moneyTo: s.money,
+    flows: flows.filter((f) => f.amount !== 0),
+    highlights: kept.filter((e) => !e.text.startsWith('Payday') && !e.text.startsWith('🤖')).map((e) => e.text),
+    reason: reason && s.alive ? reason : undefined,
+  };
+  return { ...s, ledger: undefined, lastSkip, log: [...state.log, ...kept, ...routineEntry, summary].slice(-300) };
 }

@@ -523,7 +523,7 @@ export const INTERACTIONS: Interaction[] = [
           ...update(s, p.id, { lastFavorDay: s.day }),
           leads: [...s.leads.filter((l) => l.careerId !== career.id), lead],
         },
-        text: `${p.name} puts in a word at ${career.employer}. You can apply for the next 3 days, with a better shot at the interview. (Work tab)`,
+        text: `${p.name} puts in a word at ${career.employer}. You can apply for the next 3 days, with a better shot at the interview. (Jobs app)`,
       };
     },
   },

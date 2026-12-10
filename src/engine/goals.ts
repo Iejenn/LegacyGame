@@ -48,7 +48,7 @@ function candidates(s: GameState): (Goal | null)[] {
     !job
       ? {
           id: 'job', icon: '💼', title: 'Get a steady job', tab: 'work',
-          reward: 'Weekly pay. The notice board is free, and the diner hires without an address.',
+          reward: 'Weekly pay. The Jobs app shows where you would be hired; the diner hires without an address.',
         }
       : null,
     next && blockers

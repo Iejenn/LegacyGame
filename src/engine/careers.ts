@@ -235,7 +235,7 @@ export function processJobAtMidnight(state: GameState): GameState {
 
 // ---------- Finding work ----------
 
-function hireBlocker(state: GameState, career: CareerDef): string | null {
+export function hireBlocker(state: GameState, career: CareerDef): string | null {
   for (const tag of career.hire.tags ?? []) {
     if (!state.tags.includes(tag)) return `they need ${TAG_NAMES[tag] ?? tag}`;
   }
@@ -405,6 +405,9 @@ function searchActions(): ActionDef[] {
     icon: m.icon,
     label: m.label,
     hint: m.hint,
+    // v0.15: you apply straight from the job list on your phone (ui/JobBrowser).
+    // Searching for leads is retired; the code stays for old tests and saves.
+    hidden: () => true,
     unavailableReason: (s: GameState) => {
       if (s.lastJobSearch[m.id] === s.day) return 'Nothing new until tomorrow.';
       return m.blocker(s);
@@ -424,19 +427,46 @@ function searchActions(): ActionDef[] {
   }));
 }
 
+// ---------- Applying (from the job list) ----------
+
+/** Applications you can send per week. */
+export const APPLICATIONS_PER_WEEK = 3;
+const weekOf = (day: number) => Math.floor((day - 1) / 7);
+/** Applications left this week. */
+export const applicationsLeft = (s: GameState) =>
+  APPLICATIONS_PER_WEEK - ((s.counters.apps_week ?? -1) === weekOf(s.day) ? (s.counters.apps_used ?? 0) : 0);
+/** Counter changes for using one application this week. */
+const spendApplication = (s: GameState) => {
+  const week = weekOf(s.day);
+  const same = (s.counters.apps_week ?? -1) === week;
+  return { apps_week: week - (s.counters.apps_week ?? 0), apps_used: same ? 1 : 1 - (s.counters.apps_used ?? 0) };
+};
+
+/** Why you can't apply here right now (null = go ahead). */
+export function applyBlocker(s: GameState, career: CareerDef): string | null {
+  if (s.job?.careerId === career.id) return 'You already work here.';
+  const blocker = hireBlocker(s, career);
+  if (blocker) return blocker.charAt(0).toUpperCase() + blocker.slice(1) + '.';
+  if (applicationsLeft(s) <= 0) return 'No applications left this week. New ones on Monday.';
+  if (s.hour < APPLY_FROM || s.hour >= APPLY_UNTIL) return `Employers take applications ${APPLY_FROM}:00–${APPLY_UNTIL}:00.`;
+  return null;
+}
+
+/** What a career pays per year at its first and its top level (5 shifts a week). */
+export const yearlyPay = (perShift: number) => perShift * 5 * 52;
+
 function applyActions(): ActionDef[] {
   return CAREERS.map((career) => {
-    const lead = (s: GameState) => s.leads.find((l) => l.careerId === career.id);
     return {
       id: `apply_${career.id}`,
       category: 'work' as const,
       icon: career.icon,
       label: `Apply at ${career.employer}`,
       hint: `2 hours · ${career.levels[0].title.toLowerCase()}, $${career.levels[0].payPerShift}/shift`,
-      hidden: (s: GameState) => !lead(s),
+      // Not hidden: the job list (ui/JobBrowser) calls it; ActionList skips apply_* cards.
       unavailableReason: (s: GameState) => {
-        const l = lead(s);
-        if (!l) return 'No job offer from them right now.';
+        if (s.job?.careerId === career.id) return 'You already work here.';
+        if (applicationsLeft(s) <= 0) return 'No applications left this week. New ones on Monday.';
         if (s.hour < APPLY_FROM || s.hour >= APPLY_UNTIL) return `Employers take applications ${APPLY_FROM}:00–${APPLY_UNTIL}:00.`;
         const blocker = hireBlocker(s, career);
         return blocker ? `Can't apply yet: ${blocker}.` : null;
@@ -446,7 +476,7 @@ function applyActions(): ActionDef[] {
           return {
             hours: 2,
             mode: 'awake',
-            effects: { removeLeads: [career.id], needs: { mood: -6 } },
+            effects: { removeLeads: [career.id], needs: { mood: -6 }, counters: spendApplication(state) },
             text: `The interview at ${career.employer} goes nowhere. "We'll keep your CV on file."`,
           };
         }
@@ -476,8 +506,9 @@ function applyActions(): ActionDef[] {
             removeTags: [...(old ? [old.jobTag] : []), 'has_referral', 'retired'], // the referral is used up; back to work
             removeLeads: [career.id],
             needs: { mood: 20 },
-            // Switching jobs counts as leaving on decent terms: one level lower if you return.
-            ...(old ? { counters: rememberLevel(state, old.id, Math.max(0, state.job!.level - 1)) } : {}),
+            // One application used; switching jobs counts as leaving on decent terms
+            // (one level lower if you ever return).
+            counters: { ...spendApplication(state), ...(old ? rememberLevel(state, old.id, Math.max(0, state.job!.level - 1)) : {}) },
           },
           text: `${level > 0 ? `${career.employer} remembers you. Welcome back, ` : `${career.employer} hires you as `}${career.levels[level].title.toLowerCase()}. Shifts start at ${career.shift.onTimeBy}:00, Monday to Friday. Pay is weekly, on Friday night.${job.advance ? ` Your manager sees you're broke and gives you a $${job.advance} advance on your first pay.` : ''}${switchText}`,
         };

@@ -9,12 +9,15 @@ import { interact, type InteractionKind } from './engine/people';
 import { resolveChoice, tick } from './engine/tick';
 import type { GameState } from './engine/types';
 import type { ActionCategory } from './engine/actions';
+import { CAREERS } from './engine/content';
 import { isJailed } from './engine/crime';
 import { getAction } from './engine/actions';
 import { setLifestyle } from './engine/economy';
 import { setAlarm } from './engine/housing';
 import { moveMoney, type AccountId } from './engine/money';
-import { ActionPanel, CategoryRail } from './ui/ActionList';
+import { ActionPanel } from './ui/ActionList';
+import { AppSheet, loadRecent, PhoneHome, rememberApp } from './ui/Phone';
+import { SkipSummary } from './ui/SkipSummary';
 import { ChoiceCard } from './ui/ChoiceCard';
 import { DeathScreen } from './ui/DeathScreen';
 import { ChildhoodScreen } from './ui/ChildhoodScreen';
@@ -63,7 +66,15 @@ export default function App() {
   const [slots, setSlots] = useState<Slots>(() => loadSlots());
   // Which save slot is being played; null = on the start screen.
   const [slot, setSlot] = useState<number | null>(null);
-  const [category, setCategory] = useState<ActionCategory>('street');
+  // The app open on your phone (null = the home screen), and the recent ones.
+  const [openApp, setOpenApp] = useState<ActionCategory | null>(null);
+  // After a week/month/year skip: the summary popup (ui/SkipSummary.tsx).
+  const [skipOpen, setSkipOpen] = useState(false);
+  const [recent, setRecent] = useState<ActionCategory[]>(loadRecent);
+  const openPhoneApp = (id: ActionCategory) => {
+    setOpenApp(id);
+    setRecent(rememberApp(id));
+  };
   // The job offers popup opens right after a job search, for that search only.
   const [offersFrom, setOffersFrom] = useState<string | null>(null);
   const [help, setHelp] = useState<'howto' | 'news' | null>(null);
@@ -130,7 +141,7 @@ export default function App() {
   }, [state]);
 
   const openSlot = (i: number) => {
-    setCategory('street');
+    setOpenApp(null);
     setSlot(i);
   };
   // New life: first choose a normal start or a challenge.
@@ -175,8 +186,15 @@ export default function App() {
     );
   }
 
-  // In jail the only actions live in the Crime tab, so show that.
-  const shownCategory = isJailed(state) ? 'crime' : category;
+  // In jail they take your phone: the jail actions (Crime) show right on the screen.
+  const jailed = isJailed(state);
+  // An app closes by itself when a choice pops up, or when the life ends.
+  const appShown = openApp && state.alive && !state.pendingChoice && !jailed ? openApp : null;
+  const career = state.job ? CAREERS.find((c) => c.id === state.job!.careerId) : undefined;
+  const appSubtitle: Partial<Record<ActionCategory, string>> = {
+    work: career ? `Now: ${career.levels[state.job!.level].title} at ${career.employer}` : 'No job yet',
+    money: `$${state.money.toLocaleString()} cash`,
+  };
 
   const handleAction = (actionId: string, confirmed = false) => {
     // Big, hard-to-undo actions (moving, quitting, selling) ask first.
@@ -195,11 +213,13 @@ export default function App() {
   const handleSkip = (length: SkipLength) => {
     if (length === 'year' && localStorageGet(YEAR_KEY) !== '1') return setYearAsk(true);
     setState((prev) => skip(prev, length));
+    setSkipOpen(length !== 'day');
   };
   const confirmYear = (dontAsk: boolean) => {
     if (dontAsk) localStorageSet(YEAR_KEY, '1');
     setYearAsk(false);
     setState((prev) => skip(prev, 'year'));
+    setSkipOpen(true);
   };
   const handleChoice = (index: number) => setState((prev) => resolveChoice(prev, index));
   // An heir under 18 can play their childhood first, or skip to 18.
@@ -242,38 +262,53 @@ export default function App() {
     <main className="game">
       <StatusBar state={state} onMenu={backToMenu} onOpenMenu={() => setMenuOpen(true)} />
 
-      <div className="layout">
-        <CategoryRail active={shownCategory} onSelect={setCategory} state={state} />
+      <div className="phone-layout">
+        <div className="feed-wrap">
+          <LifeLog entries={state.log} />
+        </div>
 
-        <div className="main-col">
-          <div className="feed-wrap">
-            <LifeLog entries={state.log} />
-          </div>
+        <div className="main-stack">
+          {!state.alive && <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} onMenu={backToMenu} />}
 
-          <div className="main-stack">
-            {!state.alive && (
-              <DeathScreen state={state} onHeir={handleHeir} onNewLife={startNewLife} onMenu={backToMenu} />
-            )}
-
-            {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
-            {state.alive && !state.pendingChoice && (
-              <>
-                <SkipBar onSkip={handleSkip} />
+          {state.alive && state.pendingChoice && <ChoiceCard state={state} onChoose={handleChoice} />}
+          {state.alive && !state.pendingChoice && (
+            <>
+              <SkipBar onSkip={handleSkip} />
+              {jailed ? (
                 <ActionPanel
-                  category={shownCategory}
+                  category="crime"
                   state={state}
                   onAction={(id) => handleAction(id)}
                   onInteract={handleInteract}
                   onLifestyle={handleLifestyle}
                   onAlarm={handleAlarm}
                   onMove={handleMove}
-                  onGo={setCategory}
+                  onGo={openPhoneApp}
                 />
-              </>
-            )}
-          </div>
+              ) : (
+                <PhoneHome state={state} recent={recent} onOpen={openPhoneApp} />
+              )}
+            </>
+          )}
         </div>
       </div>
+      {skipOpen && state.lastSkip && state.alive && (
+        <SkipSummary state={state} report={state.lastSkip} onClose={() => setSkipOpen(false)} />
+      )}
+      {appShown && (
+        <AppSheet id={appShown} subtitle={appSubtitle[appShown]} latest={state.log[state.log.length - 1]?.text} onClose={() => setOpenApp(null)}>
+          <ActionPanel
+            category={appShown}
+            state={state}
+            onAction={(id) => handleAction(id)}
+            onInteract={handleInteract}
+            onLifestyle={handleLifestyle}
+            onAlarm={handleAlarm}
+            onMove={handleMove}
+            onGo={openPhoneApp}
+          />
+        </AppSheet>
+      )}
       {offersFrom && state.alive && !state.pendingChoice && (
         <OffersSheet state={state} source={offersFrom} onApply={(id) => handleAction(id)} onClose={() => setOffersFrom(null)} />
       )}

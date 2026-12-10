@@ -9,6 +9,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.15',
+    title: 'Your phone',
+    notes: [
+      '📱 The side menu is gone: your phone is the home screen now. Tap an app (You, Money, Jobs, People, Home, Care, School, Talent, Fun, Shop, Street, Crime) and it opens over the game. Your most recent apps sit on top.',
+      '💼 The Jobs app: every job grouped by sector (service, food, trades, driving, care, safety, office, tech, teaching, dream careers). See at a glance how many you qualify for and what they pay per year; tap a job for what you\'re missing, your chance and an Apply button.',
+      'No more notice board, newspaper and job sites: you apply straight from the list, 3 applications a week.',
+      '📅 After skipping a week, month or year: an overview with your age, where your money went (pay, businesses, bills, living costs, food) and everything that happened.',
+    ],
+  },
+  {
     version: '0.14.2',
     title: 'Learn your own skills',
     notes: [
