@@ -1,11 +1,13 @@
 // Housing + rent: the first real money sink, so worth pinning down.
 
+import { homeless } from './testing';
 import { describe, expect, it } from 'vitest';
 import { processBills } from './bills';
 import { newGame } from './newGame';
 import { tick } from './tick';
 
-const richAt = (hour: number, money: number) => ({ ...newGame(1), hour, money });
+// Housing tests start on the street (most lives now start at home: home.ts).
+const richAt = (hour: number, money: number) => ({ ...homeless(newGame(1)), hour, money });
 
 describe('housing', () => {
   it('renting a room costs rent + deposit and gives an address', () => {

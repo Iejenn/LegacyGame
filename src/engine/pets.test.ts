@@ -58,3 +58,11 @@ describe('pets', () => {
     expect(s.day).toBeGreaterThan(365 * 2);
   });
 });
+
+describe('pets and your parents', () => {
+  it('no pets while you live with your parents', () => {
+    const s = { ...newGame(2), hour: 12, money: 500 };
+    expect(s.tags).toContain('lives_with_parent');
+    expect(tick(s, 'adopt_cat')).toBe(s);
+  });
+});

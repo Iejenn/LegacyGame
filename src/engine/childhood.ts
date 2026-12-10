@@ -7,6 +7,7 @@
 // written straight onto that future adult. At 18 the overlay goes away and
 // the normal game starts.
 
+import { moveInWithParents, PARENTS_BOARD, ROOM_TAGS } from './home';
 import { withPhone } from './wazzapp';
 import { addPerson } from './people';
 import { freshFirstName } from './family';
@@ -616,13 +617,12 @@ export function answerMoment(s: GameState, index: number): GameState {
 }
 
 /** A new life can stay at home after 18 and decide when to move out, up to this age. */
-export const MOVE_OUT_MAX = 26;
 
 /** Old enough to choose to leave home (new lives only; heirs grow up until their start age). */
 export const canMoveOut = (s: GameState) => !!s.childhood?.fresh && s.childhood.age >= 18;
 
 /** The age this childhood ends at if you keep pressing "Next birthday". */
-export const childhoodEnd = (s: GameState) => (s.childhood?.fresh ? MOVE_OUT_MAX : s.startAge);
+export const childhoodEnd = (s: GameState) => (s.childhood?.fresh ? 18 : s.startAge);
 
 /** Next birthday. Heirs: at their start age real life begins. New lives: you decide when to move out. */
 export function nextYear(s: GameState): GameState {
@@ -631,7 +631,8 @@ export function nextYear(s: GameState): GameState {
   // Pocket money from age 6; living at home after 18 you save a bit more from odd jobs.
   const pocket = c.age >= 18 ? 100 : c.age >= 6 ? 15 : 0;
   if (c.fresh) {
-    if (c.age >= MOVE_OUT_MAX) return moveOut(s);
+    // At 18 adult life starts (at home with your parents, see finishChildhood).
+    if (c.age >= 18) return moveOut(s);
     return { ...s, money: s.money + pocket, childhood: { ...c, age: c.age + 1 } };
   }
   if (c.age + 1 < s.startAge) return { ...s, money: s.money + pocket, childhood: { ...c, age: c.age + 1 } };
@@ -658,8 +659,27 @@ export function finishChildhood(s: GameState, skipped = false): GameState {
   const most = Object.entries(c.focus).sort((a, b) => b[1] - a[1])[0];
   // Years of studying hard get you through high school.
   if ((c.focus.study ?? 0) >= 6) out = tag(out, 'has_diploma');
+  // A new life starts adult life at home ($50 a week), unless it's Rags to
+  // riches or you grew up so far apart from your parents that they won't have you.
+  const parent = out.people.filter((p) => p.role === 'parent').sort((a, b) => b.closeness - a.closeness)[0];
+  const home = c.fresh && s.challenge !== 'broke' && !!parent && parent.closeness >= 15;
+  if (c.fresh) {
+    out = home
+      ? moveInWithParents(out)
+      : {
+          ...out,
+          tags: out.tags.filter((t) => !ROOM_TAGS.includes(t) && t !== 'lives_with_parent'),
+          bills: out.bills.filter((b) => b.id !== 'board'),
+        };
+  }
   const lines = [
-    ...(c.fresh ? [`At ${out.startAge} you're out the door with $${out.money} (everything you saved growing up) and your phone.`] : []),
+    ...(c.fresh
+      ? [
+          home
+            ? `At ${out.startAge} you have $${out.money} saved and your phone, and you still live with your parents ($${PARENTS_BOARD} a week). Moving out is up to you.`
+            : `At ${out.startAge} you're out the door with $${out.money} (everything you saved growing up) and your phone.`,
+        ]
+      : []),
     most ? `Looking back, your childhood was mostly ${FOCUSES.find((f) => f.id === most[0])?.label.toLowerCase()}.` : 'Your childhood went by in a blur.',
     ...((c.focus.study ?? 0) >= 6 ? ['All that studying paid off: you have your high school diploma. 🎓'] : []),
   ];

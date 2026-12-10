@@ -16,7 +16,7 @@ export const SHIRTS = ['#3f7dd6', '#d6457a', '#2f9e6e', '#e0863a', '#7a5bd6', '#
 
 export type HairStyle = 'short' | 'side' | 'buzz' | 'curly' | 'bald' | 'long' | 'bob' | 'bun' | 'ponytail' | 'afro' | 'locs';
 const STYLES: Record<Gender, HairStyle[]> = {
-  man: ['short', 'short', 'side', 'side', 'buzz', 'curly', 'bald', 'afro', 'locs', 'long'],
+  man: ['short', 'short', 'side', 'side', 'buzz', 'curly', 'bald', 'afro', 'locs'],
   woman: ['long', 'long', 'long', 'bob', 'bob', 'bun', 'ponytail', 'ponytail', 'curly', 'afro', 'locs'],
   nonbinary: ['short', 'side', 'bob', 'curly', 'buzz', 'long', 'afro', 'locs', 'bun'],
 };

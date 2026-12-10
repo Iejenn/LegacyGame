@@ -1,5 +1,6 @@
 // Petty crime: rep unlocks rungs, heat, fines, jail and records.
 
+import { homeless } from './testing';
 import { describe, expect, it } from 'vitest';
 import { pauseReason, skip } from './autopilot';
 import { promotionBlockers } from './careers';
@@ -192,7 +193,7 @@ describe('sleeping at home', () => {
 describe('starting jobs without a home', () => {
   it('warehouse, building site and garage hire you homeless; promotion needs an address', () => {
     for (const id of ['warehouse', 'trades', 'mechanic']) {
-      const s = { ...newGame(4), hour: 10, needs: { ...newGame(4).needs, hygiene: 60 }, leads: [{ careerId: id, expiresDay: 50, source: 'board' }] };
+      const s = { ...homeless(newGame(4)), hour: 10, needs: { ...newGame(4).needs, hygiene: 60 }, leads: [{ careerId: id, expiresDay: 50, source: 'board' }] };
       expect(getActionReason(s, `apply_${id}`)).toBeNull();
       const worker = { ...s, day: 5000, skills: { leadership: 9999, discipline: 9999 }, job: { careerId: id, level: 0, performance: 99, startedLevelDay: 1, lastShiftDay: 1, missedShifts: 0, unpaidWages: 0 } } as never;
       expect(promotionBlockers(worker)).toContain('a home address');

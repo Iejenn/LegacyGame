@@ -164,7 +164,7 @@ export const TAB_GROUPS: Record<string, GroupDef[]> = {
       key: (id) => (id.startsWith('adopt_') && id !== 'adopt_child' ? 'pets' : null),
       icon: '🐾',
       label: () => 'Adopt a pet',
-      hint: 'The shelter is open 10:00–18:00 · needs your own place',
+      hint: 'The shelter is open 10:00–18:00 · needs a place of your own',
       question: 'Who comes home with you?',
     },
     {

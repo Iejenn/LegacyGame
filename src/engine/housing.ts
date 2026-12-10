@@ -12,6 +12,7 @@ import { homeMoodBonus } from './wealth';
 import { worldMod } from './world';
 import { paydayOnOrAfter, shortDate } from './calendar';
 import type { Bill, GameState } from './types';
+import { ROOM_TAGS, PARENTS_BOARD, atParents, boardBill } from './home';
 
 export const ROOM_RENT = 110;
 export const ROOM_DEPOSIT = 150;
@@ -26,8 +27,23 @@ export function tooAwakeToSleep(s: GameState): string | null {
 
 const hasRoom = (s: GameState) => s.tags.includes('has_address');
 
-/** Tags a rented room gives you; all removed again if you're evicted. */
-export const ROOM_TAGS = ['has_address', 'has_bed', 'has_power_outlet', 'has_shower', 'has_kitchen'];
+const parentOf = (s: GameState) => [...s.people].filter((p) => p.role === 'parent').sort((a, b) => b.closeness - a.closeness)[0];
+
+/** Midnight: if your last parent dies while you live with them, the board
+ *  stops and the family home stays yours to live in. */
+export function processParentsHomeAtMidnight(s: GameState): GameState {
+  if (!atParents(s) || parentOf(s) || !s.bills.some((b) => b.id === 'board')) return s;
+  return {
+    ...s,
+    bills: s.bills.filter((b) => b.id !== 'board'),
+    log: [...s.log, { day: s.day, hour: s.hour, kind: 'event', text: '🏡 The family home is quiet now. Nobody asks for board anymore. It\'s yours to live in.' }],
+  };
+}
+
+
+// Room tags and living with your parents live in home.ts (no imports, so
+// newGame can use them without a circular import).
+export { ROOM_TAGS, PARENTS_BOARD, atParents, boardBill, moveInWithParents } from './home';
 
 function rentBill(state: GameState): Bill {
   return {
@@ -197,12 +213,13 @@ export const HOUSING_ACTIONS: ActionDef[] = [
   {
     id: 'rent_room',
     category: 'home',
-    hidden: (s) => hasRoom(s),
+    // Living with your parents you can still move out into your own room.
+    hidden: (s) => hasRoom(s) && !atParents(s),
     icon: '🔑',
     label: `Rent a room ($${ROOM_RENT + ROOM_DEPOSIT})`,
     hint: `$${ROOM_RENT}/week + $${ROOM_DEPOSIT} deposit · gives you an address · landlords want hygiene 40+`,
     unavailableReason: (s) => {
-      if (hasRoom(s)) return 'You already rent a room.';
+      if (hasRoom(s) && !atParents(s)) return 'You already rent a room.';
       if (s.hour < 9 || s.hour >= 19) return 'Landlords only show rooms from 9:00 to 19:00.';
       if (s.money < ROOM_RENT + ROOM_DEPOSIT) return `You need $${ROOM_RENT + ROOM_DEPOSIT} (first week + deposit).`;
       // Readable cause and effect: looking rough costs you the room.
@@ -215,10 +232,41 @@ export const HOUSING_ACTIONS: ActionDef[] = [
       effects: {
         money: -(ROOM_RENT + ROOM_DEPOSIT),
         addTags: ROOM_TAGS,
+        // Moving out of your parents' place: no more board.
+        removeTags: ['lives_with_parent'],
+        removeBills: ['board'],
         addBills: [rentBill(state)],
         needs: { mood: 25 },
       },
-      text: `You sign the lease for a small room above a laundromat. It has a lock. It is yours. Rent is due every Saturday, right after payday: next on ${shortDate(paydayOnOrAfter(state.day, 7))}.`,
+      text: `${atParents(state) ? 'You move out of your parents\' place. ' : ''}You sign the lease for a small room above a laundromat. It has a lock. It is yours. Rent is due every Saturday, right after payday: next on ${shortDate(paydayOnOrAfter(state.day, 7))}.`,
+    }),
+  },
+  {
+    // The way back home when things go wrong (or to save money).
+    id: 'live_with_parents',
+    category: 'home',
+    icon: '🏡',
+    label: `Move back in with your parents ($${PARENTS_BOARD}/week)`,
+    hint: 'A bed, a shower, a kitchen and an address · cheap, but not your own place',
+    hidden: (s) => hasRoom(s) || !parentOf(s),
+    unavailableReason: (s) => {
+      // The challenge is making it on your own.
+      if (s.challenge === 'broke') return 'Rags to riches: no going back home.';
+      const parent = parentOf(s)!;
+      if (parent.closeness < 30) return `${parent.name.split(' ')[0]} won't take you back (closeness 30+).`;
+      if (s.money < PARENTS_BOARD) return `You need $${PARENTS_BOARD} for the first week.`;
+      return null;
+    },
+    resolve: (s) => ({
+      hours: 2,
+      mode: 'awake',
+      effects: {
+        money: -PARENTS_BOARD,
+        addTags: [...ROOM_TAGS, 'lives_with_parent'],
+        addBills: [boardBill(s)],
+        needs: { mood: 10 },
+      },
+      text: `${parentOf(s)!.name.split(' ')[0]} opens the door, sighs, and hugs you. Your old room is exactly as you left it. $${PARENTS_BOARD} a week, every Saturday.`,
     }),
   },
   {

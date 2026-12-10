@@ -1,6 +1,8 @@
 // The title screen: up to three lives. Each shows who that person is and
 // how they're doing; continue, delete (with confirmation) or start fresh.
 
+import { Face } from './Face';
+import { playerLook } from '../engine/looks';
 import { useState } from 'react';
 import { ageOn } from '../engine/age';
 import { shortDate } from '../engine/calendar';
@@ -45,8 +47,9 @@ function LifeCard({ s, onContinue, onDelete }: { s: GameState; onContinue: () =>
   return (
     <article className={`life ${s.alive ? '' : 'life-dead'}`}>
       <div className="life-head">
-        <div className="avatar" aria-hidden>
-          {s.name.charAt(0)}
+        {/* Your face, the same one as in the game (looks like your family). */}
+        <div className="avatar avatar-face" aria-hidden>
+          <Face look={playerLook(s)} size={34} bg="#3a3350" />
         </div>
         <div className="life-who">
           <div className="life-name">{s.name}</div>
@@ -137,7 +140,7 @@ export function StartScreen({ slots, onContinue, onNew, onDelete, onHelp, onNews
               </span>
               <span>
                 <strong>Start a new life</strong>
-                <small>From birth, or kicked out at 18 with $250 and nowhere to go.</small>
+                <small>From birth, or at 18 still living with your parents, $250 and a phone.</small>
               </span>
             </button>
           ),

@@ -86,6 +86,60 @@ export function replyText(state: GameState, personId: number, kind: ReplyKind): 
   return s;
 }
 
+// ---------- Sending a message ----------
+
+/** What you text someone, by who they are to you. */
+const YOU_SAY: Partial<Record<PersonRole, string[]>> = {
+  parent: ['Hey! How are you doing?', 'Thinking of you ❤️', 'Just checking in. All good here.', 'Miss your cooking 😅'],
+  grandparent: ['Hi! How are you feeling?', 'Thinking of you ❤️', 'Hope the garden is doing well 🌷'],
+  sibling: ['yo what\'s up', 'remember that time... 😂', 'you alive?', 'call mom btw'],
+  child: ['How was school today?', 'Proud of you ❤️', 'Dinner at 7, ok?'],
+  partner: ['Thinking about you ❤️', 'Can\'t wait to see you', 'What are you up to?'],
+  spouse: ['Love you ❤️', 'Need anything from the store?', 'Thinking about you'],
+  dating: ['Had a great time last time 😊', 'What are you up to?', 'Free this week?'],
+};
+const THEY_SAY: Partial<Record<PersonRole, string[]>> = {
+  parent: ['So good to hear from you! ❤️', 'We\'re fine. Are you eating well?', 'Call us sometime too!'],
+  grandparent: ['Oh how lovely, dear ❤️', 'My knees are fine, thank you for asking.', 'Come visit your old gran soon.'],
+  sibling: ['lol yes', 'all good here', 'haha classic', 'ok ok I will'],
+  child: ['good 👍', 'love you too', 'can we get pizza?'],
+};
+const DEFAULT_YOU = ['Hey! How are you?', 'What\'s new?', 'Long time no see 😄'];
+const DEFAULT_THEY = ['Hey! All good, you?', 'haha yes', '😄', 'Good to hear from you!'];
+
+/** Why you can't text them right now, or null. Once a day per person. */
+export function messageBlocker(s: GameState, personId: number): string | null {
+  const p = s.people.find((x) => x.id === personId);
+  if (!p || !s.alive || s.pendingChoice) return 'Not now.';
+  if (p.role === 'ex' || p.role === 'rival') return 'Better not.';
+  if ((s.counters[`texted_${personId}`] ?? -1) === s.day) return 'You already texted today.';
+  return null;
+}
+
+/** Text someone: a small, free way to stay close (family especially). */
+export function sendMessage(state: GameState, personId: number): GameState {
+  if (messageBlocker(state, personId) !== null) return state;
+  const p = state.people.find((x) => x.id === personId)!;
+  const rng = new Rng(state.rngState);
+  const mine = YOU_SAY[p.role] ?? DEFAULT_YOU;
+  const theirs = THEY_SAY[p.role] ?? DEFAULT_THEY;
+  // Family stays warm from a text; friends like it too, a bit less.
+  const by = isFamilyRole(p.role) ? 3 : 2;
+  let s: GameState = {
+    ...markRead(state, personId),
+    // Counts as keeping in touch, so relationships don't cool down.
+    people: state.people.map((x) => (x.id === personId ? { ...x, closeness: closer(x, by), lastSeenDay: state.day } : x)),
+    needs: { ...state.needs, mood: Math.min(100, state.needs.mood + 2) },
+    skills: { ...state.skills, people: (state.skills.people ?? 0) + 3 },
+    counters: { ...state.counters, [`texted_${personId}`]: state.day },
+  };
+  s = addMessage(s, { personId, from: 'me', text: mine[rng.int(0, mine.length - 1)] });
+  s = addMessage(s, { personId, from: 'them', text: theirs[rng.int(0, theirs.length - 1)] });
+  return { ...s, rngState: rng.state };
+}
+
+const isFamilyRole = (r: PersonRole) => r === 'parent' || r === 'sibling' || r === 'grandparent' || r === 'child';
+
 // ---------- Your phone ----------
 
 /** Every adult life has a phone: the home screen IS your phone. You leave home

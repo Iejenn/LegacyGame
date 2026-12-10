@@ -53,8 +53,9 @@ export function processEstateAtMidnight(s: GameState): GameState {
       };
       st = {
         ...st,
-        tags: [...new Set([...st.tags, ...HOUSE_TAGS])],
-        bills: [...st.bills.filter((b) => !b.id.startsWith('rent') && b.id !== 'property_tax'), propertyTax],
+        // Your own house now, not your parent's.
+        tags: [...new Set([...st.tags, ...HOUSE_TAGS])].filter((t) => t !== 'lives_with_parent'),
+        bills: [...st.bills.filter((b) => !b.id.startsWith('rent') && b.id !== 'board' && b.id !== 'property_tax'), propertyTax],
         counters: { ...st.counters, house_value: houseValue, home_tier: s.counters.estate_home_tier ?? 0 },
       };
       houseText = ' The family house is yours now.';

@@ -238,7 +238,6 @@ export type InteractionKind =
   | 'break_up'
   | 'reconnect'
   // Family and network
-  | 'call'
   | 'ask_money'
   | 'stay_over'
   | 'job_tip'
@@ -270,8 +269,9 @@ const RING_PRICE = 800;
 export const INTERACTIONS: Interaction[] = [
   {
     kind: 'hang_out',
-    label: (p) => (p.role === 'child' ? 'Spend time together' : isFamily(p) ? 'Visit ($10)' : 'Hang out ($10)'),
-    applies: (_s, p) => p.role !== 'ex',
+    label: (p) => (p.role === 'child' ? 'Spend time together' : 'Hang out ($10)'),
+    // Family you keep in touch with by texting (Wazzapp: Send a message), no visits.
+    applies: (_s, p) => p.role !== 'ex' && !isFamily(p),
     blocker: (s, p) => {
       if (p.lastSeenDay === s.day && p.role !== 'child' && !p.livesWithYou) return 'Already saw them today.';
       if (p.role !== 'child' && s.money < 10) return 'You need $10.';
@@ -431,17 +431,6 @@ export const INTERACTIONS: Interaction[] = [
       if (rng.chance(0.4)) return { s: update(s, p.id, { role: 'friend', closeness: 30, lastSeenDay: s.day }), text: `${p.name} agrees to coffee. It's strange, then nice. Friends again.` };
       return { s: update(s, p.id, { lastSeenDay: s.day }), text: `${p.name} reads your message and doesn't reply.` };
     },
-  },
-  {
-    // Family: a free phone call keeps the bond alive.
-    kind: 'call',
-    label: () => 'Call',
-    applies: (_s, p) => isFamily(p),
-    blocker: (s, p) => (p.lastSeenDay === s.day ? 'You already talked today.' : null),
-    run: (s, p) => ({
-      s: { ...update(s, p.id, { closeness: closer(p, 3), lastSeenDay: s.day }), needs: addNeeds(s.needs, { mood: 3 }) },
-      text: `A long call with ${p.name}.`,
-    }),
   },
   {
     kind: 'ask_money',
@@ -670,7 +659,9 @@ export function processPeopleAtMidnight(state: GameState): GameState {
       }
       // Family is patient: it cools slowly and never just drifts away.
       if (isFamily(p)) {
-        kept.push({ ...p, closeness: s.day - p.lastSeenDay > 30 ? Math.max(0, p.closeness - 1) : p.closeness });
+        // Living under their roof, your parents see you every day.
+        const together = p.role === 'parent' && s.tags.includes('lives_with_parent');
+        kept.push({ ...p, closeness: s.day - p.lastSeenDay > 30 && !together ? Math.max(0, p.closeness - 1) : p.closeness });
         continue;
       }
       if (p.role === 'roommate' && p.closeness < 10) {
